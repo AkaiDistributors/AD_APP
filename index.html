@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en" class="akai-hub">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>AKAI DISTRIBUTORS</title>
+<meta name="theme-color" content="#e6eee5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AKAI DISTRIBUTORS">
+<meta name="application-name" content="AKAI DISTRIBUTORS">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preload" href="fonts/DMSans-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="icons/watch-poster.webp" as="image">
+<link rel="stylesheet" href="core/ui.css">
+<script src="config.js"></script>
+<script src="core/store.js"></script>
+<script src="core/akai-core.js" data-module="hub"></script>
+<script src="core/ui.js"></script>
+<script src="core/motion.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+/* If the app's own files did not load (for example, folders missing on GitHub), say so instead of showing a blank page */
+addEventListener("load",function(){
+  var need={"config.js":self.AKAI_CONFIG,"core/store.js":self.AKAIStore,"core/akai-core.js":self.AKAI,"core/ui.js":self.AKAIUI,"core/motion.js":self.AKAIMotion},miss=[],k;
+  for(k in need) if(!need[k]) miss.push(k);
+  try{ if(!getComputedStyle(document.documentElement).getPropertyValue("--green").trim()) miss.push("core/ui.css"); }catch(e){}
+  if(!miss.length) return;
+  var d=document.createElement("div");
+  d.setAttribute("style","position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;padding:24px;background:#e6eee5;color:#2d2f2e;font:16px/1.5 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif");
+  d.innerHTML='<div style="max-width:460px"><h1 style="font-size:22px;line-height:1.25;margin:0 0 10px">The app could not start</h1><p style="margin:0 0 10px;color:#5b4945">These files did not load: <b style="color:#2b1f1d">'+miss.join(", ")+'</b>.</p><p style="margin:0;color:#5b4945">If you manage this site, upload the <b style="color:#2b1f1d">core</b>, <b style="color:#2b1f1d">modules</b>, <b style="color:#2b1f1d">icons</b> and <b style="color:#2b1f1d">fonts</b> folders next to index.html, then reload. Otherwise, tell the office.</p></div>';
+  document.body.appendChild(d);
+});
+</script>
+<style>
+/* ═════════ OPENING AND SIGN-IN: one white card, like the reference's first screen ═════════ */
+#lock{position:fixed;inset:0;z-index:60;overflow-y:auto;color:var(--ink);background:var(--bg);display:flex;justify-content:center;align-items:flex-start;padding:clamp(16px,5vh,56px) 16px calc(24px + env(safe-area-inset-bottom))}
+.lcard{width:min(440px,100%);margin:auto 0;background:#fff;border-radius:36px;box-shadow:var(--shadow-lg);padding:22px 26px 26px;text-align:center;position:relative}
+.art{width:min(300px,72vw);aspect-ratio:1;margin:0 auto;display:block;border-radius:24px;overflow:hidden;background:#fff}
+.art video,.art img{width:100%;height:100%;display:block;object-fit:cover}
+.lname{font-size:28px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:6px}
+.ltag{color:var(--ink-3);font-size:15px;margin-top:6px}
+.lgo{margin:22px auto 4px;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;color:#fff;background:#477f4a;box-shadow:0 10px 22px -10px rgba(60,120,64,.8);transition:transform .2s}
+.lgo:hover{transform:scale(1.05)}
+#lock.ready .lgo{display:none}
+.lform{text-align:left;overflow:hidden;max-height:0;opacity:0;transition:max-height .55s cubic-bezier(.16,1,.3,1),opacity .35s .1s}
+#lock.ready .lform{max-height:1400px;opacity:1}
+#lock.ready .lname{font-size:24px}
+#lock.ready .art{width:min(190px,48vw)}
+#lock.s2 .art{width:min(120px,32vw)}
+.art{transition:width .55s cubic-bezier(.16,1,.3,1)}
+.lform .card{padding-top:20px}
+.lform h2{font-size:21px;font-weight:700;letter-spacing:-.01em;text-align:left}
+.lform .lead{color:var(--ink-2);font-size:14.5px;margin:4px 0 16px}
+.fl{display:block;font-size:13.5px;font-weight:600;color:var(--ink-2);margin:14px 0 7px}
+#phoneRow + .fl, #fNew > .fl, #lockForm .inp + .fl{margin-top:20px}
+.fl:first-of-type{margin-top:0}
+.inp{position:relative}
+.inp input{width:100%;height:52px;border-radius:14px;padding:0 16px;font-size:16.5px;color:var(--ink);background:#f7faf6;border:1.5px solid var(--field);transition:border-color .15s,box-shadow .15s,background .15s}
+.inp input::placeholder{color:#6a706c}
+.inp input:focus{outline:none;border-color:var(--green);background:#fff;box-shadow:0 0 0 4px rgba(79,139,82,.15)}
+.inp input.bad{border-color:var(--bad);box-shadow:0 0 0 4px rgba(171,59,48,.12)}
+.inp.has-eye input{padding-right:54px}
+#codeInput{font-weight:600;letter-spacing:.1em}
+#codeInput::placeholder{letter-spacing:0;font-weight:400}
+.eye{position:absolute;right:5px;top:4px;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink-3)}
+.eye:hover{background:var(--mint-bg);color:var(--ink)}
+.go{width:100%;margin-top:18px;min-height:52px;font-size:16px}
+.err{min-height:20px;margin-top:10px;color:var(--bad);font-size:14px;display:flex;gap:8px;align-items:flex-start;line-height:1.4}
+.err .ic{margin-top:1px}
+.lfoot{color:var(--ink-3);font-size:13px;line-height:1.5;margin-top:2px}
+.solo-tag{display:flex;align-items:center;gap:10px;padding:10px 12px;margin-bottom:14px;border-radius:14px;background:var(--mint-bg);font-size:14px;color:var(--green-dd)}
+.solo-tag b{color:var(--ink)}
+.s2head{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.s2head .back{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line-2);background:#fff;color:var(--ink)}
+.rolechip{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px 0 6px;border-radius:12px;background:var(--mint-bg);color:var(--green-dd);font-size:14px;font-weight:600}
+.rolechip .gorb{width:24px;height:24px;border-radius:8px}
+.who2{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border-radius:16px;background:var(--mint-bg)}
+.who2 .av{width:46px;height:46px;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-size:17px;font-weight:700;background:linear-gradient(160deg,#6aa86b,#3c7240)}
+.who2 small{display:block;color:var(--ink-3);font-size:13px;line-height:1.3}
+.who2 b{display:block;font-size:19px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .fl{margin-top:14px}
+.forgot{margin-top:12px;font-size:13.5px;color:var(--ink-3)}
+#lock.leaving{pointer-events:none}
+
+/* ═════════ TOP BAR (computers) ═════════ */
+.topbar{position:sticky;top:0;z-index:30;height:66px;padding-top:env(safe-area-inset-top);box-sizing:content-box}
+.tb-in{max-width:1180px;height:100%;margin:0 auto;display:flex;align-items:center;gap:16px;padding:0 clamp(14px,3vw,28px)}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;min-width:0;border-radius:12px}
+.brand .roundel{width:38px;height:38px}
+.brand b{display:block;font-weight:700;font-size:16.5px;letter-spacing:.01em;line-height:1.1;white-space:nowrap}
+.brand small{display:block;font-size:12.5px;color:var(--ink-3);line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tnav{display:flex;gap:4px;margin-left:12px}
+.tn{position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border-radius:12px;color:var(--ink-2);font-weight:600;font-size:14.5px;text-decoration:none;transition:background .15s,color .15s}
+.tn:hover{color:var(--ink);background:#f1f6f0}
+.tn.on{color:var(--green-dd);background:var(--green-ll)}
+.badge{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#cf4b3f;color:#fff;font-size:12px;font-weight:700;display:inline-grid;place-items:center;line-height:1}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.netpill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:12px;background:#f3f8f2;font-size:13.5px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.me{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700;background:linear-gradient(160deg,#7cb67d,#477f4a)}
+.me .dot,.avatar .dot{position:absolute;right:0;top:1px;width:11px;height:11px;border-radius:50%;background:#3fa06a;border:2px solid #fff}
+.me .dot.off,.avatar .dot.off{background:#cf4b3f}.me .dot.wait,.avatar .dot.wait{background:#d18e24}
+
+/* ═════════ HOME: like the reference's second screen ═════════ */
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(20px,3vw,36px) clamp(16px,3vw,28px) 64px}
+.hello{display:flex;align-items:center;gap:16px}
+.hello>div{flex:1}
+.greet{color:var(--ink-3);font-size:15px}
+.who{font-weight:700;font-size:clamp(26px,3.2vw,34px);letter-spacing:-.015em;line-height:1.15;margin-top:2px}
+.meta{color:var(--ink-3);font-size:14px;margin-top:4px}
+.avatar{position:relative;width:52px;height:52px;flex:none;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px;background:linear-gradient(160deg,#7cb67d,#477f4a);box-shadow:0 8px 18px -10px rgba(40,90,45,.8)}
+.avatar .dot{width:13px;height:13px}
+@media (min-width:761px){ .hello .avatar{display:none} }
+.gcard{display:flex;align-items:center;gap:16px;margin-top:22px;padding:20px 22px;border-radius:22px;color:#fff;background:linear-gradient(135deg,#477f4a,#3c7240);box-shadow:0 18px 34px -20px rgba(40,90,45,.9)}
+.gcard>div:first-child{flex:1;min-width:0}
+.gcard .acts{flex:none}
+.gcard small{display:block;font-size:13.5px;color:#fff;opacity:.92}
+.gcard b{display:block;font-size:30px;font-weight:700;letter-spacing:-.01em;line-height:1.15;margin-top:2px;font-variant-numeric:tabular-nums}
+.gcard span{display:block;font-size:13.5px;color:#fff;opacity:.92;margin-top:4px}
+.gcard .btn{flex:none;background:rgba(255,255,255,.88);color:var(--green-dd);border:0;box-shadow:none}
+.gcard .btn:hover{background:#fff}
+.block-h{display:flex;align-items:baseline;gap:10px;margin:30px 2px 12px}
+.block-h h2{font-size:17px;font-weight:700;color:var(--ink-2)}
+.block-h span{color:var(--ink-3);font-size:13.5px}
+.tiles,.recent-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.tile,.rtile{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;padding:14px 16px;text-align:left;color:var(--ink);background:#fff;border-radius:18px;
+  box-shadow:0 8px 22px -14px rgba(40,70,45,.3),0 1px 2px rgba(40,70,45,.05);transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .2s}
+.tile:hover,.rtile:hover{transform:translateY(-2px);box-shadow:0 14px 28px -16px rgba(40,70,45,.4),0 1px 2px rgba(40,70,45,.05)}
+.tile:active,.rtile:active{transform:scale(.99)}
+.tile .tt,.rtile .tt{flex:1;min-width:0}
+.tile b,.rtile b{display:block;font-size:15.5px;font-weight:700;line-height:1.25}
+.tile small,.rtile small{display:block;color:var(--ink-3);font-size:13px;line-height:1.35;margin-top:2px}
+.tgo{flex:none;color:var(--green);display:grid;place-items:center}
+.isopen{flex:none;font-size:12px;font-weight:700;color:var(--ok);padding:3px 8px;border-radius:999px;background:var(--ok-l)}
+.notices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.notices .glass{padding:16px 18px 6px;border-radius:18px}
+.nh{font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;margin-bottom:2px}
+.nh small{font-size:13px;font-weight:500;color:var(--ink-3);margin-left:auto}
+.li{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.li:first-child{border-top:0}
+.li .lamp{margin-top:6px}
+.lt{flex:1 1 220px}
+.lt b{display:block;font-weight:600;font-size:14.5px}
+.lt span{display:block;color:var(--ink-3);font-size:13px;margin-top:2px}
+.lt .bad{color:var(--bad)}.lt .warn{color:var(--wait)}
+.getapp{display:flex;align-items:center;gap:16px;padding:16px 18px;margin-top:12px;border-radius:18px}
+.getapp .gorb{width:44px;height:44px}
+.getapp .ga{flex:1}
+.getapp .ga>b{display:block;font-size:15.5px;font-weight:700}
+.getapp span{display:block;margin-top:2px;color:var(--ink-3);font-size:13.5px}
+.getapp span b{font-weight:700;color:var(--ink)}
+.getapp .btn{flex:none}
+.foot{color:var(--ink-3);font-size:12.5px;margin-top:28px;text-align:center}
+.empty-home{padding:22px;border-radius:18px;color:var(--ink-2)}
+
+/* ═════════ SECTION VIEW ═════════ */
+#view{position:fixed;left:0;right:0;bottom:0;top:calc(66px + env(safe-area-inset-top));display:flex;z-index:5}
+.rail{width:248px;flex:none;overflow-y:auto;overscroll-behavior:contain;padding:12px 10px 20px;background:#fff;border-right:1px solid var(--line)}
+.rgh{display:block;font-size:12.5px;font-weight:600;color:var(--ink-3);margin:14px 10px 6px}
+.rbtn{width:100%;display:flex;align-items:center;gap:11px;min-height:46px;padding:5px 10px 5px 5px;border-radius:12px;color:var(--ink-2);font-weight:600;font-size:14.5px;text-align:left;transition:background .15s,color .15s}
+.rbtn:hover{background:#f3f8f2;color:var(--ink)}
+.rbtn.on{background:var(--green-ll);color:var(--green-dd)}
+.rbtn .gorb{width:34px;height:34px;border-radius:10px}
+.rbtn.home .gorb,.srow.home .gorb{--gc:#555b57;--gt:#eef1ee}
+.rl{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vmain{flex:1;display:flex;flex-direction:column;min-width:0}
+.vhead{flex:none;display:flex;align-items:center;gap:12px;height:60px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line)}
+.vboard{display:flex;align-items:center;gap:11px;min-width:0}
+.vboard .gorb{width:36px;height:36px;border-radius:11px}
+.vboard b{display:block;font-size:17px;font-weight:700;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vboard small{display:block;font-size:12.5px;color:var(--ink-3)}
+.vhead .sp{flex:1}
+.vlamp{display:none}
+#frames{flex:1;position:relative}
+#frames iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:transparent}
+#frames iframe.on{display:block}
+
+/* ═════════ SHEETS, UPDATE BAR, PHONE TABS ═════════ */
+.sheet{position:fixed;inset:0;z-index:70;background:rgba(30,40,32,.32);display:flex;align-items:center;justify-content:center;padding:16px}
+.sheet-in{width:min(500px,100%);max-height:86vh;overflow:auto;border-radius:28px;padding:12px 14px 18px;background:#fff;box-shadow:var(--shadow-lg)}
+.sheet-in h3{font-size:20px;font-weight:700;padding:8px 10px 4px}
+.sheet-in h4{font-size:12.5px;color:var(--ink-3);font-weight:600;margin:14px 10px 6px}
+.grab{display:none;width:44px;height:5px;border-radius:999px;background:rgba(30,40,32,.16);margin:4px auto 6px}
+.srow{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px;border-radius:14px;font-weight:600;color:var(--ink);text-align:left}
+.srow:hover{background:#f3f8f2}
+.srow.on{background:var(--green-ll);color:var(--green-dd)}
+.srow .gorb{width:36px;height:36px;border-radius:11px}
+.acct-top{display:flex;align-items:center;gap:14px;padding:8px 10px 14px}
+.acct-top .av{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:20px;font-weight:700;background:linear-gradient(160deg,#7cb67d,#477f4a)}
+.acct-top b{display:block;font-size:20px;font-weight:700;line-height:1.2}
+.acct-top span{display:block;color:var(--ink-3);font-size:14px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;padding:12px 14px;margin:0 4px;border-radius:16px;background:#f5f9f4;font-size:14.5px}
+.kv dt{color:var(--ink-3)}.kv dd{font-weight:600}
+.pwbox{margin:14px 4px 0;padding:16px;border-radius:18px;border:1px solid var(--line)}
+.sheet-in .pwbox h3{font-size:16px;font-weight:700;padding:0;margin-bottom:6px}
+.pwbox .go{margin-top:14px}
+.acct-foot{display:flex;gap:10px;margin:16px 4px 0}
+.acct-foot .btn{flex:1}
+#updBar{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:14px;padding:10px 10px 10px 18px;border-radius:16px;background:var(--espresso);color:#fff;box-shadow:var(--shadow-lg);font-size:14.5px;max-width:calc(100vw - 24px)}
+.tabbar{display:none}
+
+@media (max-width:900px){ .tnav .tlbl{display:none} }
+@media (max-width:760px){
+  #lock{padding-top:calc(14px + env(safe-area-inset-top))}
+  .lcard{border-radius:30px;padding:18px 18px 22px}
+  .two{grid-template-columns:1fr;gap:0}
+  .topbar{display:none}
+  .wrap{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+  .gcard{padding:18px;border-radius:20px}
+  .gcard b{font-size:26px}
+  .notices{grid-template-columns:1fr}
+  .getapp{flex-wrap:wrap}.getapp .btn{width:100%}
+  .tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;height:70px;padding:0 6px env(safe-area-inset-bottom);box-sizing:content-box;background:#fff;border-top:1px solid var(--line);border-bottom:0;box-shadow:0 -10px 30px -18px rgba(40,70,45,.25)}
+  .tab{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:600;color:#646a66;text-decoration:none;border-radius:12px}
+  .tab.on{color:var(--green-dd)}
+  .tab .badge{position:absolute;top:8px;left:calc(50% + 6px);height:18px;min-width:18px;font-size:11px}
+  #view{top:0;bottom:calc(70px + env(safe-area-inset-bottom))}
+  .rail{display:none}
+  .vhead{height:auto;min-height:58px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;gap:10px}
+  .vboard b{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .vboard small{display:none}
+  .vlamp.off,.vlamp.wait{display:block}
+  #backBtn .lbl-sm{display:none}
+  #backBtn{width:42px;padding:0}
+  .sheet{align-items:flex-end;padding:0}
+  .sheet-in{border-radius:28px 28px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+  .grab{display:block}
+  #updBar{bottom:calc(82px + env(safe-area-inset-bottom))}
+}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"></div>
+
+<!-- ═════════ OPENING (2 seconds) AND SIGN-IN ═════════ -->
+<section id="lock" hidden>
+  <div class="lcard">
+    <div class="art" id="art" aria-hidden="true">
+      <video id="watchVid" src="icons/watch-loop.mp4" poster="icons/watch-poster.webp" autoplay muted loop playsinline preload="auto" disablepictureinpicture></video>
+    </div>
+    <h1 class="lname">AKAI DISTRIBUTORS</h1>
+    <p class="ltag">Authorised dealer</p>
+    <button type="button" class="lgo" id="lgo" aria-label="Continue to sign in"></button>
+    <div class="lform" id="lform">
+      <form class="card" id="lockForm" autocomplete="off" novalidate>
+        <div class="solo-tag" id="soloTag" hidden></div>
+        <div id="step1">
+          <h2>Sign in</h2>
+          <p class="lead" id="s1lead">Type your phone number and your code.</p>
+          <div id="phoneRow">
+            <label class="fl" for="phInput">Phone number</label>
+            <div class="inp"><input id="phInput" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="10 digits" aria-describedby="lockErr"></div>
+          </div>
+          <label class="fl" for="codeInput" id="codeLbl">Your code</label>
+          <div class="inp has-eye">
+            <input id="codeInput" type="password" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Your own code" aria-describedby="lockErr">
+            <button type="button" class="eye" id="eye" aria-label="Show the code"></button>
+          </div>
+          <button class="btn btn-green go" id="unlockBtn" type="submit">Continue</button>
+          <div class="err" id="lockErr" role="alert"></div>
+          <p class="lfoot">Signing in needs internet once. After that the app keeps working without it.</p>
+        </div>
+        <div id="step2" hidden>
+          <div class="s2head">
+            <button type="button" class="back" id="s2back" aria-label="Use a different phone number or code"></button>
+            <span class="rolechip" id="roleChip"></span>
+          </div>
+          <div class="who2"><span class="av" id="whoAv" aria-hidden="true"></span><div><small>Signing in as</small><b id="whoName"></b></div></div>
+          <p class="lead" id="s2lead"></p>
+          <label class="fl" for="inPw" id="inPwLbl">Password</label>
+          <div class="inp has-eye"><input id="inPw" type="password" autocomplete="current-password" placeholder="Your password"><button type="button" class="eye" data-eye="inPw" aria-label="Show the password"></button></div>
+          <div id="fNew" hidden>
+            <label class="fl" for="inPw2">Type the password again</label>
+            <div class="inp"><input id="inPw2" type="password" autocomplete="new-password" placeholder="Same password"></div>
+          </div>
+          <button class="btn btn-green go" id="s2Btn" type="submit">Sign in</button>
+          <div class="err" id="s2Err" role="alert"></div>
+          <p class="forgot" id="forgot">Forgot your password? Ask the AKAI office to clear it, then make a new one here.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ═════════ TOP BAR ═════════ -->
+<header class="topbar glass-bar" id="topbar" hidden>
+  <div class="tb-in">
+    <a class="brand" href="./" id="brandLink"><span class="roundel" aria-hidden="true"><span class="admark"></span></span><span><b>AKAI DISTRIBUTORS</b><small id="roleLine">Authorised dealer</small></span></a>
+    <nav class="tnav" aria-label="Main">
+      <button class="tn on" id="navHome"></button>
+      <button class="tn" id="navSections"></button>
+      <button class="tn" id="navSync"></button>
+      <a class="tn" id="adminBtn" href="admin.html" hidden></a>
+    </nav>
+    <div class="tb-right">
+      <span class="netpill" id="vStat"></span>
+      <button class="btn btn-glass btn-sm" id="installBtn" hidden></button>
+      <button class="me" id="meBtn" aria-label="Your account"><span id="meAv"></span><span class="dot" id="meDot"></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ═════════ HOME ═════════ -->
+<main class="wrap" id="home" hidden>
+  <section class="hello">
+    <div><p class="greet" id="greet">Hello,</p><h1 class="who" id="who"></h1><p class="meta" id="meta"></p></div>
+    <button class="avatar" id="avatar" aria-label="Your account"><span id="avTxt"></span><span class="dot" id="avDot"></span></button>
+  </section>
+
+  <section class="gcard" role="status">
+    <div><small id="stLabel">Last sync</small><b id="stBig">--:--</b><span id="statusSub"></span><span id="statusMain" hidden></span><span class="lamp" id="netLamp" hidden></span></div>
+    <div class="acts" id="statusActs"><button class="btn btn-sm" id="syncBtn"></button></div>
+  </section>
+
+  <div class="block-h"><h2>Your sections</h2><span id="secCount"></span></div>
+  <div class="tiles" id="groups"></div>
+
+  <section id="recentWrap" hidden>
+    <div class="block-h"><h2>Pick up where you left off</h2></div>
+    <div class="recent-row" id="recent"></div>
+  </section>
+
+  <section class="notices" id="notices" hidden>
+    <div class="glass"><h2 class="nh"><span class="lamp wait" id="waitLamp"></span>Waiting to send</h2><div id="outList"></div></div>
+    <div class="glass"><h2 class="nh"><span class="lamp"></span>Sent to Google Sheets<small>Today</small></h2><div id="logList"></div></div>
+  </section>
+
+  <div class="glass getapp" id="getApp" hidden>
+    <span class="gorb g-sales" id="getAppIc"></span>
+    <div class="ga"><b>Get the app</b><span id="getAppTxt">Install AKAI DISTRIBUTORS so it opens from your home screen and works without internet.</span></div>
+    <button class="btn btn-green" id="getAppBtn" hidden>Install</button>
+  </div>
+  <button class="btn btn-glass" id="freshBtn" hidden></button>
+  <p class="foot" id="ver"></p>
+</main>
+
+<!-- ═════════ SECTION VIEW ═════════ -->
+<section id="view" hidden>
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+  <div class="vmain">
+    <div class="vhead">
+      <button class="btn btn-glass btn-sm" id="backBtn"></button>
+      <div class="vboard" id="vBoard"></div>
+      <span class="sp"></span>
+      <span class="lamp vlamp" id="vLamp"></span>
+      <button class="btn btn-glass btn-sm icon-btn" id="switchBtn" aria-label="Switch section" title="Switch section"></button>
+      <button class="btn btn-glass btn-sm icon-btn" id="reloadBtn" aria-label="Reload this section" title="Reload this section"></button>
+    </div>
+    <div id="frames"></div>
+  </div>
+</section>
+
+<!-- ═════════ PHONE TABS ═════════ -->
+<nav class="tabbar glass-bar" id="tabbar" aria-label="Main" hidden>
+  <button class="tab on" id="tabHome"></button>
+  <button class="tab" id="tabSections"></button>
+  <button class="tab" id="tabSync"></button>
+  <a class="tab" id="tabAdmin" href="admin.html" hidden></a>
+  <button class="tab" id="tabMe"></button>
+</nav>
+
+<div class="sheet" id="switcher" hidden><div class="sheet-in" id="switcherIn" role="dialog" aria-label="Switch section"></div></div>
+
+<div class="sheet" id="acct" hidden><div class="sheet-in" role="dialog" aria-label="Your account">
+  <div class="grab"></div>
+  <div class="acct-top"><span class="av" id="acAv"></span><div><b id="acName"></b><span id="acWork"></span></div></div>
+  <dl class="kv" id="acKv"></dl>
+  <form class="pwbox" id="pwForm" autocomplete="off" novalidate>
+    <h3>Change password</h3>
+    <label class="fl" for="pwOld">Old password</label>
+    <div class="inp"><input id="pwOld" type="password" autocomplete="current-password"></div>
+    <label class="fl" for="pwNew">New password</label>
+    <div class="inp"><input id="pwNew" type="password" autocomplete="new-password" placeholder="At least 4 characters"></div>
+    <label class="fl" for="pwNew2">New password again</label>
+    <div class="inp"><input id="pwNew2" type="password" autocomplete="new-password"></div>
+    <button class="btn btn-dark go" id="pwBtn" type="submit">Save new password</button>
+    <div class="err" id="pwErr" role="alert"></div>
+  </form>
+  <div class="acct-foot"><button class="btn btn-glass" id="acClose">Close</button><button class="btn btn-danger" id="lockBtn"></button></div>
+</div></div>
+
+<div id="updBar" hidden><span id="updTxt">A new version of the app is ready.</span><button class="btn btn-rose btn-sm" id="updGo">Update now</button></div>
+
+<script>
+document.addEventListener("DOMContentLoaded",()=>{
+const C=AKAI.config, U=AKAIUI, M=AKAIMotion, $=id=>document.getElementById(id), I=U.icon, esc=U.esc;
+const params=new URLSearchParams(location.search);
+const SOLO=params.get("s")||"";
+const GROUPS=C.GROUPS||[], SEC=id=>AKAI.sectionById(id);
+const GROUP_CLASS={sales:"g-sales",match:"g-match",service:"g-service",perf:"g-perf",tools:"g-tools"};
+const gc=s=>GROUP_CLASS[s.group]||"g-tools";
+const ROLE_NAME={admin:"Admin",office:"Office",sales:"Sales officer",abm:"ABM",dealer:"Dealer"};
+const CODE_NAME={dealer:"Dealer code",sales:"SO code",abm:"SO code",office:"Office code"};
+const frames={}; let current=null, sess=AKAI.getSession();
+const role=sess?sess.role:"";
+const SENDS=sess&&["admin","office","sales"].includes(role);   // people who submit entries see the send lists
+
+/* icons and labels */
+document.querySelectorAll(".eye").forEach(b=>b.innerHTML=I("eye",20));
+$("s2back").innerHTML=I("back",20);
+$("navHome").innerHTML=I("home",18)+'<span class="tlbl">Home</span>';
+$("navSections").innerHTML=I("grid",18)+'<span class="tlbl">Sections</span>';
+$("navSync").innerHTML=I("sync",18)+'<span class="tlbl">Sync</span><span class="badge" id="navBadge" hidden></span>';
+$("adminBtn").innerHTML=I("admin",18)+'<span class="tlbl">Admin</span>';
+$("installBtn").innerHTML=I("install",17)+'Install app';
+$("syncBtn").innerHTML=I("sync",17)+"Sync now"; $("freshBtn").innerHTML=I("download",18)+"Refresh lists";
+$("backBtn").innerHTML=I("home",18)+'<span class="lbl-sm">Home</span>'; $("backBtn").setAttribute("aria-label","Home");
+$("switchBtn").innerHTML=I("grid",19); $("reloadBtn").innerHTML=I("reload",19);
+$("tabHome").innerHTML=I("home",22)+"Home"; $("tabSections").innerHTML=I("grid",22)+"Sections";
+$("tabSync").innerHTML=I("sync",22)+'Sync<span class="badge" id="tabBadge" hidden></span>'; $("tabAdmin").innerHTML=I("admin",22)+"Admin";
+$("tabMe").innerHTML=I("user",22)+"Account"; $("lockBtn").innerHTML=I("out",18)+"Sign out";
+$("lgo").innerHTML=I("chev",24); $("getAppIc").innerHTML=I("install",21);
+
+const isPhone=()=>matchMedia("(max-width:760px)").matches;
+function show(id){
+  ["home","view"].forEach(s=>$(s).hidden=(s!==id));
+  document.body.classList.toggle("inview",id==="view");
+  $("navHome").classList.toggle("on",id==="home"); $("tabHome").classList.toggle("on",id==="home");
+  $("tabSections").classList.toggle("on",id==="view");
+}
+function mySections(){ return AKAI.sectionsFor(AKAI.getSession()); }
+function groupTitle(g){ const x=GROUPS.find(z=>z.id===g); return x?x.title:""; }
+function greeting(){ const h=new Date().getHours(); return h<12?"Good morning":h<17?"Good afternoon":"Good evening"; }
+function initials(n){ return String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w.charAt(0)).join("").toUpperCase()||"?"; }
+
+/* ═══ SIGN-IN: step 1 the access code, step 2 the person's own account ═══ */
+function soloNote(){
+  if(SOLO&&SEC(SOLO)){ const s=SEC(SOLO); $("soloTag").hidden=false; $("soloTag").innerHTML=I(s.icon,20)+'<span>This link opens <b>'+esc(s.title)+'</b></span>'; }
+}
+function showLock(){
+  $("lock").hidden=false; $("topbar").hidden=true; $("home").hidden=true; $("view").hidden=true; $("tabbar").hidden=true;
+  soloNote();
+}
+function focusEl(id){
+  if(isPhone()) return;
+  setTimeout(()=>{                                   // never pull the cursor away from a field the person is already typing in
+    const a=document.activeElement;
+    if(a&&a.tagName==="INPUT"&&a.closest("#lockForm,#pwForm")) return;
+    const e=$(id); if(e&&!e.closest("[hidden]")) e.focus();
+  },60);
+}
+function errMsg(box,msg){ $(box).innerHTML=msg?I("lock",18)+"<span>"+esc(msg)+"</span>":""; }
+function bad(ids){ document.querySelectorAll("#lockForm input.bad,#pwForm input.bad").forEach(i=>i.classList.remove("bad")); (ids||[]).forEach(id=>{ const e=$(id); if(e) e.classList.add("bad"); }); }
+document.querySelectorAll(".eye").forEach(b=>b.onclick=()=>{ const i=$(b.dataset.eye||"codeInput"), sh=i.type==="password"; i.type=sh?"text":"password"; b.setAttribute("aria-label",(sh?"Hide":"Show")+(b.dataset.eye?" the password":" the code")); });
+
+let step=1, who=null;      // who = the person found in step 1 {phone, code, name, work, hasPassword}
+const HUBON=AKAI.account.enabled();
+if(!HUBON){ $("phoneRow").hidden=true; $("codeLbl").textContent="Access code"; $("s1lead").textContent="Type the access code from the AKAI office."; $("codeInput").placeholder="Your access code"; }
+try{ const lp=localStorage.getItem("akai.lastPhone"); if(lp&&HUBON) $("phInput").value=lp; }catch(e){}
+$("phInput").addEventListener("input",e=>{ const v=e.target.value.replace(/[^\d+ ]/g,""); if(v!==e.target.value) e.target.value=v; });
+function firstField(){ return HUBON&&!$("phInput").value ? "phInput" : "codeInput"; }
+function toStep(n){
+  step=n; $("step1").hidden=n!==1; $("step2").hidden=n!==2; $("lock").classList.toggle("s2",n===2);
+  errMsg("lockErr",""); errMsg("s2Err",""); bad([]);
+  if(n===2){
+    const w=who.work, cls={dealer:"g-service",sales:"g-sales",abm:"g-sales",office:"g-match",admin:"g-tools"}[w]||"g-tools";
+    $("roleChip").innerHTML='<span class="gorb '+cls+'">'+I({dealer:"user",sales:"challan",abm:"challan",office:"grid",admin:"admin"}[w]||"user",15)+'</span>'+esc(ROLE_NAME[w]||w);
+    $("whoAv").textContent=initials(who.name); $("whoName").textContent=who.name;
+    const fresh=!who.hasPassword;
+    $("fNew").hidden=!fresh; $("forgot").hidden=fresh;
+    $("inPwLbl").textContent=fresh?"Make a password":"Password";
+    $("inPw").placeholder=fresh?"At least 4 characters":"Your password";
+    $("inPw").autocomplete=fresh?"new-password":"current-password";
+    $("inPw").value=""; $("inPw2").value="";
+    $("s2lead").textContent=fresh?"First time here: make your own password. You will use it every time you sign in.":"Type your password.";
+    $("s2Btn").textContent=fresh?"Save password and sign in":"Sign in";
+    if(who.full) errMsg("s2Err",who.message);
+    focusEl("inPw");
+  } else focusEl(firstField());
+  M.settle($("lockForm"));
+}
+$("s2back").onclick=()=>toStep(1);
+
+function busy(btn,on,txt){ btn.disabled=on; if(txt) btn.textContent=txt; }
+function enterApp(){ try{sessionStorage.setItem("akai.opening","1");}catch(x){} location.reload(); }
+$("lockForm").onsubmit=e=>{
+  e.preventDefault();
+  if(step===1){
+    const b=$("unlockBtn"); if(b.disabled) return;
+    errMsg("lockErr",""); bad([]);
+    const phone=$("phInput").value, code=$("codeInput").value;
+    busy(b,true,"Checking…");
+    AKAI.account.find(phone,code).then(r=>{
+      busy(b,false,"Continue");
+      if(r.legacy){ AKAI.signIn(r.session); enterApp(); return; }      // no HUB sheet yet: the code alone signs in
+      if(!r.ok){
+        if(r.field==="phone") bad(["phInput"]); else if(r.field==="code") bad(["codeInput"]); else bad(HUBON?["phInput","codeInput"]:["codeInput"]);
+        errMsg("lockErr",r.message||"That didn't work. Try again."); M.shake($("lockForm")); return;
+      }
+      try{ localStorage.setItem("akai.lastPhone",String(phone).replace(/\D/g,"").slice(-10)); }catch(x){}
+      who={phone:phone,code:code,name:r.name,work:r.work,hasPassword:!!r.hasPassword,full:!!r.full,message:r.message||""};
+      toStep(2);
+    }).catch(()=>{ busy(b,false,"Continue"); errMsg("lockErr","Something went wrong. Try again."); });
+    return;
+  }
+  const b=$("s2Btn"); if(b.disabled) return;
+  errMsg("s2Err",""); bad([]);
+  const pw=$("inPw").value, fresh=!who.hasPassword;
+  if(!pw){ bad(["inPw"]); errMsg("s2Err",fresh?"Make a password.":"Type your password."); return; }
+  if(fresh){
+    if(pw.length<4){ bad(["inPw"]); errMsg("s2Err","Use at least 4 characters for the password."); return; }
+    if(pw!==$("inPw2").value){ bad(["inPw2"]); errMsg("s2Err","The two passwords are not the same."); return; }
+  }
+  const label=fresh?"Save password and sign in":"Sign in";
+  busy(b,true,"Signing in…");
+  AKAI.account.signin(who.phone,who.code,pw).then(r=>{
+    if(r.ok){ b.textContent="Opening…"; enterApp(); return; }
+    busy(b,false,label);
+    if(r.hasPassword){ who.hasPassword=true; toStep(2); }
+    if(r.field==="password") bad(["inPw"]);
+    errMsg("s2Err",r.message||"That didn't work. Try again."); M.shake($("lockForm"));
+  }).catch(()=>{ busy(b,false,label); errMsg("s2Err","Something went wrong. Try again."); });
+};
+/* the sign-in screen dissolves away to reveal the app */
+function leaveLock(){
+  const L=$("lock"); L.classList.add("leaving");
+  M.dissolve(L,()=>{ L.hidden=true; L.classList.remove("leaving","intro"); L.style.cssText=""; if(vid) vid.pause(); });
+}
+function signOutNow(){
+  if(!confirm("Sign out on this device?\n\nYou will need your phone number, code and password to sign in again. Entries still waiting to be sent stay saved."))return;
+  $("acct").hidden=true;
+  const L=$("lock"); L.classList.remove("ready"); L.hidden=false; if(vid) vid.play().catch(()=>{});
+  M.cover(L,()=>{ AKAI.signOut(); location.replace(location.pathname); });
+}
+$("lockBtn").onclick=signOutNow;
+
+/* the 2-second opening, once per visit: the watch film on its card, then the sign-in form opens under it */
+const vid=$("watchVid");
+if(M.reduce&&vid){ vid.removeAttribute("autoplay"); vid.pause(); }
+function opening(signedIn,done){
+  let seen=0; try{seen=Number(sessionStorage.getItem("akai.splashed")||0);}catch(x){}
+  const L=$("lock");
+  if(Date.now()-seen<10*60e3){ done(false); return; }
+  try{sessionStorage.setItem("akai.splashed",Date.now());}catch(x){}
+  L.hidden=false; L.classList.remove("ready");
+  let fired=false; const go=()=>{ if(fired)return; fired=true; done(true); };
+  $("lgo").onclick=go;
+  setTimeout(go,M.reduce?900:2000);
+}
+function reveal(){ $("lock").classList.add("ready"); setTimeout(()=>focusEl(firstField()),350); }
+
+/* ═══ HOME ═══ */
+function rowHTML(s,cls,attr,sub,extra){
+  return '<button class="'+cls+'" '+attr+'><span class="gorb '+gc(s)+'">'+I(s.icon,21)+'</span><span class="tt"><b>'+esc(s.title)+'</b><small>'+esc(sub)+'</small></span>'+(extra||'')+'<span class="tgo">'+I("chev",20)+'</span></button>';
+}
+function tileHTML(s){ return rowHTML(s,"tile",'data-sec="'+s.id+'"',s.sub,frames[s.id]?'<span class="isopen">Open</span>':''); }
+function renderTiles(){
+  const mine=mySections().map(SEC).filter(Boolean);
+  $("groups").innerHTML=mine.length?mine.map(tileHTML).join(""):'<p class="empty-home glass">No sections are switched on for you yet. Ask the AKAI office to add some.</p>';
+  $("secCount").textContent=mine.length+(mine.length===1?" section":" sections");
+}
+function recentList(){ try{return JSON.parse(localStorage.getItem("akai.recent")||"[]");}catch(e){return [];} }
+function noteRecent(id){ const l=recentList().filter(x=>x.id!==id); l.unshift({id:id,at:Date.now()}); try{localStorage.setItem("akai.recent",JSON.stringify(l.slice(0,8)));}catch(e){} }
+function renderRecent(){
+  const on=role==="sales"||role==="admin";
+  const mine=mySections(), l=recentList().filter(x=>mine.includes(x.id)&&SEC(x.id)).slice(0,3);
+  $("recentWrap").hidden=!on||l.length<1;
+  if(!on)return;
+  $("recent").innerHTML=l.map(x=>{const s=SEC(x.id);return rowHTML(s,"rtile",'data-rec="'+s.id+'"',"Opened "+U.ago(x.at));}).join("");
+}
+function renderHome(){ renderTiles(); renderRecent(); }
+$("groups").addEventListener("click",e=>{ const b=e.target.closest(".tile"); if(!b)return; M.press(b); openSection(b.dataset.sec); });
+$("recent").addEventListener("click",e=>{ const b=e.target.closest(".rtile"); if(!b)return; M.press(b); openSection(b.dataset.rec); });
+
+function startOfToday(){ const d=new Date(); d.setHours(0,0,0,0); return d.getTime(); }
+function refreshStatus(){
+  const on=navigator.onLine!==false, last=Number(localStorage.getItem("akai.lastSync")||0);
+  Promise.all([AKAI.pendingCount(),AKAI.store.S.all("log").catch(()=>[])]).then(([c,log])=>{
+    const n=log.filter(l=>l.synced>=startOfToday()).length;
+    let main, sub, cls;
+    if(SENDS&&c.failed){ cls="off"; main=c.failed+" entr"+(c.failed>1?"ies":"y")+" need a look"; sub="Google Sheets did not accept them. See “Waiting to send” above."; }
+    else if(!on){ cls="off"; main="Offline"; sub=SENDS?(c.pending?c.pending+" saved on this device. They go to Google Sheets by themselves when the internet is back.":"You can keep working. Entries are saved on this device."):"You can still open what was loaded before. New results need internet."; }
+    else if(SENDS&&c.pending){ cls="wait"; main="Sending "+c.pending+" saved entr"+(c.pending>1?"ies":"y"); sub="Leave the app open for a moment."; }
+    else { cls=""; main="Online"; sub=SENDS?(n?n+" sent to Google Sheets today.":"Nothing sent yet today.")+(last?" Last sync "+U.ago(last)+".":""):"Everything is up to date."; }
+    $("netLamp").className="lamp "+cls; $("vLamp").className="lamp vlamp "+cls; $("vLamp").title=main;
+    $("statusMain").textContent=main; $("statusSub").textContent=sub;
+    const hm=d=>new Date(d).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
+    if(SENDS){ $("stLabel").textContent=!on?"Offline, last sync":c.pending?"Sending, last sync":"Last sync"; $("stBig").textContent=last?hm(last):"--:--"; $("statusSub").textContent=c.failed||!on||c.pending?main:(n?n+" sent to Google Sheets today":"Nothing sent yet today"); }
+    else { $("stLabel").textContent=on?"You're online":"Offline"; $("stBig").textContent=new Date().toLocaleDateString([], {weekday:"short",day:"numeric",month:"short"}); $("statusSub").textContent=sub; }
+    ["avDot","meDot"].forEach(id=>{ const d=$(id); if(d) d.className="dot "+cls; });
+    $("waitLamp").className="lamp "+(c.failed?"off":c.pending?"wait":"");
+    const v=$("vStat");
+    v.innerHTML='<span class="lamp '+(!on||(SENDS&&c.failed)?"off":SENDS&&c.pending?"wait":"")+'"></span><span class="vtxt">'+(!on?(SENDS&&c.pending?c.pending+" saved offline":"Offline"):SENDS&&c.pending?"Sending "+c.pending:"Online")+'</span>';
+    v.title=main;
+    const waiting=(c.pending||0)+(c.failed||0);
+    [$("navBadge"),$("tabBadge")].forEach(bd=>{ if(!bd)return; bd.hidden=!waiting||!SENDS; bd.textContent=waiting; });
+  });
+  if(SENDS) renderLists();
+}
+function renderLists(){
+  const S=AKAI.store.S;
+  S.all("outbox").then(items=>{
+    items.sort((a,b)=>a.created-b.created);
+    $("outList").innerHTML=items.length?items.map(i=>{const f=i.state==="failed";
+      return '<div class="li"><span class="lamp '+(f?'off':'wait')+'"></span><div class="lt"><b>'+esc(i.summary)+'</b><span>Saved '+U.ago(i.created)+(i.user?' by '+esc(i.user):'')+'</span>'+
+        (f?'<span class="bad">Google Sheets replied: '+esc(i.error)+'</span>':'')+'</div>'+
+        (f?'<button class="btn btn-glass btn-sm" data-retry="'+i.id+'">Try again</button><button class="btn btn-danger btn-sm" data-del="'+i.id+'">Remove</button>':'')+'</div>';}).join("")
+      :'<p class="empty">Nothing is waiting. Entries made without internet show up here until they are sent.</p>';
+  }).catch(()=>{});
+  S.all("log").then(items=>{
+    const t0=startOfToday();
+    items.filter(i=>i.synced<t0-2*864e5).forEach(i=>S.del("log",i.id).catch(()=>{}));     // the list starts fresh every day
+    const today=items.filter(i=>i.synced>=t0).sort((a,b)=>b.synced-a.synced);
+    $("logList").innerHTML=today.length?today.slice(0,40).map(i=>
+      '<div class="li"><span class="lamp '+(i.attention?'wait':'')+'"></span><div class="lt"><b>'+esc(i.summary)+'</b><span>'+(i.offline?'Saved offline, sent ':'Sent ')+U.ago(i.synced)+'</span>'+
+      (i.note?'<span class="'+(i.attention?'warn':'')+'">'+esc(i.note)+'</span>':'')+'</div></div>').join("")
+      :'<p class="empty">Nothing sent yet today. What you submit from this device is listed here until midnight.</p>';
+  }).catch(()=>{});
+}
+$("outList").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return; const S=AKAI.store.S;
+  if(b.dataset.retry) S.get("outbox",b.dataset.retry).then(i=>{i.state="pending";delete i.error;return S.put("outbox",i);}).then(doSync);
+  if(b.dataset.del){ if(!confirm("Remove this entry from the device? It will not be sent to Google Sheets."))return; S.del("outbox",b.dataset.del).then(refreshStatus); }
+});
+function doSync(){
+  if(!SENDS)return;
+  if(navigator.onLine===false){AKAI.toast("No internet right now. Saved entries go out by themselves when it's back.");refreshStatus();return;}
+  $("syncBtn").disabled=true;
+  Promise.resolve(AKAI.sync()).finally(()=>{ $("syncBtn").disabled=false; localStorage.setItem("akai.lastSync",Date.now()); refreshStatus(); });
+}
+function syncTapped(){ doSync(); AKAI.toast(navigator.onLine===false?"No internet right now.":"Sending anything saved on this device to Google Sheets.","",2600); }
+$("syncBtn").onclick=()=>{ if(SENDS) doSync(); else $("freshBtn").click(); }; $("navSync").onclick=syncTapped; $("tabSync").onclick=syncTapped;
+
+/* keep the lists on the device so every section opens instantly */
+function warmLists(force){
+  if(navigator.onLine===false)return Promise.resolve();
+  const last=Number(localStorage.getItem("akai.warm")||0);
+  if(!force&&Date.now()-last<30*60e3)return Promise.resolve();
+  localStorage.setItem("akai.warm",Date.now());
+  const mods=new Set(mySections().map(id=>SEC(id).module)), jobs=[], seen=new Set();
+  const get=u=>{ if(!u||seen.has(u))return; seen.add(u); jobs.push(fetch(u).then(r=>r.text()).catch(()=>{})); };
+  const linkFor=(key,mod)=>{ const s=mySections().map(SEC).find(x=>x.module===mod&&x.uses===key&&x.link); return s?s.link:C.URLS[key]; };
+  if(mods.has("challan")){const u=linkFor("CHALLAN","challan");["dealers","so","stockcache"].forEach(t=>get(u+"?type="+t));}
+  if(mods.has("order")){const u=linkFor("ORDER","order");["dealers","so","stockcache"].forEach(t=>get(u+"?type="+t));}
+  if(mods.has("match")){const u=linkFor("MATCH","match");get(u+"?type=stockcache");get(u+"?type=dealerlist");get(u+"?type=invoicelist&sheet=spare");get(u+"?type=invoicelist&sheet=sdb");}
+  if((mods.has("office")||mods.has("dealer"))&&C.URLS.TVA) jobs.push(new Promise(res=>AKAI.jsonp(C.URLS.TVA,{fn:"getMonthTarget",arg:""},res)));
+  if(mods.has("labels")) get(C.URLS.LABELS);
+  return Promise.all(jobs);
+}
+$("freshBtn").onclick=()=>{
+  if(navigator.onLine===false){AKAI.toast("No internet right now. Try again when you're online.");return;}
+  const b=$("freshBtn"); b.disabled=true; b.lastChild.textContent="Downloading…";
+  localStorage.setItem("akai.freshSince",Date.now());
+  warmLists(true).then(()=>{ b.disabled=false; b.lastChild.textContent="Refresh lists";
+    AKAI.toast("Newest lists downloaded. Sections that are already open use them after you reload them.","ok",4500); });
+};
+
+/* ═══ SECTIONS (each stays open for instant switching) ═══ */
+function frameSrc(s){ return "modules/"+s.module+".html?s="+encodeURIComponent(s.id); }
+function openSection(id,fromHistory){
+  const s=SEC(id);
+  if(!s||!mySections().includes(id)){ if(fromHistory&&!SOLO) history.replaceState(null,"",location.pathname); return; }
+  current=id; noteRecent(id);
+  if(!frames[id]){
+    const f=document.createElement("iframe");
+    f.src=frameSrc(s); f.title=s.title; f.setAttribute("allow","camera *; microphone *; clipboard-write *; fullscreen *");
+    $("frames").appendChild(f); frames[id]={el:f,used:Date.now()};
+    const keep=Math.max(2,C.KEEP_OPEN_SECTIONS||6), ids=Object.keys(frames);
+    if(ids.length>keep){ ids.filter(k=>k!==id).sort((a,b)=>frames[a].used-frames[b].used).slice(0,ids.length-keep).forEach(k=>{frames[k].el.remove();delete frames[k];}); }
+  }
+  frames[id].used=Date.now();
+  Object.keys(frames).forEach(k=>frames[k].el.classList.toggle("on",k===id));
+  $("vBoard").innerHTML='<span class="gorb '+gc(s)+'">'+I(s.icon,19)+'</span><span><b>'+esc(s.title)+'</b><small>'+esc(groupTitle(s.group))+'</small></span>';
+  renderRail();
+  const wasHome=!$("home").hidden; show("view"); if(wasHome) M.settle($("frames"));
+  if(!SOLO&&!fromHistory&&location.hash!=="#"+id) history.pushState({s:id},"","#"+id);
+  refreshStatus();
+}
+function goHome(){
+  if(SOLO){ location.href=location.pathname; return; }
+  const wasView=!$("view").hidden;
+  current=null; show("home"); renderHome(); refreshStatus();
+  if(wasView) M.settle($("home"));
+  if(location.hash) history.replaceState(null,"",location.pathname);
+  window.scrollTo(0,0);
+}
+$("backBtn").onclick=()=>{ if(!SOLO&&history.state&&history.state.s) history.back(); else goHome(); };
+$("navHome").onclick=$("tabHome").onclick=()=>goHome();
+$("brandLink").onclick=e=>{ e.preventDefault(); goHome(); };
+window.addEventListener("popstate",()=>{ const h=location.hash.slice(1); if(h&&SEC(h)) openSection(h,true); else goHome(); });
+$("reloadBtn").onclick=()=>{
+  if(!current)return;
+  if(!confirm("Reload "+SEC(current).title+"?\nAnything typed or scanned here but not yet submitted will be cleared."))return;
+  frames[current].el.src=frameSrc(SEC(current));
+};
+function renderRail(){
+  const mine=mySections();
+  $("rail").hidden=!!SOLO&&mine.length<2;
+  $("rail").innerHTML='<button class="rbtn home" data-home="1"><span class="gorb">'+I("home",18)+'</span><span class="rl">Home</span></button><span class="rgh">Your sections</span>'+
+    mine.map(id=>{const s=SEC(id);
+      return '<button class="rbtn'+(id===current?' on':'')+'" data-go="'+id+'" title="'+esc(s.title)+'"'+(id===current?' aria-current="page"':'')+'><span class="gorb '+gc(s)+'">'+I(s.icon,18)+'</span><span class="rl">'+esc(s.title)+'</span></button>';}).join("");
+}
+$("rail").addEventListener("click",e=>{const b=e.target.closest(".rbtn");if(!b)return; if(b.dataset.home)goHome(); else openSection(b.dataset.go);});
+function openSwitcher(){
+  const mine=mySections().map(SEC);
+  $("switcherIn").innerHTML='<div class="grab"></div><h3>Go to</h3><button class="srow home" data-home="1"><span class="gorb">'+I("home",18)+'</span>Home</button><h4>Your sections</h4>'+
+    mine.map(s=>'<button class="srow'+(s.id===current?' on':'')+'" data-go="'+s.id+'"><span class="gorb '+gc(s)+'">'+I(s.icon,18)+'</span>'+esc(s.title)+'</button>').join("");
+  $("switcher").hidden=false; M.settle($("switcherIn"));
+}
+$("switchBtn").onclick=openSwitcher; $("navSections").onclick=openSwitcher; $("tabSections").onclick=openSwitcher;
+$("switcher").addEventListener("click",e=>{
+  if(e.target===$("switcher")){$("switcher").hidden=true;return;}
+  const b=e.target.closest(".srow"); if(!b)return; $("switcher").hidden=true;
+  if(b.dataset.home) goHome(); else openSection(b.dataset.go);
+});
+document.addEventListener("keydown",e=>{ if(e.key==="Escape"){ $("switcher").hidden=true; $("acct").hidden=true; } });
+
+/* ═══ ACCOUNT: details, change password, sign out ═══ */
+function openAccount(){
+  const s=AKAI.getSession()||{};
+  $("acAv").textContent=initials(s.name); $("acName").textContent=s.name||"";
+  $("acWork").textContent=ROLE_NAME[s.role]||s.role||"";
+  const rows=[];
+  if(s.phone) rows.push(["Phone",s.phone]);
+  if(s.theirCode) rows.push([CODE_NAME[s.role]||"Code",s.theirCode]);
+  if(s.sheetName&&s.sheetName!==s.name) rows.push(["Name in sheets",s.sheetName]);
+  if(s.devices&&s.devices.used){ const d=s.devices; rows.push(["Devices",d.allowed?d.used+" of "+d.allowed+" signed in":d.used+" signed in (no limit)"]); }
+  rows.push(["Sections",String(mySections().length)]);
+  $("acKv").innerHTML=rows.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join("");
+  $("pwForm").hidden=s.source!=="account";
+  ["pwOld","pwNew","pwNew2"].forEach(id=>$(id).value=""); errMsg("pwErr",""); bad([]);
+  $("acct").hidden=false; M.settle($("acct").firstElementChild);
+}
+$("meBtn").onclick=openAccount; $("tabMe").onclick=openAccount; $("avatar").onclick=openAccount; $("acClose").onclick=()=>$("acct").hidden=true;
+$("acct").addEventListener("click",e=>{ if(e.target===$("acct")) $("acct").hidden=true; });
+$("pwForm").onsubmit=e=>{
+  e.preventDefault(); errMsg("pwErr",""); bad([]);
+  const o=$("pwOld").value, n=$("pwNew").value;
+  if(!o){ bad(["pwOld"]); errMsg("pwErr","Type your old password."); return; }
+  if(n.length<4){ bad(["pwNew"]); errMsg("pwErr","Use at least 4 characters for the new password."); return; }
+  if(n!==$("pwNew2").value){ bad(["pwNew2"]); errMsg("pwErr","The two new passwords are not the same."); return; }
+  const b=$("pwBtn"); busy(b,true,"Saving…");
+  AKAI.account.changePassword(o,n).then(r=>{
+    busy(b,false,"Save new password");
+    if(r.ok){ $("acct").hidden=true; AKAI.toast("Password changed. Use the new one next time you sign in.","ok",4500); return; }
+    if(r.field==="oldPassword") bad(["pwOld"]); else if(r.field==="newPassword") bad(["pwNew"]);
+    errMsg("pwErr",r.message||"That didn't work. Try again.");
+  });
+};
+
+/* ═══ live updates from sections and background sync ═══ */
+function onMsg(m){
+  if(!m||!m.type)return;
+  if(m.type==="outbox"){ refreshStatus(); setTimeout(doSync,800); }
+  if(m.type==="logged") refreshStatus();
+  if(m.type==="synced"){
+    localStorage.setItem("akai.lastSync",Date.now()); refreshStatus();
+    if(m.sent) AKAI.toast(m.sent+" saved entr"+(m.sent>1?"ies":"y")+" sent to Google Sheets.","ok",4000);
+    if(m.failed) AKAI.toast("Google Sheets did not accept "+m.failed+" entr"+(m.failed>1?"ies":"y")+". See “Waiting to send”.","err",6500);
+    AKAI.store.S.all("log").then(l=>{ if(l.some(x=>x.attention&&Date.now()-x.synced<15000)) AKAI.toast("A challan made offline came back with quantity problems. See “Sent to Google Sheets”.","err",7000); });
+  }
+}
+if(AKAI.channel) AKAI.channel.addEventListener("message",e=>onMsg(e.data));
+["outbox","synced","logged"].forEach(t=>window.addEventListener("akai:"+t,e=>onMsg(e.detail)));
+addEventListener("online",()=>{refreshStatus();setTimeout(doSync,1500);});
+addEventListener("offline",refreshStatus);
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ refreshStatus(); if(SENDS) AKAI.pendingCount().then(c=>{if(c.pending)doSync();}); recheck(); } });
+setInterval(()=>{ if(SENDS) AKAI.pendingCount().then(c=>{ if(c.pending&&navigator.onLine!==false) doSync(); }); },30000);
+setInterval(refreshStatus,60000);
+
+/* ═══ get the app: install on this phone or computer ═══ */
+let deferred=null;
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function installHelp(){
+  if(standalone()){ $("getApp").hidden=true; return; }
+  const ua=navigator.userAgent, ios=/iphone|ipad|ipod/i.test(ua)||(/macintosh/i.test(ua)&&navigator.maxTouchPoints>1), android=/android/i.test(ua);
+  let t;
+  if(deferred) t="Install AKAI DISTRIBUTORS so it opens from your "+(isPhone()?"home screen":"desktop")+" and works without internet.";
+  else if(ios) t="Open this page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.";
+  else if(android) t="Open the browser menu <b>⋮</b> and tap <b>Install app</b> or <b>Add to Home screen</b>.";
+  else t="In Chrome or Edge, click the install icon at the right end of the address bar, or open the menu and choose <b>Install AKAI DISTRIBUTORS</b>.";
+  $("getAppTxt").innerHTML=t; $("getAppBtn").hidden=!deferred; $("getApp").hidden=false;
+}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;$("installBtn").hidden=false;installHelp();});
+function askInstall(){ if(!deferred)return; deferred.prompt(); deferred.userChoice.finally(()=>{deferred=null;$("installBtn").hidden=true;installHelp();}); }
+$("installBtn").onclick=askInstall; $("getAppBtn").onclick=askInstall;
+addEventListener("appinstalled",()=>{deferred=null;$("installBtn").hidden=true;$("getApp").hidden=true;AKAI.toast("Installed. Open AKAI DISTRIBUTORS from your home screen or desktop.","ok",4500);});
+
+/* ═══ updates: a new app version, or new settings from the admin ═══ */
+function banner(txt,btn,fn){ $("updTxt").textContent=txt; $("updGo").textContent=btn; $("updGo").onclick=fn; $("updBar").hidden=false; }
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  navigator.serviceWorker.register("sw.js").then(reg=>{
+    const waiting=w=>{ if(w&&navigator.serviceWorker.controller) banner("A new version of the app is ready.","Update now",()=>w.postMessage("skipWaiting")); };
+    waiting(reg.waiting);
+    reg.addEventListener("updatefound",()=>{ const n=reg.installing; n&&n.addEventListener("statechange",()=>{ if(n.state==="installed") waiting(n); }); });
+    setInterval(()=>reg.update().catch(()=>{}),60*60e3);
+  }).catch(()=>{});
+  let reloading=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{ if(reloading||$("updBar").hidden)return; reloading=true; location.reload(); });
+}
+function checkSettings(){
+  AKAI.refreshSettings().then(changed=>{
+    if(!changed)return;
+    if(!Object.keys(frames).length&&performance.now()<8000){ location.reload(); return; }
+    banner("The AKAI office changed the app settings.","Apply now",()=>location.reload());
+  });
+}
+/* still allowed? (switched off in the sheet → signed out) */
+function recheck(){
+  AKAI.account.recheck(false).then(r=>{
+    if(r&&r.signedOut){ alert(r.message||"Please sign in again."); location.replace(location.pathname); }
+  });
+}
+
+/* ═══ START ═══ */
+$("ver").textContent=(C.APP_NAME||"AKAI DISTRIBUTORS")+" app, version "+C.VERSION;
+if(!sess){
+  showLock();
+  opening(false,played=>{
+    if(played) reveal();
+    else { $("lock").classList.add("ready"); focusEl(firstField()); }
+  });
+}
+else{
+  const mine=mySections(), rn=ROLE_NAME[role]||role;
+  $("roleLine").textContent=rn+(sess.name?", "+sess.name:"");
+  $("greet").textContent=greeting()+",";
+  $("who").textContent=sess.name||rn;
+  const CODE_LC={dealer:"dealer code",sales:"SO code",abm:"SO code",office:"office code"};
+  $("meta").textContent=rn+(sess.theirCode?", "+(CODE_LC[role]||"code")+" "+sess.theirCode:"");
+  $("meAv").textContent=initials(sess.name||rn); $("avTxt").textContent=initials(sess.name||rn);
+  $("adminBtn").hidden=$("tabAdmin").hidden=role!=="admin";
+  $("navSync").hidden=$("tabSync").hidden=!SENDS;
+  $("notices").hidden=!SENDS;
+  if(!SENDS) $("syncBtn").innerHTML=I("download",17)+"Refresh";
+  $("topbar").hidden=false; $("tabbar").hidden=false;
+  installHelp();
+  if(SOLO){
+    if(!mine.includes(SOLO)){ show("home"); renderHome(); AKAI.toast(SEC(SOLO)?"Your account doesn't include “"+SEC(SOLO).title+"”.":"That section link doesn't work. Ask the office for a new one.","err",6000); }
+    else openSection(SOLO,true);
+  } else {
+    const h=location.hash.slice(1);
+    if(h&&SEC(h)&&mine.includes(h)) openSection(h,true);
+    else { show("home"); renderHome(); }
+  }
+  let justIn=false; try{justIn=sessionStorage.getItem("akai.opening")==="1"; sessionStorage.removeItem("akai.opening");}catch(x){}
+  if(justIn){ try{sessionStorage.setItem("akai.splashed",Date.now());}catch(x){} $("lock").hidden=false; $("lock").classList.remove("ready"); setTimeout(leaveLock,380); }
+  else opening(true,played=>{ if(played) leaveLock(); });
+  refreshStatus();
+  setTimeout(()=>{ warmLists(false); doSync(); checkSettings(); recheck(); },1200);
+  setInterval(checkSettings,10*60e3);
+  if(sess.source==="hub"&&navigator.onLine!==false&&Date.now()-(sess.at||0)>(C.RECHECK_CODE_HOURS||12)*3600e3){
+    AKAI.hubGet({action:"verify",code:"",hash:sess.hash}).then(r=>{
+      if(r&&r.ok===false&&r.revoked){ AKAI.signOut(); alert("Your access code has been switched off. Please contact AKAI Distributors."); location.replace(location.pathname); }
+      else if(r&&r.ok){ const n=Object.assign({},sess,{at:Date.now(),role:r.role||sess.role,modules:(r.sections&&r.sections.length)?r.sections:null,dealerCode:r.dealerCode||""}); AKAI.signIn(n); }
+    }).catch(()=>{});
+  }
+}
+});
+</script>
+</body>
+</html>

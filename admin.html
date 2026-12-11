@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Admin console · AKAI DISTRIBUTORS</title>
+<meta name="theme-color" content="#e6eee5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preload" href="fonts/DMSans-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="core/ui.css">
+<script src="config.js"></script>
+<script src="core/store.js"></script>
+<script src="core/akai-core.js" data-module="admin"></script>
+<script src="core/ui.js"></script>
+<style>
+.adm-top{position:sticky;top:0;z-index:20;padding:calc(12px + env(safe-area-inset-top)) clamp(14px,3vw,28px) 12px;display:flex;align-items:center;gap:14px}
+.adm-top .sp{flex:1}
+.adm-top .ttl{line-height:1.15}
+.adm-top .ttl .sign{font-size:24px}
+.adm-top .ttl span{display:block;font-size:12.5px;font-weight:500;color:var(--text-3);margin-top:2px}
+.hubstate{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:600;color:var(--text-2);padding:0 14px;min-height:38px;border-radius:999px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.adm{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px;padding:28px clamp(14px,3vw,28px) 120px}
+.adm-nav{position:sticky;top:92px;align-self:start;display:flex;flex-direction:column;gap:4px;padding:8px;border-radius:20px;background:rgba(255,255,255,.7);border:1px solid #fff;box-shadow:var(--hi),var(--shadow)}
+.nav-b{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;font-weight:600;font-size:14.5px;color:var(--text-2);text-align:left;border:1px solid transparent}
+.nav-b:hover{background:#fff;color:var(--ink)}
+.nav-b.on{background:var(--green-ll);color:var(--green-dd);box-shadow:none}
+.nav-b .badge{margin-left:auto;font-size:12px;font-weight:700;background:var(--bg-2);border-radius:999px;padding:2px 8px;color:var(--ink-2)}
+.nav-b.on .badge{background:#fff;color:var(--green-d)}
+.tab h1{font:700 40px/1.05 var(--serif);letter-spacing:-.005em;margin-bottom:8px;color:var(--ink)}
+.tab>p.lead{color:var(--text-2);max-width:68ch;margin-bottom:24px;font-size:15.5px}
+.tab>p.lead b{color:var(--ink)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.box{padding:20px 22px}
+.box h2{font:700 22px var(--serif);margin-bottom:4px;display:flex;align-items:center;gap:8px;color:var(--ink)}
+.box p.s{color:var(--ink-3);font-size:14px;margin-bottom:14px}
+.stat{padding:20px 22px}
+.stat b{display:block;font:700 46px/1 var(--serif);color:var(--ink)}
+.stat span{color:var(--ink-3);font-size:14px;font-weight:500;display:block;margin-top:8px}
+.note{padding:16px 18px;border-radius:18px;background:var(--blush);border:1px solid var(--rose-ll);color:var(--rose-dd);font-size:14.5px;margin-bottom:18px}
+.note b{color:var(--ink)}
+.note ol{margin:8px 0 0 20px;color:var(--ink-2)}
+.stack{display:flex;flex-direction:column;gap:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.used{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.used span{font-size:12.5px;font-weight:600;background:var(--bg);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.result{font-size:13.5px;font-weight:600;display:inline-flex;align-items:center;gap:7px}
+.result.ok{color:var(--ok)}.result.bad{color:var(--danger)}.result.wait{color:var(--ink-3)}
+/* a section: its name row over its settings, on one bright plate */
+.sec{display:block;border-radius:var(--r);overflow:hidden}
+.sec .sboard{display:flex;align-items:center;gap:14px;min-height:68px;padding:12px 20px;color:var(--ink);background:#fff;border:1px solid rgba(255,255,255,.75);border-bottom:1px solid var(--line-l);border-radius:var(--r) var(--r) 0 0}
+.sec .disc{width:42px;height:42px;flex:none;border-radius:13px;display:grid;place-items:center;color:var(--gc);background:var(--gt)}
+.sec .sname{font:700 22px/1.15 var(--serif);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec .sgrp{font-size:13px;font-weight:600;color:var(--ink-3);white-space:nowrap;padding:3px 10px;border-radius:999px;background:var(--bg)}
+.sec .sboard .sp{flex:1}
+.sec .sbody{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 18px;align-items:start;padding:18px 20px 20px;border-radius:0 0 var(--r) var(--r);border-top:0}
+.sec .fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sec .fields .wide{grid-column:1/-1}
+.sec .side{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.sec.off .sboard,.sec.off .sbody{opacity:.6}
+.b-sales{--gc:#3f7f45;--gt:#e7f2e5}.b-match{--gc:#67771f;--gt:#eff2df}.b-service{--gc:#2f7d72;--gt:#e1f1ee}.b-perf{--gc:#7d4f9a;--gt:#f1e8f6}.b-tools{--gc:#b0473d;--gt:#f8e7e5}
+#codeRows{padding:6px 12px}
+.toggle{position:relative;display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:14px;cursor:pointer;user-select:none;color:var(--ink-2)}
+.toggle input{position:absolute;opacity:0;width:1px;height:1px}
+.toggle i{width:48px;height:28px;border-radius:999px;background:#c9d6c7;position:relative;transition:background .15s}
+.toggle i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(40,70,45,.3);transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.toggle input:checked+i{background:var(--ok)}
+.toggle input:checked+i::after{transform:translateX(20px)}
+.toggle input:focus-visible+i{outline:2.5px solid var(--rose);outline-offset:2px}
+.mini{display:flex;gap:6px}
+.matrix{overflow-x:auto}
+.matrix table{width:100%;border-collapse:separate;border-spacing:0;min-width:560px}
+.matrix th,.matrix td{padding:11px 12px;border-bottom:1px solid #e6efe4;text-align:center;font-size:14.5px;color:var(--ink)}
+.matrix th{font-weight:700;background:#f3f8f2;position:sticky;top:0;text-transform:capitalize}
+.matrix td:first-child,.matrix th:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+.matrix th:first-child{background:#f3f8f2}
+.matrix tr:first-child th:first-child{border-top-left-radius:var(--r)}
+.matrix input{width:20px;height:20px;accent-color:var(--blue)}
+.rolehead{display:inline-flex;align-items:center;gap:6px}
+.x{width:28px;height:28px;border-radius:10px;display:inline-grid;place-items:center;color:var(--danger)}
+.x:hover{background:#fde9e4}
+.codes-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.codes-bar .input{max-width:280px}
+.crow{display:grid;grid-template-columns:minmax(150px,1.1fr) minmax(140px,1.2fr) 132px 122px auto auto;gap:10px;align-items:center;padding:12px 14px;border-top:1px solid #e6efe4;color:var(--ink)}
+.crow:first-child{border-top:0}
+.crow.head{font-size:13px;font-weight:600;color:var(--ink-3);padding-top:14px;padding-bottom:6px}
+.crow .input,.crow .select{min-height:44px;font-size:15px}
+.crow .code{font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.crow.inactive .input{color:var(--ink-3);background:#f6faf5}
+.more{grid-column:1/-1;background:#f3f8f2;border-radius:14px;padding:14px;display:grid;gap:12px}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:500;background:#fff;border:1px solid var(--zinc-3);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.checks input{accent-color:var(--blue);width:16px;height:16px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;word-break:break-all;background:var(--espresso);color:#e6eee5;border-radius:12px;padding:12px 14px;white-space:pre-wrap;max-height:300px;overflow:auto}
+.savebar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translate(-50%,150%);z-index:30;display:flex;align-items:center;gap:12px;
+  padding:10px 10px 10px 18px;border-radius:16px;width:min(640px,calc(100% - 24px));transition:transform .28s cubic-bezier(.16,1,.3,1);background:var(--espresso);border:1px solid var(--rose-l);box-shadow:0 24px 50px -16px rgba(30,40,32,.7)}
+.savebar.show{transform:translate(-50%,0)}
+.savebar span{flex:1;font-weight:600;color:#fff;font-size:14.5px}
+dialog{border:0;border-radius:20px;padding:0;max-width:min(560px,calc(100% - 24px));width:100%;background:#fff;color:var(--ink);box-shadow:0 40px 80px -20px rgba(30,40,32,.6)}
+dialog::backdrop{background:rgba(30,40,32,.4)}
+.dlg{padding:24px}
+.dlg h2{font:700 26px var(--serif);margin-bottom:6px}
+.dlg p{color:var(--ink-2);margin-bottom:14px;font-size:14.5px}
+.dlg .row{justify-content:flex-end;margin-top:16px}
+.panel a{color:var(--rose-d)}
+@media (max-width:980px){
+  .adm{grid-template-columns:1fr;gap:14px;padding-top:14px}
+  .adm-nav{position:static;flex-direction:row;flex-wrap:wrap;gap:6px}
+  .nav-b{flex:none;min-height:42px;font-size:14px;padding:0 12px;gap:8px}
+  .nav-b .badge{display:none}
+  .grid3{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  .grid2,.grid3{grid-template-columns:1fr}
+  .adm-top .btn-label,.hubstate .htxt{display:none}
+  .tab h1{font-size:26px}
+  .sec .sboard{padding:12px 14px;gap:12px}
+  .sec .sbody{grid-template-columns:1fr;padding:16px 14px 18px}
+  .sec .sgrp{display:none}
+  .sec .side{flex-direction:row;justify-content:space-between;align-items:center}
+  .sec .fields{grid-template-columns:1fr}
+  .crow{grid-template-columns:1fr 1fr;padding:14px 4px}
+  .crow.head{display:none}
+  .crow .nm{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="scene" aria-hidden="true"><span class="pearl p1"></span></div>
+<header class="adm-top glass-bar">
+  <a class="roundel" href="index.html" aria-label="Back to the app"><span class="admark"></span></a>
+  <div class="ttl"><div class="sign">Admin console</div><span>AKAI DISTRIBUTORS</span></div>
+  <span class="sp"></span>
+  <span class="hubstate" id="hubChip"></span>
+  <a class="btn btn-onblue btn-sm" href="index.html" id="backApp"></a>
+</header>
+
+<div class="adm">
+  <nav class="adm-nav" id="nav" aria-label="Admin sections"></nav>
+  <main id="main">
+
+    <!-- OVERVIEW -->
+    <section class="tab" data-tab="overview">
+      <h1>Admin console</h1>
+      <p class="lead">Every change you save here goes to the HUB Google Sheet and reaches every installed phone and computer the next time it opens or within ten minutes.</p>
+      <div id="hubNote"></div>
+      <div class="grid3" id="stats"></div>
+      <div class="grid2" style="margin-top:16px">
+        <div class="panel box"><h2 id="ovLinkH">Sheet links</h2><p class="s">Check that every Google Sheet answers.</p>
+          <div class="stack" id="ovChecks"></div>
+          <div class="row" style="margin-top:12px"><button class="btn btn-plain btn-sm" id="checkAll">Check all links</button></div></div>
+        <div class="panel box"><h2>Links to share</h2><p class="s">One link for the whole app. Each section also has its own link, which opens only that section.</p>
+          <div class="stack" id="shareLinks"></div></div>
+      </div>
+    </section>
+
+    <!-- SHEET LINKS -->
+    <section class="tab" data-tab="links" hidden>
+      <h1>Google Sheet links</h1>
+      <p class="lead">Paste the Apps Script web-app link (it ends in <b>/exec</b>) for each Google Sheet. To point a single section at a different sheet, use <b>Sections</b>.</p>
+      <div class="stack" id="linkList"></div>
+    </section>
+
+    <!-- SECTIONS -->
+    <section class="tab" data-tab="sections" hidden>
+      <h1>Sections</h1>
+      <p class="lead">Each section is its own small website with its own link. Switch sections on or off, rename them, move them between groups, or give one its own Google Sheet.</p>
+      <div class="stack" id="secList"></div>
+    </section>
+
+    <!-- ACCESS CODES -->
+    <section class="tab" data-tab="codes" hidden>
+      <h1>Access codes</h1>
+      <p class="lead">The common codes people type first: one each for dealers, sales, office and admin. After the code, everyone signs in with their own account, checked against the People tab of the HUB sheet. Switch a code off to stop new sign-ins with it.</p>
+      <div id="codesNote"></div>
+      <div id="codesArea" hidden>
+        <div class="codes-bar">
+          <input class="input" id="codeFind" type="search" placeholder="Search name or code">
+          <select class="select" id="codeRole" style="max-width:170px"></select>
+          <span style="flex:1"></span>
+          <button class="btn btn-plain btn-sm" id="bulkBtn"></button>
+          <button class="btn btn-plain btn-sm" id="copyCodes"></button>
+          <button class="btn btn-enamel btn-sm" id="addCode"></button>
+        </div>
+        <div class="panel" id="codeRows"></div>
+      </div>
+      <div class="panel box" style="margin-top:16px">
+        <h2>Code line for config.js</h2>
+        <p class="s">For a code that must work even without the HUB sheet (for example your own). Paste the line into <b>CODES</b> in config.js.</p>
+        <div class="grid2">
+          <label class="field"><span>Code (8 or more characters)</span><input class="input" id="mkCode" autocomplete="off"></label>
+          <label class="field"><span>Name</span><input class="input" id="mkName"></label>
+          <label class="field"><span>Role</span><select class="select" id="mkRole"></select></label>
+          <label class="field"><span>Dealer code (optional)</span><input class="input" id="mkDealer"></label>
+        </div>
+        <div class="row" style="margin-top:12px"><button class="btn btn-plain btn-sm" id="mkRandom">Random code</button><button class="btn btn-enamel btn-sm" id="mkGo">Make the line</button></div>
+        <div id="mkOut" hidden style="margin-top:12px"><div class="mono" id="mkLine"></div><div class="row" style="margin-top:8px"><button class="btn btn-plain btn-sm" id="mkCopy">Copy line</button></div></div>
+      </div>
+    </section>
+
+    <!-- ROLES -->
+    <section class="tab" data-tab="roles" hidden>
+      <h1>Roles</h1>
+      <p class="lead">A role is a ready-made set of sections. Tick which sections each role gets. A person's own section list in Access codes overrides their role.</p>
+      <div class="panel matrix" id="matrix"></div>
+      <div class="row" style="margin-top:14px"><input class="input" id="newRole" placeholder="New role name, e.g. warehouse" style="max-width:280px"><button class="btn btn-plain btn-sm" id="addRole">Add role</button></div>
+    </section>
+
+    <!-- LISTS -->
+    <section class="tab" data-tab="lists" hidden>
+      <h1>Lists inside the sections</h1>
+      <p class="lead">One item per line. These fill the drop-downs and tables inside the sections.</p>
+      <div class="grid2" id="listGrid"></div>
+    </section>
+
+    <!-- APP -->
+    <section class="tab" data-tab="app" hidden>
+      <h1>Speed and offline</h1>
+      <p class="lead">The defaults suit most phones. Lists open instantly from the device and refresh quietly in the background.</p>
+      <div class="grid2" id="tuneGrid"></div>
+    </section>
+
+    <!-- BACKUP -->
+    <section class="tab" data-tab="backup" hidden>
+      <h1>Backup and config file</h1>
+      <p class="lead">Your data lives in your Google Sheets. With the HUB sheet connected, every submission is also copied to its Backup tab.</p>
+      <div class="grid2">
+        <div class="panel box"><h2>This device</h2><p class="s">Download everything still waiting to send plus the recent history from this device.</p>
+          <div class="row"><button class="btn btn-plain btn-sm" id="exportBtn"></button><button class="btn btn-danger btn-sm" id="clearCache">Clear saved lists</button></div></div>
+        <div class="panel box"><h2>config.js with all current settings</h2><p class="s">A complete config.js built from the settings on this screen. Upload it to make them the permanent defaults, or keep it as a backup.</p>
+          <div class="row"><button class="btn btn-plain btn-sm" id="cfgCopy"></button><button class="btn btn-plain btn-sm" id="cfgDown"></button></div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="savebar enamel" id="saveBar"><span id="saveTxt">You have unsaved changes</span><button class="btn btn-onblue btn-sm" id="discardBtn">Discard</button><button class="btn btn-yellow btn-sm" id="saveBtn">Save for everyone</button></div>
+
+<dialog id="bulkDlg"><div class="dlg">
+  <h2>Add many dealers</h2>
+  <p>One dealer per line: <b>Name, dealer code</b>. Each gets a new random access code and the dealer role.</p>
+  <textarea class="textarea" id="bulkText" placeholder="RAJ WATCH CO., 10234&#10;TIME HOUSE, 10235"></textarea>
+  <div class="row"><button class="btn btn-plain btn-sm" id="bulkCancel">Cancel</button><button class="btn btn-enamel btn-sm" id="bulkGo">Add dealers</button></div>
+</div></dialog>
+
+<script>
+{
+const C=AKAI.config, D=AKAI.defaults, U=AKAIUI, I=U.icon, esc=U.esc, $=id=>document.getElementById(id);
+const HUB=AKAI.hubUrl, SALT_NOTE="";
+const TABS=[["overview","Overview","gauge"],["links","Sheet links","sheet"],["sections","Sections","grid"],["codes","Access codes","key"],["roles","Roles","users"],["lists","Lists","listI"],["app","Speed and offline","sync"],["backup","Backup","shield"]];
+const LIST_DEFS=[
+  ["serviceDealers","Dealers in New service entry","list"],["salesExecutives","Sales executives in New service entry","list"],
+  ["complaints","Complaint options","list"],["jobPrefix","Job offer number in New service entry","text"],
+  ["officeBrands","Brand rows in Target vs achievement (office), in sheet order","list"],["dealerBrands","Brand rows in My target (dealer), in sheet order","list"],
+  ["challanBillOffset","Challan bill number offset","number"]];
+const TUNE_DEFS=[["LIST_MAX_AGE_HOURS","Refresh saved lists after (hours)","Lists older than this are downloaded again before showing."],
+  ["NETWORK_TIMEOUT_MS","Wait for a slow sheet (milliseconds)","After this long, the saved copy is shown instead."],
+  ["RECHECK_CODE_HOURS","Re-check access codes every (hours)","A switched-off code stops working within this time."],
+  ["KEEP_OPEN_SECTIONS","Sections kept open for instant switching","More is faster to switch but uses more phone memory."]];
+
+/* ═══ working copy of the settings ═══ */
+function snapshot(){
+  return {
+    URLS:Object.keys(C.URL_LABELS||{}).reduce((o,k)=>{o[k]=C.URLS[k]||"";return o;},{}),
+    SECTIONS:C.SECTIONS.map((s,i)=>({id:s.id,title:s.title,sub:s.sub,group:s.group,enabled:s.enabled!==false,link:s.link||"",order:i})),
+    ROLES:JSON.parse(JSON.stringify(C.ROLES)),
+    LISTS:JSON.parse(JSON.stringify(C.LISTS)),
+    LIST_MAX_AGE_HOURS:C.LIST_MAX_AGE_HOURS,NETWORK_TIMEOUT_MS:C.NETWORK_TIMEOUT_MS,RECHECK_CODE_HOURS:C.RECHECK_CODE_HOURS,KEEP_OPEN_SECTIONS:C.KEEP_OPEN_SECTIONS
+  };
+}
+let saved=snapshot(), draft=JSON.parse(JSON.stringify(saved));
+let codes=null, codesSaved="[]", openMore=null;
+const secDef=id=>D.SECTIONS.find(s=>s.id===id)||{};
+const roles=()=>Object.keys(draft.ROLES);
+function dirty(){ return JSON.stringify(draft)!==JSON.stringify(saved) || (codes&&JSON.stringify(codes)!==codesSaved); }
+function touch(){ $("saveBar").classList.toggle("show",dirty()); }
+
+/* ═══ nav ═══ */
+$("backApp").innerHTML=I("back",18)+'<span class="btn-label">Back to the app</span>';
+$("nav").innerHTML=TABS.map(t=>'<button class="nav-b" data-t="'+t[0]+'">'+I(t[2],19)+t[1]+(t[0]==="codes"?'<span class="badge" id="codeCount"></span>':'')+'</button>').join("");
+function go(t){
+  document.querySelectorAll(".tab").forEach(s=>s.hidden=s.dataset.tab!==t);
+  document.querySelectorAll(".nav-b").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+  if(location.hash!=="#"+t) history.replaceState(null,"","#"+t);
+  if(t==="codes"&&HUB&&!codes) loadCodes();
+  window.scrollTo(0,0);
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest(".nav-b");if(b)go(b.dataset.t);});
+$("hubChip").innerHTML='<span class="lamp '+(HUB?'':'wait')+'"></span><span class="htxt">'+(HUB?"HUB sheet connected":"HUB sheet not connected")+'</span>';
+
+/* ═══ overview ═══ */
+const base=location.href.replace(/admin\.html.*$/,"");
+function renderOverview(){
+  const rem=JSON.parse(localStorage.getItem("akai.remote")||"null");
+  $("hubNote").innerHTML=HUB?(rem&&rem.by?'<div class="note">Last saved by <b>'+esc(rem.by)+'</b>'+(rem.at?', received on this device '+U.ago(rem.at):'')+'.</div>':""):
+    '<div class="note"><b>Connect the HUB sheet to save for everyone.</b> Until then, changes here can only be exported as a new config.js (Backup tab).<ol><li>Create a Google Sheet named “AKAI Hub”.</li><li>Extensions → Apps Script → paste <b>apps-script/AKAI_Hub.gs</b> → run <b>setup</b>.</li><li>Put your admin code in the Access tab.</li><li>Deploy as a web app (Execute as Me, Anyone) and paste the /exec link into <b>HUB</b> in config.js.</li></ol></div>';
+  const on=draft.SECTIONS.filter(s=>s.enabled).length;
+  $("stats").innerHTML=[[on+" of "+draft.SECTIONS.length,"sections switched on"],[roles().length,"roles"],[codes?codes.length:(HUB?"…":"—"),"access codes"]]
+    .map(s=>'<div class="panel stat"><b class="num">'+s[0]+'</b><span>'+s[1]+'</span></div>').join("");
+  $("ovChecks").innerHTML=Object.keys(draft.URLS).map(k=>'<div class="row" style="justify-content:space-between"><span style="font-weight:700">'+esc(C.URL_LABELS[k])+'</span><span class="result wait" data-res="'+k+'">Not checked</span></div>').join("");
+  $("shareLinks").innerHTML=[["Whole app",base+"index.html"]].concat(draft.SECTIONS.filter(s=>s.enabled).map(s=>[s.title,base+"index.html?s="+s.id]))
+    .map(l=>'<div class="row" style="justify-content:space-between"><span style="font-weight:700">'+esc(l[0])+'</span><span class="mini"><button class="btn btn-plain btn-sm" data-copy="'+esc(l[1])+'">'+I("copy",16)+'Copy</button></span></div>').join("");
+}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;U.copyText(b.dataset.copy).then(()=>AKAI.toast("Link copied","ok",2000),()=>AKAI.toast(b.dataset.copy,"",6000));});
+function testLink(u){
+  const t0=performance.now();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(u||"")) return Promise.resolve({ok:false,msg:"Not an Apps Script /exec link"});
+  return Promise.race([AKAI.rawFetch(u+"?type=ping",{cache:"no-store"}).then(r=>({ok:true,msg:"Answers in "+((performance.now()-t0)/1000).toFixed(1)+" s"})),
+    new Promise(r=>setTimeout(()=>r({ok:false,msg:"No answer in 20 s"}),20000))]).catch(()=>({ok:false,msg:"Not reachable"}));
+}
+$("checkAll").onclick=()=>Object.keys(draft.URLS).forEach(k=>{
+  const el=document.querySelector('[data-res="'+k+'"]'); el.className="result wait"; el.textContent="Checking…";
+  testLink(draft.URLS[k]).then(r=>{el.className="result "+(r.ok?"ok":"bad");el.textContent=r.msg;});
+});
+
+/* ═══ sheet links ═══ */
+function renderLinks(){
+  $("linkList").innerHTML=Object.keys(draft.URLS).map(k=>{
+    const users=draft.SECTIONS.filter(s=>secDef(s.id).uses===k);
+    return '<div class="panel box"><label class="field"><span>'+esc(C.URL_LABELS[k])+'</span><input class="input" data-url="'+k+'" value="'+esc(draft.URLS[k])+'" spellcheck="false" autocomplete="off"></label>'+
+      '<div class="used">'+users.map(s=>'<span>'+esc(s.title)+(s.link?' (own sheet)':'')+'</span>').join("")+'</div>'+
+      '<div class="row" style="margin-top:10px"><button class="btn btn-plain btn-sm" data-test="'+k+'">Check link</button><span class="result" data-tres="'+k+'"></span>'+
+      (D.URLS[k]!==draft.URLS[k]?'<button class="btn btn-plain btn-sm" data-reset="'+k+'">Use the config.js link</button>':'')+'</div></div>';
+  }).join("")+'<div class="panel box"><h2>HUB sheet</h2><p class="s">This link can only be changed in config.js, because every device needs it to find these settings.</p><div class="mono">'+esc(HUB||"Not set")+'</div></div>';
+}
+$("linkList").addEventListener("input",e=>{const k=e.target.dataset.url;if(k){draft.URLS[k]=e.target.value.trim();touch();}});
+$("linkList").addEventListener("click",e=>{
+  const t=e.target.closest("[data-test]"), r=e.target.closest("[data-reset]");
+  if(t){const el=document.querySelector('[data-tres="'+t.dataset.test+'"]');el.className="result wait";el.textContent="Checking…";
+    testLink(draft.URLS[t.dataset.test]).then(x=>{el.className="result "+(x.ok?"ok":"bad");el.textContent=x.msg;});}
+  if(r){draft.URLS[r.dataset.reset]=D.URLS[r.dataset.reset];renderLinks();touch();}
+});
+
+/* ═══ sections ═══ */
+const BCLS={sales:"b-sales",match:"b-match",service:"b-service",perf:"b-perf",tools:"b-tools"};
+function bcls(g){return BCLS[g]||"b-tools";}
+function gTitle(g){const x=(C.GROUPS||[]).find(y=>y.id===g);return x?x.title:"";}
+function renderSections(){
+  const groups=C.GROUPS||[];
+  $("secList").innerHTML=draft.SECTIONS.map((s,i)=>{const d=secDef(s.id);
+    return '<div class="sec '+bcls(s.group)+(s.enabled?'':' off')+'" data-sid="'+s.id+'"><div class="sboard"><span class="disc">'+I(d.icon,20)+'</span><span class="sname">'+esc(s.title||"(no name)")+'</span><span class="sgrp">'+esc(gTitle(s.group))+'</span><span class="sp"></span>'+
+      '<label class="toggle"><input type="checkbox" data-f="enabled"'+(s.enabled?' checked':'')+'><i></i>'+(s.enabled?'On':'Off')+'</label></div><div class="panel sbody"><div class="fields">'+
+      '<label class="field"><span>Name</span><input class="input" data-f="title" value="'+esc(s.title)+'"></label>'+
+      '<label class="field"><span>Group</span><select class="select" data-f="group">'+groups.map(g=>'<option value="'+g.id+'"'+(g.id===s.group?' selected':'')+'>'+esc(g.title)+'</option>').join("")+'</select></label>'+
+      '<label class="field wide"><span>Short description</span><input class="input" data-f="sub" value="'+esc(s.sub)+'"></label>'+
+      '<label class="field wide"><span>Google Sheet for this section only (leave empty to use the shared '+esc(C.URL_LABELS[d.uses]||d.uses)+')</span><input class="input" data-f="link" value="'+esc(s.link)+'" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label>'+
+      '</div><div class="side">'+
+      '<span class="mini"><button class="btn btn-plain btn-sm icon-btn" data-mv="-1" aria-label="Move up"'+(i===0?' disabled':'')+'>'+I("up",16)+'</button><button class="btn btn-plain btn-sm icon-btn" data-mv="1" aria-label="Move down"'+(i===draft.SECTIONS.length-1?' disabled':'')+'>'+I("down",16)+'</button></span>'+
+      '<button class="btn btn-plain btn-sm" data-copy="'+esc(base+"index.html?s="+s.id)+'">'+I("link",16)+'Copy its link</button></div></div></div>';}).join("");
+}
+$("secList").addEventListener("input",e=>{
+  const row=e.target.closest("[data-sid]"),f=e.target.dataset.f; if(!row||!f)return;
+  const s=draft.SECTIONS.find(x=>x.id===row.dataset.sid);
+  s[f]=f==="enabled"?e.target.checked:e.target.value.trim?e.target.value:e.target.value;
+  if(f==="link") s.link=e.target.value.trim();
+  if(f==="enabled"){row.classList.toggle("off",!s.enabled);e.target.parentNode.lastChild.textContent=s.enabled?"On":"Off";}
+  if(f==="title") row.querySelector(".sname").textContent=e.target.value.trim()||"(no name)";
+  if(f==="group"){Object.values(BCLS).forEach(c=>row.classList.remove(c));row.classList.add(bcls(s.group));row.querySelector(".sgrp").textContent=gTitle(s.group);}
+  touch();
+});
+$("secList").addEventListener("click",e=>{
+  const b=e.target.closest("[data-mv]"); if(!b)return;
+  const id=b.closest("[data-sid]").dataset.sid, i=draft.SECTIONS.findIndex(x=>x.id===id), j=i+Number(b.dataset.mv);
+  if(j<0||j>=draft.SECTIONS.length)return;
+  const t=draft.SECTIONS[i]; draft.SECTIONS[i]=draft.SECTIONS[j]; draft.SECTIONS[j]=t;
+  draft.SECTIONS.forEach((s,k)=>s.order=k); renderSections(); touch();
+});
+
+/* ═══ roles ═══ */
+function renderRoles(){
+  const rs=roles();
+  $("matrix").innerHTML='<table><thead><tr><th>Section</th>'+rs.map(r=>'<th><span class="rolehead">'+esc(r)+(r!=="admin"?'<button class="x" data-delrole="'+esc(r)+'" aria-label="Remove role '+esc(r)+'">'+I("trash",15)+'</button>':'')+'</span></th>').join("")+'</tr></thead><tbody>'+
+    draft.SECTIONS.map(s=>'<tr><td><b>'+esc(s.title)+'</b>'+(s.enabled?'':' <span style="color:var(--ink-3);font-size:12px">(off)</span>')+'</td>'+rs.map(r=>'<td><input type="checkbox" data-role="'+esc(r)+'" data-sec="'+s.id+'"'+((draft.ROLES[r]||[]).includes(s.id)?' checked':'')+' aria-label="'+esc(r)+' gets '+esc(s.title)+'"></td>').join("")+'</tr>').join("")+'</tbody></table>';
+  const opts=rs.map(r=>'<option>'+esc(r)+'</option>').join("");
+  $("mkRole").innerHTML=opts; $("codeRole").innerHTML='<option value="">All roles</option>'+opts;
+}
+$("matrix").addEventListener("change",e=>{
+  const r=e.target.dataset.role,s=e.target.dataset.sec; if(!r)return;
+  const l=draft.ROLES[r]||(draft.ROLES[r]=[]);
+  if(e.target.checked){ if(!l.includes(s)) l.push(s); } else draft.ROLES[r]=l.filter(x=>x!==s);
+  touch();
+});
+$("matrix").addEventListener("click",e=>{const b=e.target.closest("[data-delrole]");if(!b)return;
+  if(!confirm("Remove the role “"+b.dataset.delrole+"”? People with this role will see no sections until you change their role."))return;
+  delete draft.ROLES[b.dataset.delrole]; renderRoles(); touch();});
+$("addRole").onclick=()=>{const n=$("newRole").value.trim().toLowerCase().replace(/[^a-z0-9-]/g,"");
+  if(!n){AKAI.toast("Type a role name with letters or numbers","err");return;}
+  if(draft.ROLES[n]){AKAI.toast("That role already exists","err");return;}
+  draft.ROLES[n]=[]; $("newRole").value=""; renderRoles(); touch();};
+
+/* ═══ lists ═══ */
+function renderLists(){
+  $("listGrid").innerHTML=LIST_DEFS.map(d=>{const v=draft.LISTS[d[0]];
+    if(d[2]==="list") return '<div class="panel box"><label class="field"><span>'+esc(d[1])+' <span style="color:var(--ink-3);font-weight:500">('+(v||[]).length+' items)</span></span><textarea class="textarea" data-list="'+d[0]+'" spellcheck="false">'+esc((v||[]).join("\n"))+'</textarea></label></div>';
+    return '<div class="panel box"><label class="field"><span>'+esc(d[1])+'</span><input class="input" data-list="'+d[0]+'" data-kind="'+d[2]+'" '+(d[2]==="number"?'type="number" inputmode="numeric"':'')+' value="'+esc(v==null?"":v)+'"></label></div>';}).join("");
+}
+$("listGrid").addEventListener("input",e=>{const k=e.target.dataset.list;if(!k)return;
+  if(e.target.tagName==="TEXTAREA") draft.LISTS[k]=e.target.value.split("\n").map(x=>x.trim()).filter(Boolean);
+  else draft.LISTS[k]=e.target.dataset.kind==="number"?Number(e.target.value)||0:e.target.value.trim();
+  touch();});
+
+/* ═══ tuning ═══ */
+function renderTune(){
+  $("tuneGrid").innerHTML=TUNE_DEFS.map(d=>'<div class="panel box"><label class="field"><span>'+esc(d[1])+'</span><input class="input" type="number" inputmode="numeric" min="1" data-tune="'+d[0]+'" value="'+esc(draft[d[0]])+'"></label><p class="s" style="margin:8px 0 0">'+esc(d[2])+'</p></div>').join("");
+}
+$("tuneGrid").addEventListener("input",e=>{const k=e.target.dataset.tune;if(k){draft[k]=Math.max(1,Number(e.target.value)||1);touch();}});
+
+/* ═══ access codes ═══ */
+function randomCode(prefix){const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",v=new Uint32Array(8);crypto.getRandomValues(v);let s="";for(let i=0;i<8;i++){s+=a[v[i]%a.length];if(i===3)s+="-";}return (prefix||"AK")+"-"+s;}
+$("bulkBtn").innerHTML=I("users",16)+"Add many dealers"; $("copyCodes").innerHTML=I("copy",16)+"Copy list"; $("addCode").innerHTML=I("plus",16)+"Add person";
+function codesNote(){
+  $("codesNote").innerHTML=HUB?"":'<div class="note"><b>Codes are kept in the HUB Google Sheet.</b> Connect it (see Overview) to add, block and edit codes here. You can still make a config.js code line below.</div>';
+}
+function loadCodes(){
+  $("codeRows").innerHTML='<p class="empty" style="padding:18px">Loading codes from the HUB sheet…</p>'; $("codesArea").hidden=false;
+  AKAI.hubPost({action:"listCodes"}).then(r=>{codes=r.codes||[];codesSaved=JSON.stringify(codes);renderCodes();renderOverview();})
+    .catch(err=>{$("codeRows").innerHTML='<p class="empty" style="padding:18px">Could not load codes: '+esc(err.message)+'</p>';});
+}
+function renderCodes(){
+  if(!codes)return;
+  $("codeCount").textContent=codes.length;
+  const q=$("codeFind").value.trim().toLowerCase(), rf=$("codeRole").value, rs=roles();
+  const list=codes.map((c,i)=>[c,i]).filter(([c])=>(!rf||c.role===rf)&&(!q||(c.name+" "+c.code+" "+c.dealerCode).toLowerCase().includes(q)));
+  $("codeRows").innerHTML='<div class="crow head"><span>Code</span><span>Name</span><span>Role</span><span>Dealer code</span><span>Active</span><span></span></div>'+
+    (list.length?list.map(([c,i])=>'<div class="crow'+(c.active?'':' inactive')+'" data-ci="'+i+'">'+
+      '<input class="input code" data-c="code" value="'+esc(c.code)+'" aria-label="Code" autocomplete="off" spellcheck="false">'+
+      '<input class="input nm" data-c="name" value="'+esc(c.name)+'" aria-label="Name" placeholder="Name">'+
+      '<select class="select" data-c="role" aria-label="Role">'+rs.map(r=>'<option'+(r===c.role?' selected':'')+'>'+esc(r)+'</option>').join("")+'</select>'+
+      '<input class="input" data-c="dealerCode" value="'+esc(c.dealerCode)+'" aria-label="Dealer code" placeholder="—">'+
+      '<label class="toggle" title="Active"><input type="checkbox" data-c="active"'+(c.active?' checked':'')+'><i></i></label>'+
+      '<button class="btn btn-plain btn-sm" data-more="'+i+'">'+(openMore===i?"Less":"More")+'</button>'+
+      (openMore===i?'<div class="more"><div><span style="font-size:12.5px;font-weight:700;color:var(--ink-2)">Sections for this person only (none ticked = use the role)</span><div class="checks" style="margin-top:8px">'+
+        draft.SECTIONS.map(s=>'<label><input type="checkbox" data-csec="'+s.id+'"'+(c.sections.split(",").map(x=>x.trim()).includes(s.id)?' checked':'')+'>'+esc(s.title)+'</label>').join("")+'</div></div>'+
+        '<label class="field"><span>Notes</span><input class="input" data-c="notes" value="'+esc(c.notes)+'"></label>'+
+        '<div class="row"><button class="btn btn-plain btn-sm" data-newcode="'+i+'">New random code</button><button class="btn btn-plain btn-sm" data-copy="'+esc(c.name+": "+c.code)+'">Copy name and code</button><span style="flex:1"></span><button class="btn btn-danger btn-sm" data-delc="'+i+'">'+I("trash",15)+'Delete</button></div></div>':'')+
+      '</div>').join(""):'<p class="empty" style="padding:18px">No codes match.</p>');
+}
+$("codeFind").addEventListener("input",renderCodes); $("codeRole").addEventListener("change",renderCodes);
+$("codeRows").addEventListener("input",e=>{
+  const row=e.target.closest("[data-ci]"); if(!row)return; const c=codes[+row.dataset.ci];
+  if(e.target.dataset.c){ const f=e.target.dataset.c; c[f]=f==="active"?e.target.checked:(f==="code"?e.target.value.toUpperCase().trim():e.target.value); if(f==="active")row.classList.toggle("inactive",!c.active); }
+  if(e.target.dataset.csec){ const set=new Set(c.sections.split(",").map(x=>x.trim()).filter(Boolean)); e.target.checked?set.add(e.target.dataset.csec):set.delete(e.target.dataset.csec); c.sections=[...set].join(","); }
+  touch();
+});
+$("codeRows").addEventListener("click",e=>{
+  const m=e.target.closest("[data-more]"),d=e.target.closest("[data-delc]"),n=e.target.closest("[data-newcode]");
+  if(m){openMore=openMore===+m.dataset.more?null:+m.dataset.more;renderCodes();}
+  if(n){codes[+n.dataset.newcode].code=randomCode(codes[+n.dataset.newcode].role==="dealer"?"DL":"AK");renderCodes();touch();}
+  if(d){const c=codes[+d.dataset.delc]; if(!confirm("Delete the code for "+(c.name||c.code)+"? They will be signed out."))return; codes.splice(+d.dataset.delc,1);openMore=null;renderCodes();touch();}
+});
+$("addCode").onclick=()=>{codes.unshift({code:randomCode("AK"),name:"",role:"dealer",sections:"",dealerCode:"",active:true,notes:""});openMore=null;$("codeFind").value="";$("codeRole").value="";renderCodes();touch();
+  const f=document.querySelector('[data-ci="0"] .nm'); if(f) f.focus();};
+$("copyCodes").onclick=()=>{const t="Name\tCode\tRole\tDealer code\n"+codes.filter(c=>c.active).map(c=>[c.name,c.code,c.role,c.dealerCode].join("\t")).join("\n");
+  U.copyText(t).then(()=>AKAI.toast("Active codes copied. Paste them into a sheet or message.","ok",3500));};
+$("bulkBtn").onclick=()=>{$("bulkText").value="";const dl=$("bulkDlg"); if(dl.showModal) dl.showModal(); else dl.setAttribute("open","");};
+const closeBulk=()=>{const d=$("bulkDlg"); if(d.close) d.close(); else d.removeAttribute("open");};
+$("bulkCancel").onclick=closeBulk;
+$("bulkGo").onclick=()=>{
+  const lines=$("bulkText").value.split("\n").map(l=>l.trim()).filter(Boolean); let n=0;
+  lines.forEach(l=>{const p=l.split(/[,\t]/);const name=(p[0]||"").trim(),dc=(p[1]||"").trim(); if(!name)return;
+    codes.push({code:randomCode("DL"),name:name,role:"dealer",sections:"",dealerCode:dc,active:true,notes:""});n++;});
+  closeBulk(); renderCodes(); touch(); AKAI.toast(n+" dealer"+(n===1?"":"s")+" added. Press “Save for everyone” to keep them.","ok",4000);
+};
+$("mkRandom").onclick=()=>$("mkCode").value=randomCode("AK");
+$("mkGo").onclick=()=>{const code=$("mkCode").value.trim(); if(code.length<8){AKAI.toast("Use at least 8 characters","err");return;}
+  AKAI.codeHash(code).then(h=>{const dc=$("mkDealer").value.trim();
+    $("mkLine").textContent='{ hash:"'+h+'", name:'+JSON.stringify($("mkName").value.trim()||"User")+', role:"'+$("mkRole").value+'"'+(dc?', dealerCode:'+JSON.stringify(dc):'')+' },';
+    $("mkOut").hidden=false;});};
+$("mkCopy").onclick=()=>U.copyText($("mkLine").textContent).then(()=>AKAI.toast("Line copied","ok",2000));
+
+/* ═══ backup + config.js ═══ */
+$("exportBtn").innerHTML=I("download",16)+"Download device backup"; $("cfgCopy").innerHTML=I("copy",16)+"Copy config.js"; $("cfgDown").innerHTML=I("download",16)+"Download config.js";
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"text/plain"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href);},3000);}
+$("exportBtn").onclick=()=>Promise.all([AKAI.store.S.all("outbox"),AKAI.store.S.all("log")]).then(r=>download("AKAI_Hub_backup_"+new Date().toISOString().slice(0,10)+".json",JSON.stringify({exported:new Date().toISOString(),waiting:r[0],sent:r[1]},null,2),"application/json"));
+$("clearCache").onclick=()=>{if(!confirm("Clear the saved lists on this device? They download again next time you're online. Entries waiting to send are kept."))return;
+  AKAI.store.S.clear("cache").then(()=>{localStorage.removeItem("akai.warm");AKAI.toast("Saved lists cleared","ok");});};
+function buildConfig(){
+  const full=JSON.parse(JSON.stringify(D));
+  AKAI.applySettings(full,draft);
+  full.URLS.HUB=HUB; full.SECTIONS.forEach(s=>{if(!s.link)delete s.link;delete s.order;if(s.enabled!==false)delete s.enabled;});
+  return "/* AKAI Hub settings — made by the Admin console on "+new Date().toLocaleString("en-IN")+".\n   Raise VERSION each time you upload a changed copy. */\nself.AKAI_CONFIG = "+JSON.stringify(full,null,2)+";\n";
+}
+$("cfgCopy").onclick=()=>U.copyText(buildConfig()).then(()=>AKAI.toast("config.js copied","ok",2500));
+$("cfgDown").onclick=()=>download("config.js",buildConfig(),"text/javascript");
+
+/* ═══ save ═══ */
+$("discardBtn").onclick=()=>{draft=JSON.parse(JSON.stringify(saved)); if(codes) codes=JSON.parse(codesSaved); renderAll(); touch();};
+$("saveBtn").onclick=()=>{
+  if(!HUB){ AKAI.toast("Connect the HUB sheet to save for everyone. For now, use Backup → Download config.js.","err",6000); go("backup"); return; }
+  const b=$("saveBtn"); b.disabled=true; b.textContent="Saving…";
+  const jobs=[];
+  if(JSON.stringify(draft)!==JSON.stringify(saved)) jobs.push(AKAI.hubPost({action:"saveSettings",settings:draft}).then(r=>{
+    saved=JSON.parse(JSON.stringify(draft));
+    localStorage.setItem("akai.remote",JSON.stringify({rev:r.rev||String(Date.now()),settings:draft,by:(AKAI.getSession()||{}).name,at:Date.now()}));
+  }));
+  if(codes&&JSON.stringify(codes)!==codesSaved){
+    const bad=codes.find(c=>c.code.replace(/[^A-Z0-9]/g,"").length<6);
+    if(bad){b.disabled=false;b.textContent="Save for everyone";AKAI.toast("Each code needs at least 6 letters or numbers ("+(bad.name||"a new person")+").","err",5000);return;}
+    jobs.push(AKAI.hubPost({action:"saveCodes",codes:codes}).then(()=>{codesSaved=JSON.stringify(codes);}));
+  }
+  Promise.all(jobs).then(()=>{AKAI.toast("Saved. Every device picks this up the next time it opens.","ok",4500);renderOverview();},
+    err=>AKAI.toast("Not saved: "+err.message,"err",7000))
+  .finally(()=>{b.disabled=false;b.textContent="Save for everyone";touch();});
+};
+addEventListener("beforeunload",e=>{if(dirty()){e.preventDefault();e.returnValue="";}});
+
+function renderAll(){ renderOverview(); renderLinks(); renderSections(); renderRoles(); renderLists(); renderTune(); codesNote(); renderCodes(); }
+renderAll();
+go((location.hash.slice(1)&&TABS.some(t=>t[0]===location.hash.slice(1)))?location.hash.slice(1):"overview");
+if(HUB){ AKAI.refreshSettings().then(ch=>{ if(ch&&!dirty()){ location.reload(); } }); loadCodes(); }
+}
+</script>
+</body>
+</html>

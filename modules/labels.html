@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../config.js"></script>
+<script src="../core/store.js"></script>
+<script src="../core/akai-core.js" data-module="labels"></script>
+<meta name="theme-color" content="#0b1736">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AKAI Distributors – Labels</title>
+<script>
+/* =====================================================================
+   GOOGLE SHEET LINK — paste the Apps Script web app link (ends in /exec)
+   between the quotes below. It is set here in the code only.
+   ===================================================================== */
+const SHEET_URL = AKAI.url("LABELS");
+/* ===================================================================== */
+</script>
+<style>
+:root{--bg:#f2f4f6;--panel:#fff;--ink:#14171a;--muted:#646d76;--line:#dde2e7;--soft:#f6f7f9;--accent:#d7261e;--accent-dk:#b51e17;--hl:#fdeceb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,Arial,sans-serif}
+
+.top{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.top-in{max-width:1400px;margin:0 auto;padding:14px max(3vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.brand{line-height:1.3}
+.brand b{display:block;font-size:20px;font-weight:700}
+.brand span{font-size:13px;color:var(--muted)}
+.top .sum{margin-left:auto;font-size:14px;color:var(--muted);font-weight:500}
+.top .btn.primary{width:auto;padding:0 22px}
+
+.wrap{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:24px;padding:24px max(3vw,16px) 48px;align-items:start}
+.side{display:grid;gap:16px;position:sticky;top:94px;max-height:calc(100vh - 110px);overflow:auto;padding-bottom:4px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+h2{font-size:15px;font-weight:600;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2 small{font-weight:500;color:var(--muted);font-size:13px}
+.link{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;padding:6px 4px}
+.link:disabled{color:var(--muted);cursor:default}
+
+.entry{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--soft)}
+.entry-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.entry-h span{font-size:13px;font-weight:600;color:var(--muted)}
+.del{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:500;padding:6px 8px;border-radius:6px;cursor:pointer;min-height:32px}
+.del:hover{color:var(--accent);background:var(--hl)}
+textarea,select,input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:120px;resize:vertical;line-height:1.45}
+::placeholder{color:#9aa2aa}
+:is(textarea,select,input,button):focus-visible{outline:3px solid rgba(215,38,30,.3);outline-offset:1px;border-color:var(--accent)}
+.lbl{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:12px 0 6px}
+
+/* search + dropdown */
+.pick{position:relative;margin-bottom:8px}
+.pick .q{padding-right:48px}
+.pick .dd{position:absolute;right:4px;top:4px;bottom:4px;width:40px;border:0;border-radius:6px;background:var(--soft);cursor:pointer;color:var(--ink);font-size:14px}
+.pick .dd:hover{background:var(--line)}
+.list{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px rgba(0,0,0,.14);max-height:300px;overflow-y:auto;z-index:30;display:none}
+.list.open{display:block}
+.opt{padding:9px 12px;cursor:pointer;border-bottom:1px solid #f0f2f4}
+.opt:last-child{border-bottom:0}
+.opt b{display:block;font-size:15px;font-weight:600}
+.opt span{display:block;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.opt.act,.opt:hover{background:var(--hl)}
+.opt mark{background:none;color:var(--accent);font-weight:700}
+.empty{padding:12px;font-size:14px;color:var(--muted)}
+
+.seg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.seg button{min-height:40px;min-width:48px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:15px;font-weight:500;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg input{width:90px;min-height:40px;padding:8px 10px}
+
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink);width:100%}
+.btn:hover{border-color:#b9c1c9}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-dk)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0;line-height:1.45}
+
+.preview{display:grid;gap:6px;justify-items:center}
+.pg{font-size:13px;color:var(--muted);font-weight:500;width:100%;max-width:794px;display:flex;justify-content:space-between}
+.pg:not(:first-child){margin-top:18px}
+.sheet{width:210mm;height:297mm;background:#fff;position:relative;box-shadow:0 1px 3px rgba(0,0,0,.08),0 10px 30px rgba(0,0,0,.08);transform-origin:top left;overflow:hidden}
+.lab{position:absolute;width:99.1mm;height:33.9mm;padding:2.5mm 4mm;display:flex;flex-direction:column;justify-content:center;overflow:hidden;color:#000;font-family:Arial,Helvetica,sans-serif;line-height:1.18;outline:.2mm dashed #c4cad0;outline-offset:-.1mm}
+.lab.c{align-items:center;text-align:center}
+.lab.r{align-items:flex-end;text-align:right}
+.lab .nm{font-weight:700}
+.lab .ad{white-space:pre-line}
+.lab .nm,.lab .ad{max-width:100%;overflow-wrap:anywhere}
+
+.nudge{display:grid;grid-template-columns:auto 64px 1fr 64px;gap:8px;align-items:center}
+.nudge span{font-size:13px;font-weight:600;color:var(--muted)}
+.nudge output{text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.nb{height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink)}
+.nb:active{background:var(--soft)}
+.sheet.test .lab{outline:.25mm solid #000!important;outline-offset:-.125mm}
+.sheet.test .lab b{font:700 14pt Arial,sans-serif}
+.sheet.test .cross{position:absolute;left:0;top:0;width:8mm;height:8mm;border-right:.25mm solid #000;border-bottom:.25mm solid #000}
+
+@media(max-width:880px){.wrap{grid-template-columns:minmax(0,1fr)}.side{position:static;max-height:none}.top .sum{display:none}}
+
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body,html.akai body{margin:0!important;padding:0!important;background:#fff!important;min-height:0!important;width:210mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .top,.side,.pg{display:none!important}
+  .wrap{display:block!important;padding:0!important;margin:0!important;max-width:none!important}
+  .preview{display:block!important;padding:0!important;margin:0!important;gap:0!important}
+  .sheetbox{width:auto!important;height:auto!important;margin:0!important;padding:0!important;box-shadow:none!important}
+  .sheet{transform:none!important;box-shadow:none!important;margin:0!important;height:296.5mm;break-after:page;page-break-after:always}
+  .sheetbox:last-child .sheet{break-after:auto;page-break-after:auto}
+  .lab{outline:none!important}
+  .sheet.test .lab{outline:.25mm solid #000!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-in">
+    <div class="logo" aria-hidden="true">AK</div>
+    <div class="brand"><b>AKAI Distributors</b><span>Address label printer · A4 · 16 labels (99.1 × 33.9 mm)</span></div>
+    <span class="sum" id="sum"></span>
+    <div><button class="btn primary" id="print2" type="button">Print</button></div>
+  </div>
+</header>
+
+<div class="wrap">
+  <aside class="side">
+    <section class="panel">
+      <h2>Addresses <small id="count"></small></h2>
+      <div id="entries"></div>
+      <button class="btn" id="add" type="button">+ Add another address</button>
+      <p class="note">Search a saved name or open the list with the arrow button, or type directly in the box. The first line prints in bold. With no copies picked, it fills the whole page (16).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Text</h2>
+      <div class="row">
+        <div><label class="lbl" for="al" style="margin-top:0">Alignment</label>
+          <select id="al"><option value="c">Centre</option><option value="l">Left</option><option value="r">Right</option></select></div>
+        <div><label class="lbl" for="fs" style="margin-top:0">Max size</label>
+          <select id="fs"><option value="10">10 pt</option><option value="11">11 pt</option><option value="12" selected>12 pt</option><option value="13">13 pt</option><option value="14">14 pt</option><option value="16">16 pt</option></select></div>
+      </div>
+      <p class="note">Long addresses shrink automatically to fit a label.</p>
+    </section>
+
+    <section class="panel">
+      <h2>Address book <small id="bookInfo"></small></h2>
+      <button class="btn" id="refresh" type="button">Refresh from sheet</button>
+      <p class="note" id="bookMsg">Addresses come from the “Labels” sheet (column A, one empty cell between addresses).</p>
+    </section>
+
+    <section class="panel">
+      <h2>Printer adjustment <small id="shiftInfo"></small></h2>
+      <p class="note" style="margin-top:0">Labels printing too low? Press <b>Up</b> by the gap you measured. Saved on this device.</p>
+      <div class="nudge">
+        <span>Up / down</span>
+        <button type="button" class="nb" data-nudge="y" data-d="-0.5" aria-label="Move up 0.5 mm">Up</button>
+        <output id="shiftY">0.0 mm</output>
+        <button type="button" class="nb" data-nudge="y" data-d="0.5" aria-label="Move down 0.5 mm">Down</button>
+        <span>Left / right</span>
+        <button type="button" class="nb" data-nudge="x" data-d="-0.5" aria-label="Move left 0.5 mm">Left</button>
+        <output id="shiftX">0.0 mm</output>
+        <button type="button" class="nb" data-nudge="x" data-d="0.5" aria-label="Move right 0.5 mm">Right</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" id="testPrint" type="button">Print a test page</button>
+        <button class="btn" id="shiftReset" type="button">Reset to 0</button>
+      </div>
+      <p class="note">Test page: print it on plain paper, lay it on a sticker sheet and hold both up to a window. Each box should sit exactly on a sticker. Measure how far off it is and adjust.</p>
+    </section>
+
+    <section class="panel">
+      <button class="btn primary" id="print" type="button">Print labels</button>
+      <p class="note">In the print window choose Paper: A4, Margins: None (or Default), Scale: 100% (not “Fit to page”), and turn off headers and footers. Dotted lines show on screen only; they never print.</p>
+    </section>
+  </aside>
+
+  <main class="preview" id="preview" aria-label="Print preview"></main>
+</div>
+
+<script>
+{
+/* ---------- address book from the "Labels" sheet ---------- */
+let BOOK=[];
+function setBook(rows){
+  BOOK=(rows||[]).map(r=>{const name=String(r[0]||''),addr=String(r[1]||'');
+    return {name,addr,ln:name.toLowerCase(),la:addr.toLowerCase().replace(/\n/g,' ')};});
+  document.getElementById('bookInfo').textContent=BOOK.length+' saved';
+}
+// show the last saved copy instantly, then update from the sheet
+try{setBook(JSON.parse(localStorage.getItem('akaiBook')||'[]'));}catch(e){setBook([]);}
+
+/* ---------- label layout ---------- */
+const PER=16,LEFT=4.65,TOP=12.9,PITCHX=101.6,PITCHY=33.9,MAXLIST=60;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let entries=[{text:'',copies:16}];
+let settings={al:'c',fs:12};
+try{
+  const s=JSON.parse(localStorage.getItem('akaiLabels')||'null');
+  if(s&&Array.isArray(s.entries)&&s.entries.length){entries=s.entries.map(e=>({text:e.text||'',copies:e.copies||16}));Object.assign(settings,s.settings||{});}
+}catch(e){}
+const save=()=>{try{localStorage.setItem('akaiLabels',JSON.stringify({entries,settings}))}catch(e){}};
+
+function entryHTML(e,i){
+  const preset=[4,8,16].includes(e.copies);
+  return `<div class="entry" data-i="${i}">
+    <div class="entry-h"><span>Address ${i+1}</span>${entries.length>1?`<button class="del" type="button" data-act="del">Remove</button>`:''}</div>
+    <div class="pick">
+      <input class="q" type="text" autocomplete="off" placeholder="Search saved name or address…" aria-label="Search saved addresses">
+      <button class="dd" type="button" data-act="dd" aria-label="Show all saved addresses"><svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m6 9 6 6 6-6'/></svg></button>
+      <div class="list" role="listbox"></div>
+    </div>
+    <textarea id="t${i}" aria-label="Name and address ${i+1}" placeholder="Name&#10;House / street&#10;Area, City&#10;State, PIN&#10;Phone">${esc(e.text)}</textarea>
+    <span class="lbl">Copies</span>
+    <div class="seg">
+      ${[4,8,16].map(n=>`<button type="button" data-act="copies" data-n="${n}" aria-pressed="${preset&&e.copies===n}">${n}</button>`).join('')}
+      <input type="number" class="cp" min="1" max="999" aria-label="Custom copies" placeholder="Other" value="${preset?'':e.copies}">
+    </div>
+  </div>`;
+}
+function drawEntries(){$('entries').innerHTML=entries.map(entryHTML).join('');}
+
+/* ---------- search / dropdown ---------- */
+function hl(text,q){
+  if(!q)return esc(text);
+  const i=text.toLowerCase().indexOf(q);
+  return i<0?esc(text):esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+}
+function search(q){
+  q=q.trim().toLowerCase();
+  if(!q)return BOOK.slice(0,500);
+  const a=[],b=[],c=[];
+  for(const r of BOOK){
+    if(r.ln.startsWith(q))a.push(r);
+    else if(r.ln.includes(q))b.push(r);
+    else if(r.la.includes(q))c.push(r);
+    if(a.length>=MAXLIST)break;
+  }
+  return a.concat(b,c).slice(0,MAXLIST);
+}
+function openList(box,q){
+  const list=box.querySelector('.list'),res=search(q),ql=q.trim().toLowerCase();
+  list._res=res;list._act=res.length?0:-1;
+  list.innerHTML=res.length
+    ?res.map((r,k)=>`<div class="opt${k===0?' act':''}" role="option" data-k="${k}"><b>${hl(r.name,ql)}</b><span>${hl(r.addr.replace(/\n/g,', '),ql)}</span></div>`).join('')
+    :`<div class="empty">${BOOK.length?'No match. You can still type the address in the box below.':'No saved addresses yet. Add them to the “Labels” sheet.'}</div>`;
+  list.classList.add('open');
+}
+function closeLists(except){document.querySelectorAll('.list.open').forEach(l=>{if(l!==except)l.classList.remove('open')});}
+function choose(box,r){
+  const i=+box.dataset.i;
+  entries[i].text=r.addr?r.name+'\n'+r.addr:r.name;
+  box.querySelector('textarea').value=entries[i].text;
+  box.querySelector('.q').value=r.name;
+  box.querySelector('.list').classList.remove('open');
+  render();
+}
+function moveAct(list,d){
+  if(!list._res||!list._res.length)return;
+  const opts=list.querySelectorAll('.opt');
+  opts[list._act]&&opts[list._act].classList.remove('act');
+  list._act=(list._act+d+opts.length)%opts.length;
+  opts[list._act].classList.add('act');opts[list._act].scrollIntoView({block:'nearest'});
+}
+
+$('entries').addEventListener('input',ev=>{
+  const t=ev.target,box=t.closest('.entry');if(!box)return;
+  const e=entries[+box.dataset.i];
+  if(t.classList.contains('q')){closeLists(box.querySelector('.list'));openList(box,t.value);return;}
+  if(t.tagName==='TEXTAREA')e.text=t.value;
+  else if(t.classList.contains('cp')){
+    const n=parseInt(t.value,10);e.copies=n>0?Math.min(n,999):16;
+    box.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(!t.value&&+b.dataset.n===16)));
+  }
+  render();
+});
+$('entries').addEventListener('focusin',ev=>{
+  const t=ev.target;if(!t.classList.contains('q'))return;
+  const box=t.closest('.entry');closeLists(box.querySelector('.list'));if(t.value)openList(box,t.value);
+});
+$('entries').addEventListener('keydown',ev=>{
+  const t=ev.target;if(!t.classList.contains('q'))return;
+  const box=t.closest('.entry'),list=box.querySelector('.list');
+  if(ev.key==='ArrowDown'){ev.preventDefault();if(!list.classList.contains('open'))openList(box,t.value);else moveAct(list,1);}
+  else if(ev.key==='ArrowUp'){ev.preventDefault();moveAct(list,-1);}
+  else if(ev.key==='Enter'){if(list.classList.contains('open')&&list._act>=0){ev.preventDefault();choose(box,list._res[list._act]);}}
+  else if(ev.key==='Escape'){list.classList.remove('open');}
+});
+$('entries').addEventListener('mousedown',ev=>{
+  const o=ev.target.closest('.opt');if(!o)return;
+  ev.preventDefault();
+  const box=o.closest('.entry'),list=box.querySelector('.list');
+  choose(box,list._res[+o.dataset.k]);
+});
+$('entries').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  const box=b.closest('.entry'),i=+box.dataset.i;
+  if(b.dataset.act==='dd'){
+    const list=box.querySelector('.list');
+    if(list.classList.contains('open')){list.classList.remove('open');return;}
+    closeLists();openList(box,'');box.querySelector('.q').focus();
+  }else if(b.dataset.act==='copies'){
+    entries[i].copies=+b.dataset.n;
+    box.querySelectorAll('.seg button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    box.querySelector('.cp').value='';render();
+  }else if(b.dataset.act==='del'){entries.splice(i,1);drawEntries();render();}
+});
+document.addEventListener('mousedown',ev=>{if(!ev.target.closest('.pick'))closeLists();});
+
+$('add').addEventListener('click',()=>{
+  entries.push({text:'',copies:16});drawEntries();render();
+  const q=document.querySelector(`.entry[data-i="${entries.length-1}"] .q`);if(q)q.focus();
+});
+
+$('al').value=settings.al;$('fs').value=String(settings.fs);
+$('al').addEventListener('change',()=>{settings.al=$('al').value;render();});
+$('fs').addEventListener('change',()=>{settings.fs=+$('fs').value||12;render();});
+
+/* ---------- refresh from sheet ---------- */
+function refreshBook(force){
+  const btn=$('refresh');
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(SHEET_URL)){
+    $('bookInfo').textContent='Not connected';
+    btn.disabled=true;
+    $('bookMsg').textContent='Saved addresses are not available right now. You can still type addresses directly.';return;
+  }
+  btn.disabled=true;btn.textContent='Refreshing…';
+  fetch(SHEET_URL+(force?(SHEET_URL.includes('?')?'&':'?')+'refresh=1':''))
+    .then(r=>r.text())
+    .then(t=>{
+      let d;
+      try{d=JSON.parse(t);}catch(e){throw new Error('Could not load saved addresses. Please try again.');}
+      if(!d||!d.ok)throw new Error(d&&d.error||'Unknown error from the sheet.');
+      setBook(d.labels);
+      try{localStorage.setItem('akaiBook',JSON.stringify(d.labels));}catch(e){}
+      $('bookMsg').textContent='Loaded '+d.labels.length+' addresses from the “Labels” sheet.';
+      btn.disabled=false;btn.textContent='Refresh from sheet';
+    })
+    .catch(err=>{
+      $('bookMsg').textContent=(err&&err.message&&err.message!=='Failed to fetch')?err.message:'Could not load saved addresses. Check your internet and try again.';
+      btn.disabled=false;btn.textContent='Try again';
+    });
+}
+$('refresh').addEventListener('click',()=>refreshBook(true));
+refreshBook(false);
+let lastSync=Date.now();
+window.addEventListener('focus',()=>{if(Date.now()-lastSync>60000){lastSync=Date.now();refreshBook(false);}});
+
+/* ---------- sheet preview ---------- */
+/* printer adjustment, saved on this device */
+let shift={x:0,y:0};
+try{const v=JSON.parse(localStorage.getItem('akaiLabelsShift')||'null');if(v&&isFinite(v.x)&&isFinite(v.y))shift={x:+v.x,y:+v.y};}catch(e){}
+let testMode=false;
+function showShift(){
+  const f=v=>(v>0?'+':'')+v.toFixed(1)+' mm';
+  $('shiftY').textContent=f(shift.y);$('shiftX').textContent=f(shift.x);
+  $('shiftInfo').textContent=(shift.x||shift.y)?'adjusted':'';
+}
+document.querySelectorAll('[data-nudge]').forEach(b=>b.addEventListener('click',()=>{
+  const k=b.dataset.nudge;shift[k]=Math.max(-20,Math.min(20,Math.round((shift[k]+Number(b.dataset.d))*2)/2));
+  try{localStorage.setItem('akaiLabelsShift',JSON.stringify(shift));}catch(e){}
+  showShift();render();
+}));
+$('shiftReset').addEventListener('click',()=>{shift={x:0,y:0};try{localStorage.removeItem('akaiLabelsShift');}catch(e){}showShift();render();});
+showShift();
+const pos=s=>`left:${(LEFT+shift.x+(s%2)*PITCHX).toFixed(2)}mm;top:${(TOP+shift.y+Math.floor(s/2)*PITCHY).toFixed(2)}mm`;
+function labHTML(it,s){
+  if(testMode)return `<div class="lab c" style="${pos(s)}"><b>${s+1}</b></div>`;
+  if(!it)return `<div class="lab" style="${pos(s)}"></div>`;
+  const lines=it.text.replace(/\r/g,'').split('\n');
+  while(lines.length&&!lines[0].trim())lines.shift();
+  const name=(lines.shift()||'').trim(),rest=lines.join('\n').trim();
+  const cls=settings.al==='c'?'c':settings.al==='r'?'r':'';
+  return `<div class="lab ${cls}" data-e="${it.i}" style="${pos(s)}">${name?`<div class="nm">${esc(name)}</div>`:''}${rest?`<div class="ad">${esc(rest)}</div>`:''}</div>`;
+}
+function fit(){
+  const done={};
+  document.querySelectorAll('.lab[data-e]').forEach(l=>{
+    const k=l.dataset.e;
+    if(done[k]){l.style.fontSize=done[k];return;}
+    let s=settings.fs;l.style.fontSize=s+'pt';
+    while(s>6&&(l.scrollHeight>l.clientHeight+1||l.scrollWidth>l.clientWidth+1)){s-=.5;l.style.fontSize=s+'pt';}
+    done[k]=s+'pt';
+  });
+}
+function scaleSheets(){
+  const px=210*96/25.4,py=297*96/25.4,sc=Math.min(1,$('preview').clientWidth/px);
+  document.querySelectorAll('.sheetbox').forEach(b=>{
+    b.style.width=px*sc+'px';b.style.height=py*sc+'px';
+    b.firstElementChild.style.transform=`scale(${sc})`;
+  });
+}
+let raf=0;
+function render(){cancelAnimationFrame(raf);raf=requestAnimationFrame(build);}
+function build(){
+  const list=[];
+  entries.forEach((e,i)=>{if(!e.text.trim())return;for(let c=0;c<(e.copies>0?e.copies:16);c++)list.push({text:e.text,i});});
+  const pages=testMode?1:Math.max(1,Math.ceil(list.length/PER));
+  let html='';
+  for(let p=0;p<pages;p++){
+    const used=Math.min(PER,Math.max(0,list.length-p*PER));
+    let labs='';for(let s=0;s<PER;s++)labs+=labHTML(list[p*PER+s],s);
+    html+=`<div class="pg"><span>${testMode?'Test page':'Sheet '+(p+1)+' of '+pages}</span><span>${testMode?'16 outlines':used+' of 16 labels'}</span></div><div class="sheetbox"><div class="sheet${testMode?' test':''}">${testMode?'<div class="cross"></div>':''}${labs}</div></div>`;
+  }
+  $('preview').innerHTML=html;
+  scaleSheets();fit();
+  const n=list.length;
+  $('sum').textContent=n?`${n} label${n>1?'s':''} · ${pages} sheet${pages>1?'s':''}`:'No labels yet';
+  $('count').textContent=`${entries.length} added`;
+  $('print').disabled=$('print2').disabled=!n;
+  if(!testMode)save();
+}
+
+/* Phones and tablets print the whole app screen when a section inside it prints,
+   so there the labels print from their own tab. Computers print right here. */
+const inFrame=(()=>{try{return window.top!==window}catch(e){return true}})();
+const touchDevice=/Android|iPhone|iPad|iPod|Mobile/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function printNow(){
+  scaleSheets();
+  try{window.print()}catch(e){}
+}
+const doPrint=()=>{
+  closeLists();
+  if(inFrame&&touchDevice){
+    save();
+    const w=window.open(location.pathname+'?s=labels&print='+(testMode?'test':'1'),'_blank');
+    if(w){if(testMode){testMode=false;render();}return;}
+  }
+  printNow();
+};
+window.addEventListener('afterprint',()=>{if(testMode){testMode=false;render();}});
+$('testPrint').addEventListener('click',()=>{testMode=true;build();setTimeout(doPrint,120);});
+$('print').addEventListener('click',doPrint);$('print2').addEventListener('click',doPrint);
+if(window.ResizeObserver){new ResizeObserver(scaleSheets).observe($('preview'));}else{window.addEventListener('resize',scaleSheets);}
+
+drawEntries();
+const wantPrint=new URLSearchParams(location.search).get('print');
+if(wantPrint==='test')testMode=true;
+render();
+if(wantPrint){ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>setTimeout(()=>{build();printNow();},400)); }
+}
+</script>
+</body>
+</html>

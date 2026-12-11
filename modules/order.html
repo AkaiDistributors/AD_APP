@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../config.js"></script>
+<script src="../core/store.js"></script>
+<script src="../core/akai-core.js" data-module="order"></script>
+<meta name="theme-color" content="#0b1736">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<title>AKAI Distributors — Product Showcase</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --navy:#2d2f2e;--navy2:#3a3f3c;--blue:#477f4a;--blue2:#477f4a;
+  --accent:#477f4a;--green:#276b4d;--red:#ab3b30;--orange:#85510a;
+  --border:#c3cbe0;--text:#0d1533;--muted:#5a6488;
+  --shadow:0 4px 24px rgba(13,27,62,.10);--r:14px;--rs:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#e8eeff 0%,#f4f7ff 60%,#fdf6e3 100%);min-height:100vh;color:var(--text);-webkit-tap-highlight-color:transparent}
+
+/* ════ HEADER ════ */
+.header{background:linear-gradient(120deg,var(--navy),var(--navy2));padding:12px 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(20,23,31,.25);position:sticky;top:0;z-index:200;min-height:56px}
+.header-logo{width:38px;height:38px;min-width:38px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.header-text{flex:1;min-width:0}
+.header-text h1{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-text p{font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.header-date{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:3px 9px;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;white-space:nowrap}
+
+/* ════ THREE-DOT MENU ════ */
+.menu-btn{width:32px;height:32px;border:none;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;transition:.15s}
+.menu-btn:active{background:rgba(255,255,255,.22)}
+.menu-btn span{width:4px;height:4px;background:#fff;border-radius:50%;display:block}
+.menu-dropdown{position:absolute;top:54px;right:10px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(20,23,31,.22);overflow:hidden;z-index:9999;min-width:200px;border:1px solid rgba(209,218,247,.6);display:none}
+.menu-dropdown.open{display:block;animation:ddIn .15s ease}
+@keyframes ddIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.menu-item{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;transition:background .12s;border-bottom:1px solid #f0f4ff}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:#f0f4ff}
+.menu-item-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.menu-item-icon.qr{background:rgba(28,61,158,.1)}
+.menu-item-icon.bc{background:rgba(255,194,26,.18)}
+.menu-item-label{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--navy)}
+.menu-item-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ════ CACHE BAR ════ */
+#cacheBar{background:transparent;padding:4px 14px;font-size:12px;text-align:center;font-weight:500;transition:.3s}
+#cacheBar.loading{color:#8a5a00}
+#cacheBar.ready{color:var(--green)}
+#cacheBar.error{color:var(--red)}
+
+/* ════ STEPPER ════ */
+.stepper{display:flex;align-items:center;justify-content:center;background:transparent;padding:7px 16px 9px;gap:0}
+.step{display:flex;align-items:center;gap:6px;cursor:pointer}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;border:2px solid var(--border);color:var(--muted);background:#fff;transition:.25s;flex-shrink:0}
+.step-label{font-size:12px;color:var(--muted);font-weight:500;transition:.25s;white-space:nowrap}
+.step.active .step-num{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.active .step-label{color:var(--text)}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.done .step-label{color:var(--text)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px;max-width:60px}
+
+/* ════ CONTAINER ════ */
+.container{padding:14px;max-width:560px;margin:0 auto}
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════ CARDS ════ */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid rgba(209,218,247,.5)}
+.card-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.1px;margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';display:inline-block;width:3px;height:13px;background:var(--blue);border-radius:2px}
+
+/* ════ INPUTS ════ */
+.row{display:flex;gap:10px}
+.row .field{flex:1}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+input[type="text"],input[type="date"],input[list],select{width:100%;padding:11px 12px;font-size:14px;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);border-radius:var(--rs);background:#f8faff;color:var(--text);transition:border .18s,box-shadow .18s;outline:none;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(59,130,246,.12);background:#fff}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+
+/* ════ BUTTONS ════ */
+.btn-row{display:flex;gap:8px;margin-bottom:6px}
+.btn-row .btn{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;border:none;border-radius:var(--rs);cursor:pointer;transition:transform .1s,opacity .18s;text-align:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-accent2{background:linear-gradient(135deg,#2a56e6,#1d40b8);color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-success{background:linear-gradient(135deg,#0a5a36,var(--green));color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:active{border-color:var(--blue2);color:var(--blue);background:#f0f4ff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-nav{background:linear-gradient(135deg,#2a56e6,#1d40b8);color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-sm{padding:7px 10px;font-size:12px;border-radius:6px}
+
+/* ════ QR SCANNER (html5-qrcode, Product Mode) ════ */
+#readerBox{display:none;border-radius:var(--r);overflow:hidden;background:var(--navy);margin-bottom:12px}
+.scanner-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0}
+.scanner-hdr span{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.pulse-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+#closeScan{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#closeScan:active{background:var(--red)}
+#reader{width:100%}
+.scan-fb{text-align:center;padding:6px 12px 8px;font-size:13px;color:rgba(255,255,255,.88);min-height:32px}
+
+/* ════ BARCODE SCANNER (Spare Part Mode) — driven by the SAME html5-qrcode
+   engine as the QR scanner (configured for 1D barcode formats). Reusing
+   the proven engine instead of hand-rolled video/canvas code is the main
+   reliability fix that makes this scan as well as the product scanner. ════ */
+#bcBox{display:none;border-radius:var(--r);overflow:hidden;background:var(--navy);margin-bottom:12px}
+.bc-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0}
+.bc-hdr span{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.bc-hdr-btns{display:flex;align-items:center;gap:8px}
+#torchBc,#torchQr,#closeBc{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#torchBc.on,#torchQr.on{background:var(--accent);color:var(--navy)}
+#closeBc:active{background:var(--red)}
+#bcReader{width:100%}
+
+/* ════ SCAN MODE BADGE ════ */
+.scan-mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;margin-bottom:8px;letter-spacing:.5px}
+.scan-mode-badge.qr{background:#eef6ec;border:1px solid #d5e8d2;color:#2f6b33}
+.scan-mode-badge.bc{background:rgba(196,47,23,.08);border:1px solid rgba(196,47,23,.25);color:#8c1e0c}
+
+/* ════ TABLE ════ */
+.table-wrap{overflow-x:auto;border-radius:var(--rs);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#eef1f5}
+th{padding:9px 10px;text-align:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;border-bottom:2px solid var(--border)}
+td{padding:8px 10px;text-align:center;border-bottom:1px solid #eef1fb;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+.tfoot-row{background:#e8f3e6}
+.tfoot-row td{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--navy);border-top:2px solid var(--border)}
+td input[type="number"],td input[type="text"]{width:68px;padding:5px 6px;font-size:12px;border:1.5px solid var(--border);border-radius:5px;background:#fff;text-align:center}
+.variant-cell{display:flex;align-items:center;gap:6px;text-align:left}
+.variant-cell input[type="text"]{flex:1;width:auto;text-align:left}
+.variant-name{flex:1}
+/* The inline remove (✕) button sits directly beside the variant name in
+   Manual mode, so it's obvious which item it removes — no separate
+   far-right "Action" column to visually disconnect it from the row. */
+.remove-x{width:22px;height:22px;min-width:22px;border-radius:50%;border:none;background:var(--red);color:#fff;font-size:13px;font-weight:700;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;padding:0}
+.remove-x:active{background:#b91c1c;transform:scale(.92)}
+.item-badge{display:inline-flex;align-items:center;background:var(--blue);color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:7px}
+.empty-state{text-align:center;padding:24px 16px;color:var(--muted)}
+.empty-state p{font-size:12px;margin-top:6px}
+.status-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.status-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:5px}
+.exceeded-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:var(--red);border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:5px;white-space:nowrap}
+.exceeded-row td{background:rgba(239,68,68,.03)}
+.filled-badge{display:inline-flex;align-items:center;gap:4px;background:rgba(255,194,26,.18);border:1px solid rgba(245,158,11,.4);color:#b45309;border-radius:20px;padding:1px 8px;font-size:12px;font-weight:700;margin-left:5px;white-space:nowrap}
+.filled-row td{background:rgba(245,158,11,.03)}
+
+/* ════ CAMERA ════ */
+#cameraBox{display:none;text-align:center;background:var(--navy);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.cam-title{color:#fff;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px}
+#video{border-radius:10px;border:2px solid rgba(255,255,255,.2);width:100%;max-width:300px}
+#canvas{display:none}
+#preview{margin-top:10px}
+#preview img{border-radius:10px;border:3px solid var(--green);max-width:180px}
+.cam-btns .btn-outline{color:#fff;border-color:rgba(255,255,255,.5)}
+.cam-btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+
+/* ════ PROCESSING ════ */
+#processingOverlay{display:none;position:fixed;inset:0;background:rgba(13,27,62,.78);backdrop-filter:blur(4px);z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#processingOverlay.active{display:flex}
+.spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-text{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff}
+.processing-sub{font-size:12px;color:rgba(255,255,255,.5)}
+
+/* ════ TOASTS ════ */
+.toast-container{position:fixed;top:64px;right:10px;left:10px;z-index:10000;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.toast{background:#fff;border-radius:var(--rs);box-shadow:0 8px 26px rgba(0,0,0,.18);padding:14px 18px;display:flex;align-items:center;gap:11px;font-size:15px;font-weight:600;border-left:6px solid var(--blue);animation:slideIn .22s ease;max-width:88%;line-height:1.35}
+.toast span:first-child{font-size:20px;flex-shrink:0}
+.toast.success{border-color:var(--green)}
+.toast.error{border-color:var(--red)}
+.toast.warning{border-color:var(--accent)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ════ SCAN FLASH ════ */
+.scan-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:999;transition:opacity .05s}
+.scan-flash.flash{opacity:.3}
+
+/* ════ PHOTO CONFIRMED ════ */
+.photo-confirmed{display:flex;align-items:center;gap:10px;background:rgba(16,185,129,.08);border:1.5px solid var(--green);border-radius:var(--rs);padding:10px 12px;margin-bottom:10px}
+.photo-confirmed img{width:52px;height:40px;object-fit:cover;border-radius:6px;border:2px solid var(--green)}
+.photo-confirmed .pc-text{font-size:12px;color:#059669;font-weight:600}
+.photo-confirmed .pc-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ════ BILL ════
+   Positioned in-viewport at (0,0) but pushed behind everything with a very
+   low z-index — keeps it fully measurable/renderable by html2canvas while
+   staying invisible to the user. (A far off-screen left:-9999px is a known
+   cause of blank/broken html2canvas captures on mobile — avoid it.) */
+#bill{display:none;background:#fff;padding:24px;width:580px;position:fixed;left:0;top:0;z-index:-9999;pointer-events:none}
+
+
+/* ════ ADD ITEM BOX ════ */
+#addItemBox{display:none;margin-top:10px}
+#addItemBox label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.add-item-row{display:flex;gap:6px;align-items:center}
+#addItemInput{flex:1;padding:10px 12px;font-size:13px;border:1.5px solid var(--border);border-radius:8px;background:#fff}
+</style>
+</head>
+<body>
+
+<div id="processingOverlay">
+  <div class="spinner"></div>
+  <div class="processing-text">Submitting Order...</div>
+  <div class="processing-sub">Please wait, do not close this page</div>
+</div>
+
+<div class="scan-flash" id="scanFlash"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════ HEADER ════ -->
+<div class="header" style="position:relative">
+  <div class="header-logo">AD</div>
+  <div class="header-text">
+    <h1>AKAI DISTRIBUTORS</h1>
+    <p>Product Showcase</p>
+  </div>
+  <div class="header-right">
+    <div class="header-date" id="headerDate"></div>
+    <button class="menu-btn" onclick="toggleMenu()" id="menuBtn" aria-label="Options">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="menu-dropdown" id="menuDropdown">
+    <div class="menu-item" onclick="switchScanMode('qr')">
+      <div class="menu-item-icon qr"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z'/><path d='M3 7.5 12 12l9-4.5'/><path d='M12 12v9'/></svg></div>
+      <div>
+        <div class="menu-item-label">Product Scanner</div>
+        <div class="menu-item-sub">QR code — product lookup</div>
+      </div>
+    </div>
+    <div class="menu-item" onclick="switchScanMode('barcode')">
+      <div class="menu-item-icon bc"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.4-.6-.6-2.4z'/></svg></div>
+      <div>
+        <div class="menu-item-label">Spare Part Scanner</div>
+        <div class="menu-item-sub">Barcode — spare part lookup</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cacheBar" class="loading">Loading product cache…</div>
+
+<div class="stepper">
+  <div class="step active" id="step1tab" onclick="goPage(1)">
+    <div class="step-num">1</div>
+    <div class="step-label">Entry</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step2tab" onclick="goPage(2)">
+    <div class="step-num">2</div>
+    <div class="step-label">Confirm &amp; Submit</div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE 1 ══════════════════ -->
+<div class="page active" id="page1">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">Order Details</div>
+    <div class="row">
+      <div class="field">
+        <label>Order No.</label>
+        <input type="text" id="orderNo" placeholder="Auto — edit to start elsewhere">
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input type="date" id="date">
+      </div>
+    </div>
+    <div class="field">
+      <label>Sales Officer (SO)</label>
+      <select id="dealer">
+        <option value="">— Select SO —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Dealer Name</label>
+      <input list="dealerList" id="dealerName" placeholder="Type to search dealer...">
+      <datalist id="dealerList"></datalist>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Scan &amp; Entry</div>
+
+    <div id="scanModeBadge" class="scan-mode-badge qr">Product scanner (QR)</div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="openQRScanner()" id="scanQRBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        Scan QR
+      </button>
+      <button class="btn btn-accent2" onclick="openBCScanner()" id="scanBCBtn" style="display:none">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="3" height="16"/><rect x="7" y="4" width="1" height="16"/><rect x="10" y="4" width="2" height="16"/><rect x="15" y="4" width="1" height="16"/><rect x="18" y="4" width="3" height="16"/></svg>
+        Scan Barcode
+      </button>
+      <button class="btn btn-outline" onclick="toggleEdit()" id="editBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        Manual
+      </button>
+    </div>
+
+    <div id="readerBox">
+      <div class="scanner-hdr">
+        <span><div class="pulse-dot"></div>QR Scanner Active</span>
+        <div class="bc-hdr-btns">
+          <button id="torchQr" onclick="toggleTorch('qr')" style="display:none" title="Toggle flashlight" aria-label="Toggle flashlight"><svg class='ak-i' viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M8 3h8v4l-2 3v11h-4V10L8 7z'/><path d='M12 13v2'/></svg></button>
+          <button id="closeScan" onclick="closeQRScanner()">×</button>
+        </div>
+      </div>
+      <div id="reader"></div>
+      <div class="scan-fb" id="scanFeedback">Point camera at QR code</div>
+    </div>
+
+    <div id="bcBox">
+      <div class="bc-hdr">
+        <span><div class="pulse-dot" style="background:#4f8b52"></div>Barcode Scanner Active</span>
+        <div class="bc-hdr-btns">
+          <button id="torchBc" onclick="toggleTorch('bc')" style="display:none" title="Toggle flashlight" aria-label="Toggle flashlight"><svg class='ak-i' viewBox='0 0 24 24' width='15' height='15' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M8 3h8v4l-2 3v11h-4V10L8 7z'/><path d='M12 13v2'/></svg></button>
+          <button id="closeBc" onclick="closeBCScanner()">×</button>
+        </div>
+      </div>
+      <div id="bcReader"></div>
+      <div class="scan-fb" id="bcFeedback">Point camera at barcode</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="status-bar">
+      <div class="status-label">Items<span class="item-badge" id="itemCount">0</span></div>
+      <div style="font-size:12px;color:var(--muted)">Total Qty: <b id="tQtyTop">0</b></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">Variant</th>
+            <th>Qty</th>
+            <th>MRP ₹</th>
+            <th>Total ₹</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="4"><div class="empty-state"><svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>No items yet.<br>Scan or add manually.</p></div></td></tr>
+        </tbody>
+        <tfoot>
+          <tr class="tfoot-row">
+            <td><b>Total</b></td>
+            <td id="tQty">0</td>
+            <td id="tMrp">₹0</td>
+            <td id="tTotal">₹0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <!-- MANUAL ADD ITEM BOX — fixed, always present in manual mode -->
+    <div id="addItemBox">
+      <label>Add Item (type to search Stock Sheet)</label>
+      <div class="add-item-row">
+        <input list="stockVariantList" id="addItemInput" placeholder="Type variant name..." autocomplete="off"
+               onkeydown="if(event.key==='Enter'){event.preventDefault();addItemFromInput();}">
+        <button class="btn btn-primary" style="white-space:nowrap;padding:10px 16px" onclick="addItemFromInput()"><svg class='ak-i' viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2.2' stroke-linecap='round' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg> Add</button>
+      </div>
+      <datalist id="stockVariantList"></datalist>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <button class="btn btn-nav" style="width:100%;padding:13px;font-size:14px" onclick="goToPage2()">
+      Next: Confirmation &amp; Submit
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ PAGE 2 ══════════════════ -->
+<div class="page" id="page2">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">Order Summary</div>
+    <div id="summaryBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Confirmation Photo / Signature</div>
+    <div id="photoConfirmedBox" style="display:none"></div>
+
+    <!-- Mode chooser: Photo (preferred) or Signature (fallback) -->
+    <div id="confirmChooser" style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn btn-outline" onclick="openCamera()" style="flex:1" id="openCamBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Photo
+      </button>
+      <button class="btn btn-outline" onclick="openSign()" style="flex:1" id="openSignBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17.5V21h3.5L17 10.5l-3.5-3.5L3 17.5z"/><path d="M14.5 6.5l3 3"/></svg>
+        Sign
+      </button>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px" id="confirmHint">Photo is preferred. Use Sign only if the camera/photo isn't working.</div>
+
+    <div id="cameraBox">
+      <div class="cam-title">Live camera</div>
+      <video id="video" autoplay playsinline></video>
+      <div class="cam-btns">
+        <button class="btn btn-success btn-sm" onclick="capturePhoto()">Capture</button>
+        <button class="btn btn-outline btn-sm" onclick="retakePhoto()">Retake</button>
+      </div>
+      <canvas id="canvas"></canvas>
+      <div id="preview"></div>
+    </div>
+
+    <!-- Signature pad -->
+    <div id="signBox" style="display:none;text-align:center;background:var(--navy);border-radius:var(--r);padding:14px;margin-bottom:12px">
+      <div class="cam-title" style="color:#fff;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px">Sign below</div>
+      <canvas id="signCanvas" style="background:#fff;border-radius:10px;border:2px solid rgba(255,255,255,.2);width:100%;max-width:320px;height:160px;touch-action:none"></canvas>
+      <div class="cam-btns" style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+        <button class="btn btn-success btn-sm" onclick="saveSign()">Save signature</button>
+        <button class="btn btn-outline btn-sm" onclick="clearSign()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <button class="btn btn-success" style="width:100%;padding:13px;font-size:15px" onclick="submitData()" id="submitBtn">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      Submit &amp; Download
+    </button>
+    <div style="text-align:center;margin-top:7px;font-size:12px;color:var(--muted)">Matched items download as an order slip. Items with exceeded qty stay on screen.</div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <button class="btn btn-outline" style="width:100%;padding:12px" onclick="goPage(1)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      Back to Entry
+    </button>
+  </div>
+
+</div>
+</div>
+
+<div id="bill"></div>
+
+<script>
+/* ════ CONFIG ════ */
+const API_URL = AKAI.url("ORDER");
+
+/* ════ STATE ════ */
+let items       = {};
+let qrScanner   = null;   // Html5Qrcode instance — Product (QR) mode
+let qrScanning  = false;
+let bcScanner   = null;   // Html5Qrcode instance — Spare Part (Barcode) mode. SAME engine as QR —
+let bcScanning  = false;  // this is what makes it scan just as reliably as the product scanner.
+let manualMode  = false;
+let photoData   = "";
+let confirmType = "";   // "photo" or "sign" — which confirmation method was used
+let camStream   = null;
+let currentPage = 1;
+let activeScanMode = "qr";
+let lastOrderNo = "";   // Order No. echoed back by the server after a successful submit
+
+/* ════ CACHE ════
+   stockCache    : keyed by UID  → {variant, mrp}   (used by scanners)
+   variantCache  : keyed by lowercase variant name → {variant, mrp}  (manual add MRP autofill)
+   variantNames  : sorted list of all variant names (autocomplete suggestions) */
+let stockCache    = {};
+let variantCache  = {};
+let variantNames  = [];
+let cacheReady    = false;
+
+/* ════ SMART DEDUP ════ */
+const SAME_CODE_COOLDOWN = 1500; // spare-part barcode — short so scanning several different parts fast feels instant
+const SAME_QR_COOLDOWN   = 2500; // product QR — a bit longer so lingering on one QR doesn't double-add it
+let lastBcCode  = "";
+let lastBcTime  = 0;
+let lastQrCode  = "";
+let lastQrTime  = 0;
+
+/* ════ BARCODE FORMATS — restrict the barcode scanner to real 1D spare-part
+   symbologies only (not QR/DataMatrix/etc). Restricting formats makes each
+   decode attempt faster and meaningfully cuts down on misreads.
+   IMPORTANT: this is a function, not a top-level constant — it's only
+   evaluated when the barcode scanner is actually opened. If it were
+   evaluated immediately at page load and the html5-qrcode CDN script
+   happened to be slow/blocked/failed, referencing Html5QrcodeSupportedFormats
+   here would throw and silently break the ENTIRE app's script (not just
+   scanning). Deferring it means a scanner-library hiccup only affects the
+   scanner buttons (which already show a clear error), not the whole app. */
+function getBarcodeFormats(){
+  return [
+    Html5QrcodeSupportedFormats.CODE_128,
+    Html5QrcodeSupportedFormats.CODE_39,
+    Html5QrcodeSupportedFormats.CODE_93,
+    Html5QrcodeSupportedFormats.EAN_13,
+    Html5QrcodeSupportedFormats.EAN_8,
+    Html5QrcodeSupportedFormats.UPC_A,
+    Html5QrcodeSupportedFormats.UPC_E,
+    Html5QrcodeSupportedFormats.ITF,
+    Html5QrcodeSupportedFormats.CODABAR
+  ];
+}
+
+/* ════ BEEP ════ */
+const beep = (() => {
+  try {
+    const actx = new (window.AudioContext || window.webkitAudioContext)();
+    return () => {
+      try {
+        const t=actx.currentTime, o=actx.createOscillator(), g=actx.createGain();
+        o.connect(g); g.connect(actx.destination);
+        o.type="square";
+        o.frequency.setValueAtTime(1200,t);
+        o.frequency.linearRampToValueAtTime(1800,t+0.08);
+        g.gain.setValueAtTime(0,t);
+        g.gain.linearRampToValueAtTime(0.22,t+0.005);
+        g.gain.setValueAtTime(0.22,t+0.06);
+        g.gain.linearRampToValueAtTime(0,t+0.1);
+        o.start(t); o.stop(t+0.1);
+      } catch(e){}
+    };
+  } catch(e){ return ()=>{}; }
+})();
+
+/* ════ DATE DISPLAY HELPER ════
+   Converts an input-date string "YYYY-MM-DD" → "DD.MM.YYYY" for DISPLAY only.
+   The actual <input type="date"> value and the value sent to the sheet stay
+   in YYYY-MM-DD (HTML standard) so no logic breaks. */
+function fmtDate(d){
+  const s=String(d||"").trim();
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return m[3]+"."+m[2]+"."+m[1]; // DD.MM.YYYY
+  return s; // leave anything unexpected as-is
+}
+
+/* ════ INIT ════ */
+window.onload = function() {
+  const today = new Date();
+  document.getElementById("date").value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  const dd=String(today.getDate()).padStart(2,"0");
+  const mm=String(today.getMonth()+1).padStart(2,"0");
+  const yyyy=today.getFullYear();
+  document.getElementById("headerDate").textContent = dd+"."+mm+"."+yyyy;
+  loadDealers();
+  loadSO();
+  loadStockCache();
+  fetchNextOrderNo();
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#menuBtn") && !e.target.closest("#menuDropdown"))
+      document.getElementById("menuDropdown").classList.remove("open");
+  });
+  // If the app is backgrounded (tab hidden / phone locked), stop the scanners
+  // so the decode loop & camera don't keep running and freeze the page.
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (qrScanning) closeQRScanner();
+      if (bcScanning) closeBCScanner();
+    }
+  });
+};
+
+/* ════ DEALERS — Master Dealer column A ════ */
+function loadDealers() {
+  fetch(API_URL+"?type=dealers")
+    .then(r=>r.json())
+    .then(data=>{
+      const list=document.getElementById("dealerList");
+      list.innerHTML="";
+      data.forEach(d=>{const o=document.createElement("option");o.value=d;list.appendChild(o);});
+    }).catch(()=>{});
+}
+
+/* ════ SO — Master Dealer column B ════ */
+function loadSO() {
+  fetch(API_URL+"?type=so")
+    .then(r=>r.json())
+    .then(data=>{
+      const sel=document.getElementById("dealer");
+      sel.innerHTML='<option value="">— Select SO —</option>';
+      data.forEach(name=>{
+        const o=document.createElement("option");
+        o.value=name; o.textContent=name;
+        sel.appendChild(o);
+      });
+    }).catch(()=>{});
+}
+
+/* ════ CACHE — builds BOTH the UID cache and the variant cache ════ */
+function loadStockCache() {
+  const bar=document.getElementById("cacheBar");
+  bar.className="loading"; bar.textContent="Loading product cache…";
+  fetch(API_URL+"?type=stockcache")
+    .then(r=>r.json())
+    .then(data=>{
+      stockCache={}; variantCache={}; variantNames=[];
+      const seen={};
+      if(Array.isArray(data)){
+        data.forEach(row=>{
+          const uid=String(row.uid||"").trim();
+          const variant=String(row.variant||"").trim();
+          const mrp=Number(row.mrp)||0;
+          if(uid) stockCache[uid]={variant:variant,mrp:mrp};
+          if(variant){
+            const lc=variant.toLowerCase();
+            variantCache[lc]={variant:variant,mrp:mrp};
+            if(!seen[lc]){ seen[lc]=1; variantNames.push(variant); }
+          }
+        });
+      }
+      variantNames.sort();
+      cacheReady=true;
+      const count=Object.keys(stockCache).length;
+      const vcount=variantNames.length;
+      bar.className="ready"; bar.textContent=`${count} products and ${vcount} variants ready`;
+      setTimeout(()=>{bar.style.display="none";},3000);
+    })
+    .catch(()=>{
+      bar.className="error"; bar.textContent="Product list could not load. Each scan will be looked up online.";
+      setTimeout(()=>{bar.style.display="none";},4000);
+    });
+}
+
+/* ════ AUTO ORDER NUMBER ════
+   Asks the backend for the next order number (based on how many rows
+   already exist in the Order sheet, auto-starting at 1). The field stays
+   a normal editable text input, so typing a different starting number
+   works fine — the next auto-suggestion will simply continue counting up
+   from whatever was last actually submitted. */
+function fetchNextOrderNo(){
+  const numInput=document.getElementById("orderNo");
+  numInput.placeholder="Loading order no…";
+  fetch(API_URL+"?type=nextorder")
+    .then(r=>r.json())
+    .then(d=>{
+      const n=(d && d.nextOrderNo!==undefined && d.nextOrderNo!==null) ? d.nextOrderNo : 1;
+      numInput.value=n;
+      numInput.placeholder="Auto — edit to start elsewhere";
+    })
+    .catch(()=>{
+      numInput.value=1;
+      numInput.placeholder="Auto — edit to start elsewhere";
+      showToast("Couldn't fetch next order no. — starting at 1 (editable)","warning",3000);
+    });
+}
+
+/* ════ UID LOOKUP (scanners) ════ */
+function lookupUID(uid) {
+  const key=String(uid).trim();
+  if(cacheReady && stockCache[key]) return Promise.resolve(stockCache[key]);
+  return fetch(API_URL+"?uid="+encodeURIComponent(uid))
+    .then(r=>r.json())
+    .then(d=>d.variant?d:null);
+}
+
+/* ════ VARIANT LOOKUP (manual add) — fast, case-insensitive ════ */
+function lookupMrpByVariant(name){
+  const target=String(name).trim().toLowerCase();
+  if(!target) return null;
+  if(variantCache[target]){
+    return { variant: variantCache[target].variant, mrp: Number(variantCache[target].mrp)||0 };
+  }
+  return null;
+}
+
+/* ════ BARCODE CLEANER + SUFFIX QTY ════ */
+function cleanBarcodeValue(raw) {
+  return raw.replace(/\/{1,2}\d+$/, "").trim();
+}
+function parseBarcodeSuffix(raw) {
+  const s = String(raw).trim();
+  const m = s.match(/\/{1,2}(1|5|10)$/);
+  if (m) {
+    const qty = Number(m[1]);
+    const code = s.replace(/\/{1,2}(1|5|10)$/, "").trim();
+    return { code: code, qty: qty };
+  }
+  return { code: cleanBarcodeValue(s), qty: 1 };
+}
+
+/* ════ THREE-DOT MENU ════ */
+function toggleMenu() {
+  document.getElementById("menuDropdown").classList.toggle("open");
+}
+function switchScanMode(mode) {
+  document.getElementById("menuDropdown").classList.remove("open");
+  if(qrScanning) closeQRScanner();
+  if(bcScanning) closeBCScanner();
+  activeScanMode = mode;
+  const badge=document.getElementById("scanModeBadge");
+  const qrBtn=document.getElementById("scanQRBtn");
+  const bcBtn=document.getElementById("scanBCBtn");
+  if(mode === "qr") {
+    badge.className="scan-mode-badge qr"; badge.textContent="Product scanner (QR)";
+    qrBtn.style.display=""; bcBtn.style.display="none";
+    showToast("Switched to Product Scanner (QR)","info",2000);
+  } else {
+    badge.className="scan-mode-badge bc"; badge.textContent="Spare part scanner (barcode)";
+    qrBtn.style.display="none"; bcBtn.style.display="";
+    showToast("Switched to Spare Part Scanner (Barcode)","info",2000);
+  }
+}
+
+/* ════ QR SCANNER — Product Mode ════
+   qrScanning is only ever set true once .start() has actually resolved —
+   a slow/failed camera start no longer looks "active" while doing nothing.
+   formatsToSupport restricts detection to QR only (faster than scanning
+   for every symbology on every frame), and fps is raised for snappier reads.
+   Submitted data still goes to the same single Product Showcase sheet
+   regardless of which scanner mode was used to add each item. */
+function openQRScanner() {
+  if(bcScanning) closeBCScanner();
+  if(typeof Html5Qrcode === "undefined" || typeof Html5QrcodeSupportedFormats === "undefined"){
+    showToast("Scanner library failed to load — check your internet connection and reload the page","error",5000);
+    return;
+  }
+  document.getElementById("readerBox").style.display="block";
+  if(qrScanning) return;
+  document.getElementById("scanFeedback").textContent="Starting camera…";
+  let qrScannerInitError=null;
+  try{
+    qrScanner = new Html5Qrcode("reader", {
+      verbose:false,
+      formatsToSupport:[Html5QrcodeSupportedFormats.QR_CODE]
+    });
+  }catch(err){ qrScannerInitError=err; }
+  if(qrScannerInitError){
+    showToast("Couldn't start scanner: "+qrScannerInitError.message,"error",4000);
+    document.getElementById("readerBox").style.display="none";
+    return;
+  }
+  qrScanner.start(
+    {facingMode:"environment"},
+    {fps:15, qrbox:{width:230,height:230}, aspectRatio:1.0, disableFlip:false,
+     experimentalFeatures:{useBarCodeDetectorIfSupported:true}},
+    code => {
+      const now = Date.now();
+      if(code === lastQrCode && (now - lastQrTime) < SAME_QR_COOLDOWN) return;
+      lastQrCode = code;
+      lastQrTime = now;
+      const flash=document.getElementById("scanFlash");
+      flash.classList.add("flash"); setTimeout(()=>flash.classList.remove("flash"),110);
+      beep();
+      document.getElementById("scanFeedback").textContent="Looking up "+code.substring(0,20)+"…";
+      lookupUID(code)
+        .then(data=>{
+          if(!data||!data.variant){
+            showToast("Not found: "+code.substring(0,14),"error");
+            document.getElementById("scanFeedback").textContent="Item not found";
+            lastQrTime = now - SAME_QR_COOLDOWN + 1200;
+          } else {
+            addOrIncrItem(data.variant, Number(data.mrp)||0);
+            document.getElementById("scanFeedback").textContent="Added "+data.variant+" ×"+items[data.variant].qty;
+            showToast(data.variant+" ×"+items[data.variant].qty,"success",1400);
+          }
+        })
+        .catch(()=>{
+          showToast("Lookup error","error");
+          document.getElementById("scanFeedback").textContent="Lookup failed. Try again.";
+          lastQrTime = 0;
+        });
+    },
+    ()=>{} // per-frame "no code found" — expected constantly, ignore
+  ).then(()=>{
+    qrScanning=true;
+    document.getElementById("scanFeedback").textContent="Point camera at QR code";
+    setupTorchButton("qr", qrScanner);
+  }).catch(err=>{
+    qrScanning=false;
+    showToast("Camera error: "+(err && err.message ? err.message : "could not start"),"error",3500);
+    document.getElementById("readerBox").style.display="none";
+  });
+}
+function closeQRScanner() {
+  document.getElementById("torchQr").style.display="none";
+  if(qrScanner && qrScanning) {
+    qrScanner.stop()
+      .then(()=>{qrScanning=false; document.getElementById("readerBox").style.display="none"; lastQrCode=""; lastQrTime=0;})
+      .catch(()=>{qrScanning=false; document.getElementById("readerBox").style.display="none"; lastQrCode=""; lastQrTime=0;});
+  } else {
+    document.getElementById("readerBox").style.display="none";
+  }
+}
+
+/* ════ BARCODE SCANNER — Spare Part Mode ════
+   Same html5-qrcode engine as the QR scanner above, just started with
+   formatsToSupport restricted to 1D barcode symbologies. Same proven
+   camera handling, same proven decode loop — this is what makes it scan
+   as reliably as the product scanner. Both scanner buttons live on this
+   same page now — close the QR scanner first if it's running so only one
+   camera is ever active at a time. */
+function openBCScanner() {
+  if(qrScanning) closeQRScanner();
+  if(typeof Html5Qrcode === "undefined" || typeof Html5QrcodeSupportedFormats === "undefined"){
+    showToast("Scanner library failed to load — check your internet connection and reload the page","error",5000);
+    return;
+  }
+  document.getElementById("bcBox").style.display="block";
+  if(bcScanning) return;
+  document.getElementById("bcFeedback").textContent="Starting camera…";
+  let bcScannerInitError=null;
+  try{
+    bcScanner = new Html5Qrcode("bcReader", {
+      verbose:false,
+      formatsToSupport: getBarcodeFormats()
+    });
+  }catch(err){ bcScannerInitError=err; }
+  if(bcScannerInitError){
+    showToast("Couldn't start scanner: "+bcScannerInitError.message,"error",4000);
+    document.getElementById("bcBox").style.display="none";
+    return;
+  }
+  bcScanner.start(
+    {facingMode:"environment"},
+    {fps:15, qrbox:{width:280,height:130}, aspectRatio:1.6, disableFlip:false,
+     experimentalFeatures:{useBarCodeDetectorIfSupported:true}},
+    rawCode => {
+      const now=Date.now();
+      if(rawCode===lastBcCode && (now-lastBcTime)<SAME_CODE_COOLDOWN) return;
+      lastBcCode=rawCode; lastBcTime=now;
+      const sf=document.getElementById("scanFlash");
+      sf.classList.add("flash"); setTimeout(()=>sf.classList.remove("flash"),110);
+      onBarcodeFound(rawCode);
+    },
+    ()=>{} // per-frame "no code found" — expected constantly, ignore
+  ).then(()=>{
+    bcScanning=true;
+    document.getElementById("bcFeedback").textContent="Point camera at barcode";
+    setupTorchButton("bc", bcScanner);
+  }).catch(err=>{
+    bcScanning=false;
+    showToast("Camera error: "+(err && err.message ? err.message : "could not start"),"error",3500);
+    document.getElementById("bcBox").style.display="none";
+  });
+}
+function closeBCScanner() {
+  document.getElementById("torchBc").style.display="none";
+  if(bcScanner && bcScanning) {
+    bcScanner.stop()
+      .then(()=>{bcScanning=false; document.getElementById("bcBox").style.display="none"; lastBcCode=""; lastBcTime=0;})
+      .catch(()=>{bcScanning=false; document.getElementById("bcBox").style.display="none"; lastBcCode=""; lastBcTime=0;});
+  } else {
+    document.getElementById("bcBox").style.display="none";
+  }
+}
+
+/* ════ TORCH (flashlight) TOGGLE — works for whichever scanner is active.
+   Only shown if the running camera track actually reports torch support. ════ */
+function setupTorchButton(which, scannerInstance){
+  const btn=document.getElementById(which==="bc" ? "torchBc" : "torchQr");
+  if(!btn || !scannerInstance) return;
+  btn.classList.remove("on");
+  btn.style.display="none";
+  try{
+    const caps = scannerInstance.getRunningTrackCapabilities ? scannerInstance.getRunningTrackCapabilities() : null;
+    if(caps && caps.torch){
+      btn.style.display="flex";
+      btn.onclick=()=>{
+        const turningOn = !btn.classList.contains("on");
+        scannerInstance.applyVideoConstraints({advanced:[{torch:turningOn}]})
+          .then(()=>btn.classList.toggle("on", turningOn))
+          .catch(()=>showToast("Flashlight not supported on this device","warning",2000));
+      };
+    }
+  } catch(e){ btn.style.display="none"; }
+}
+function toggleTorch(which){
+  const btn=document.getElementById(which==="bc" ? "torchBc" : "torchQr");
+  if(btn) btn.click();
+}
+
+/* ════ ON BARCODE FOUND — Spare Part Mode ════ */
+function onBarcodeFound(rawCode) {
+  beep();
+  const parsed = parseBarcodeSuffix(rawCode);
+  const cleanCode = parsed.code;
+  const addQty = parsed.qty;
+  document.getElementById("bcFeedback").textContent="Looking up "+cleanCode.substring(0,22)+"…";
+  lookupUID(cleanCode)
+    .then(data=>{
+      if(!data||!data.variant){
+        showToast("Not found: "+cleanCode.substring(0,16),"error",2200);
+        document.getElementById("bcFeedback").textContent="Not found: "+cleanCode.substring(0,18);
+        lastBcTime = Date.now() - SAME_CODE_COOLDOWN + 1200;
+      } else {
+        addOrIncrItem(data.variant, Number(data.mrp)||0, addQty);
+        document.getElementById("bcFeedback").textContent="Added "+data.variant+" ×"+items[data.variant].qty;
+        showToast(data.variant+" +"+addQty+" (×"+items[data.variant].qty+")","success",1400);
+      }
+    })
+    .catch(()=>{
+      showToast("Lookup error","error");
+      document.getElementById("bcFeedback").textContent="Lookup failed. Try again.";
+      lastBcTime=0;
+    });
+}
+
+/* ════ SHARED ITEM ADD/INCREMENT ════ */
+function addOrIncrItem(variant, mrp, addQty) {
+  const q = Number(addQty) || 1;
+  if(!items[variant]) items[variant]={variant,qty:q,mrp,exceeded:false};
+  else items[variant].qty += q;
+  render();
+}
+
+/* ════ MANUAL EDIT TOGGLE — shows/hides the fixed Add Item box ════ */
+function toggleEdit() {
+  manualMode=!manualMode;
+  document.getElementById("addItemBox").style.display=manualMode?"block":"none";
+  if(manualMode) populateVariantDatalist();
+  document.getElementById("editBtn").innerHTML=manualMode
+    ? `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></svg> Lock`
+    : `<svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Manual`;
+  render();
+}
+
+/* ════ AUTOCOMPLETE DATALIST ════ */
+function populateVariantDatalist(){
+  const dl=document.getElementById("stockVariantList");
+  if(!dl) return;
+  dl.innerHTML=variantNames.map(v=>`<option value="${String(v).replace(/"/g,'&quot;')}"></option>`).join("");
+}
+
+/* ════ RENDER TABLE ════
+   In Manual mode, each row's Variant cell shows a small ✕ button right
+   beside the variant name — tap it to instantly remove that one item if
+   it was scanned/added by mistake. No separate far-right "Action" column
+   needed; the remove control sits directly next to the thing it removes. */
+function render() {
+  const keys=Object.keys(items);
+  document.getElementById("itemCount").textContent=keys.length;
+  if(keys.length===0){
+    document.getElementById("tbody").innerHTML=`<tr><td colspan="4"><div class="empty-state"><svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>No items yet.<br>Scan or add manually.</p></div></td></tr>`;
+    document.getElementById("tQty").textContent="0";
+    document.getElementById("tMrp").textContent="₹0";
+    document.getElementById("tTotal").textContent="₹0";
+    document.getElementById("tQtyTop").textContent="0";
+    return;
+  }
+  let html="",tq=0,tm=0,tt=0;
+  keys.forEach(key=>{
+    const i=items[key], q=Number(i.qty)||0, m=Number(i.mrp)||0;
+    const lineTotal=q*m;
+    tq+=q; tm+=m; tt+=lineTotal;
+    const excBadge=i.exceeded?`<span class="exceeded-badge">Qty exceeded</span>`:"";
+    const filledBadge=i.alreadyFull?`<span class="filled-badge">Already filled</span>`:"";
+    const rowClass=i.exceeded?"exceeded-row":i.alreadyFull?"filled-row":"";
+    const variantCellInner = manualMode
+      ? `<div class="variant-cell">
+           <input type="text" value="${i.variant}" onchange="items['${key}'].variant=this.value">
+           <button class="remove-x" title="Remove this item" onclick="removeItem('${key}')" aria-label="Remove"><svg class='ak-i' viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M6 6l12 12M18 6 6 18'/></svg></button>
+         </div>`
+      : `<span class="variant-name">${i.variant}</span>${excBadge}${filledBadge}`;
+    html+=`<tr class="${rowClass}">
+      <td style="text-align:left;font-weight:500;font-size:12px">${variantCellInner}</td>
+      <td>${manualMode?`<input type="number" value="${q}" onchange="items['${key}'].qty=Number(this.value);render()">`:`<b>${q}</b>`}</td>
+      <td>${manualMode?`<input type="number" value="${m}" onchange="items['${key}'].mrp=Number(this.value);render()">`:`₹${m}`}</td>
+      <td><b>₹${lineTotal.toLocaleString("en-IN")}</b></td>
+    </tr>`;
+  });
+  document.getElementById("tbody").innerHTML=html;
+  document.getElementById("tQty").textContent=tq;
+  document.getElementById("tMrp").textContent="₹"+tm.toLocaleString("en-IN");
+  document.getElementById("tTotal").textContent="₹"+tt.toLocaleString("en-IN");
+  document.getElementById("tQtyTop").textContent=tq;
+}
+
+/* ════ ADD ITEM FROM INPUT ════
+   - Suggests variants from Stock Sheet (datalist).
+   - Auto-fills MRP when found.
+   - Does NOT add anything if not found (just shows message). */
+function addItemFromInput(){
+  const input=document.getElementById("addItemInput");
+  if(!input) return;
+  const typed=input.value.trim();
+  if(!typed){ showToast("Type a variant name","warning",1800); return; }
+  const found=lookupMrpByVariant(typed);
+  if(found){
+    if(!items[found.variant]) items[found.variant]={variant:found.variant,qty:1,mrp:found.mrp,exceeded:false};
+    else items[found.variant].qty++;
+    showToast("Added: "+found.variant+" — MRP ₹"+found.mrp,"success",1800);
+    input.value="";
+    render();
+    setTimeout(()=>{ const el=document.getElementById("addItemInput"); if(el) el.focus(); },50);
+  } else {
+    showToast("\""+typed+"\" not found in Stock Sheet","error",2500);
+    input.value="";
+    setTimeout(()=>{ const el=document.getElementById("addItemInput"); if(el) el.focus(); },50);
+  }
+}
+function removeItem(k){delete items[k];render();}
+
+/* ════ TOAST ════ */
+function showToast(msg,type="info",dur=2600){
+  const icons={success:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/></svg>",error:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='m9 9 6 6M15 9l-6 6'/></svg>",warning:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3.5 2.5 20h19z'/><path d='M12 10v4.5M12 17.4v.1'/></svg>",info:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 11v5M12 7.9v.1'/></svg>"};
+  const c=document.getElementById("toastContainer");
+  const t=document.createElement("div");
+  t.className="toast "+type;
+  t.innerHTML=`<span class="ak-ti">${icons[type]||icons.info}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.cssText="opacity:0;transition:opacity .25s";setTimeout(()=>t.remove(),260);},dur);
+}
+
+/* ════ PAGE NAV ════ */
+function goPage(n){
+  currentPage=n;
+  if(n!==1){
+    if(qrScanning) closeQRScanner();
+    if(bcScanning) closeBCScanner();
+  }
+  document.getElementById("page1").classList.toggle("active",n===1);
+  document.getElementById("page2").classList.toggle("active",n===2);
+  document.getElementById("step1tab").className="step"+(n===1?" active":n>1?" done":"");
+  document.getElementById("step2tab").className="step"+(n===2?" active":"");
+  if(n===2) refreshSummary();
+  window.scrollTo(0,0);
+}
+function goToPage2(){
+  if(!document.getElementById("orderNo").value.trim()){showToast("Enter Order No.","error");return;}
+  if(!document.getElementById("dealer").value){showToast("Select Sales Officer","error");return;}
+  if(!document.getElementById("date").value){showToast("Select Date","error");return;}
+  if(!document.getElementById("dealerName").value.trim()){showToast("Enter Dealer Name","error");return;}
+  if(Object.keys(items).length===0){showToast("Add at least one item","error");return;}
+  goPage(2);
+}
+function refreshSummary(){
+  const ord=document.getElementById("orderNo").value,so=document.getElementById("dealer").value;
+  const dn=document.getElementById("dealerName").value,dt=document.getElementById("date").value;
+  let tq=0,tm=0;
+  Object.values(items).forEach(i=>{tq+=Number(i.qty)||0;tm+=(Number(i.qty)||0)*(Number(i.mrp)||0);});
+  document.getElementById("summaryBox").innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px">
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px">Order No.</div><div style="font-weight:700;font-size:13px">${ord}</div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px">Date</div><div style="font-weight:700;font-size:13px">${fmtDate(dt)}</div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px">SO</div><div style="font-weight:700;font-size:13px">${so}</div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:12px;color:var(--muted);font-weight:600;margin-bottom:3px">Dealer</div><div style="font-weight:700;font-size:13px">${dn}</div></div>
+    </div>
+    ${lastOrderNo!==""?`<div style="background:linear-gradient(90deg,#e8f3e6,#f1f7ef);border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:6px;border:1px solid #d5e8d2"><span style="font-size:12px;color:#477f4a;font-weight:600">Order Number</span><span style="font-family:'DM Sans',sans-serif;font-weight:800;font-size:15px;color:var(--navy)">${lastOrderNo}</span></div>`:""}
+    <div style="background:#e8f3e6;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:6px;border:1px solid #d5e8d2">
+      <span style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;color:var(--navy)">${Object.keys(items).length} variants</span>
+      <span style="font-family:'DM Sans',sans-serif;font-weight:700;font-size:13px;color:var(--navy)">Qty: ${tq} &nbsp;|&nbsp; ₹${tm.toLocaleString("en-IN")}</span>
+    </div>`;
+}
+
+/* ════ VALIDATION ════ */
+function checkFields(){
+  if(!document.getElementById("orderNo").value.trim()){showToast("Enter Order No.","error");return false;}
+  if(!document.getElementById("dealer").value){showToast("Select Sales Officer","error");return false;}
+  if(!document.getElementById("date").value){showToast("Select Date","error");return false;}
+  if(!document.getElementById("dealerName").value.trim()){showToast("Enter Dealer Name","error");return false;}
+  if(!photoData){showToast("Add a confirmation photo or signature","error");return false;}
+  if(Object.keys(items).length===0){showToast("No items to submit","error");return false;}
+  return true;
+}
+
+/* ════ CAMERA (confirmation photo — preferred) ════ */
+function openCamera(){
+  closeSign(); // make sure signature pad is closed
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"environment",width:{ideal:1280},height:{ideal:720}}})
+    .then(s=>{
+      camStream=s;
+      document.getElementById("cameraBox").style.display="block";
+      document.getElementById("video").srcObject=s;
+    })
+    .catch(()=>showToast("Camera access denied — you can use Sign instead","error",3000));
+}
+function capturePhoto(){
+  const cvs=document.getElementById("canvas"),vid=document.getElementById("video");
+  cvs.width=vid.videoWidth||320; cvs.height=vid.videoHeight||240;
+  cvs.getContext("2d").drawImage(vid,0,0,cvs.width,cvs.height);
+  photoData=cvs.toDataURL("image/jpeg",.82);
+  confirmType="photo";
+  if(camStream) camStream.getTracks().forEach(t=>t.stop());
+  document.getElementById("video").srcObject=null;
+  document.getElementById("cameraBox").style.display="none";
+  document.getElementById("preview").innerHTML="";
+  document.getElementById("confirmChooser").style.display="none";
+  document.getElementById("confirmHint").style.display="none";
+  document.getElementById("photoConfirmedBox").style.display="flex";
+  document.getElementById("photoConfirmedBox").className="photo-confirmed";
+  document.getElementById("photoConfirmedBox").innerHTML=`
+    <img src="${photoData}" alt="photo">
+    <div><div class="pc-text">Photo captured</div><div class="pc-sub">Tap Redo to change</div></div>
+    <button class="btn btn-outline btn-sm" onclick="resetConfirm()" style="margin-left:auto">Redo</button>`;
+  showToast("Photo captured!","success");
+}
+function retakePhoto(){
+  photoData=""; confirmType="";
+  document.getElementById("photoConfirmedBox").style.display="none";
+  openCamera();
+}
+
+/* ════ SIGNATURE (fallback when photo not working) ════ */
+let signCtx=null, signing=false, signHasInk=false;
+function openSign(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById("video").srcObject=null;
+  document.getElementById("cameraBox").style.display="none";
+  document.getElementById("signBox").style.display="block";
+  requestAnimationFrame(()=>{ setTimeout(initSignCanvas, 30); });
+}
+function initSignCanvas(){
+  const cvs=document.getElementById("signCanvas");
+  const rect=cvs.getBoundingClientRect();
+  const w=Math.max(280, Math.round(rect.width || cvs.clientWidth || 320));
+  const h=Math.max(150, Math.round(rect.height || 160));
+  cvs.width=w; cvs.height=h;
+  signCtx=cvs.getContext("2d");
+  signCtx.fillStyle="#ffffff"; signCtx.fillRect(0,0,cvs.width,cvs.height);
+  signCtx.strokeStyle="#0d1b3e"; signCtx.lineWidth=3;
+  signCtx.lineCap="round"; signCtx.lineJoin="round";
+  signHasInk=false;
+  bindSignEvents(cvs);
+}
+function signPos(cvs,e){
+  const r=cvs.getBoundingClientRect();
+  const t=(e.touches&&e.touches[0])?e.touches[0]:((e.changedTouches&&e.changedTouches[0])?e.changedTouches[0]:e);
+  const rw=r.width||cvs.width, rh=r.height||cvs.height;
+  return { x:(t.clientX-r.left)*(cvs.width/rw), y:(t.clientY-r.top)*(cvs.height/rh) };
+}
+function bindSignEvents(cvs){
+  if(cvs._signBound) return;
+  cvs._signBound=true;
+  const start=e=>{ e.preventDefault(); signing=true; const p=signPos(cvs,e); signCtx.beginPath(); signCtx.moveTo(p.x,p.y);
+    signCtx.lineTo(p.x+0.1,p.y+0.1); signCtx.stroke(); signHasInk=true; };
+  const move =e=>{ if(!signing) return; e.preventDefault(); const p=signPos(cvs,e); signCtx.lineTo(p.x,p.y); signCtx.stroke(); signHasInk=true; };
+  const end  =e=>{ signing=false; };
+  cvs.addEventListener("mousedown",start); cvs.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
+  cvs.addEventListener("touchstart",start,{passive:false}); cvs.addEventListener("touchmove",move,{passive:false}); cvs.addEventListener("touchend",end);
+}
+function clearSign(){
+  if(!signCtx) return;
+  const cvs=document.getElementById("signCanvas");
+  signCtx.fillStyle="#ffffff"; signCtx.fillRect(0,0,cvs.width,cvs.height);
+  signHasInk=false;
+}
+function saveSign(){
+  if(!signHasInk){ showToast("Please sign first","warning",1800); return; }
+  const cvs=document.getElementById("signCanvas");
+  photoData=cvs.toDataURL("image/jpeg",.85);
+  confirmType="sign";
+  document.getElementById("signBox").style.display="none";
+  document.getElementById("confirmChooser").style.display="none";
+  document.getElementById("confirmHint").style.display="none";
+  document.getElementById("photoConfirmedBox").style.display="flex";
+  document.getElementById("photoConfirmedBox").className="photo-confirmed";
+  document.getElementById("photoConfirmedBox").innerHTML=`
+    <img src="${photoData}" alt="sign">
+    <div><div class="pc-text">Signature saved</div><div class="pc-sub">Tap Redo to change</div></div>
+    <button class="btn btn-outline btn-sm" onclick="resetConfirm()" style="margin-left:auto">Redo</button>`;
+  showToast("Signature saved!","success");
+}
+function closeSign(){
+  document.getElementById("signBox").style.display="none";
+}
+function resetConfirm(){
+  photoData=""; confirmType="";
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById("video").srcObject=null;
+  document.getElementById("cameraBox").style.display="none";
+  document.getElementById("signBox").style.display="none";
+  document.getElementById("photoConfirmedBox").style.display="none";
+  document.getElementById("confirmChooser").style.display="flex";
+  document.getElementById("confirmHint").style.display="block";
+}
+
+/* ════ DOWNLOAD ORDER SLIP (with Total column) — splits into pages of 30 lines ════ */
+function downloadBill(matchedItems){
+  const ord=document.getElementById("orderNo").value,so=document.getElementById("dealer").value;
+  const dn=document.getElementById("dealerName").value,dt=document.getElementById("date").value;
+  const time=new Date().toLocaleTimeString("en-IN");
+  const orderNoSnap=lastOrderNo, photoSnap=photoData, typeSnap=confirmType;
+
+  let tq=0,tm=0,tt=0;
+  matchedItems.forEach(i=>{
+    const q=Number(i.qty)||0, m=Number(i.mrp)||0;
+    tq+=q; tm+=m; tt+=q*m;
+  });
+
+  const PER_PAGE=30;
+  const pages=[];
+  for(let p=0;p<matchedItems.length;p+=PER_PAGE) pages.push(matchedItems.slice(p,p+PER_PAGE));
+  if(pages.length===0) pages.push([]);
+  const totalPages=pages.length;
+
+  function buildPageHtml(pageItems, pageIndex){
+    let rows="";
+    pageItems.forEach(i=>{
+      const q=Number(i.qty)||0, m=Number(i.mrp)||0, lt=q*m;
+      rows+=`<tr><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:left;font-size:13px">${i.variant}</td><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:center;font-size:13px">${q}</td><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:right;font-size:13px">₹${m}</td><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:right;font-size:13px">₹${lt.toLocaleString("en-IN")}</td></tr>`;
+    });
+    const isLast=(pageIndex===totalPages-1);
+    const pageBadge=(totalPages>1)?`<div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 12px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap">Page ${pageIndex+1} of ${totalPages}</div>`:"";
+    const pageFoot=(totalPages>1)?` &nbsp;•&nbsp; Page ${pageIndex+1} of ${totalPages}`:"";
+    return `<div style="font-family:'DM Sans',Arial,sans-serif;background:#fff;padding:28px;width:540px">
+    <div style="background:linear-gradient(135deg,#477f4a 0%,#4f8b52 55%,#6aa86b 100%);padding:18px 20px;border-radius:16px;margin:0 0 18px;display:flex;align-items:center;gap:14px">
+      <img src="../icons/ad-logo-white.png" alt="" style="width:48px;height:48px;flex-shrink:0;display:block">
+      <div style="flex:1"><div style="font-family:'DM Sans',Arial,sans-serif;font-size:23px;font-weight:800;color:#ffffff;letter-spacing:.02em;line-height:1.1">AKAI DISTRIBUTORS</div><div style="font-size:13px;color:#dff0dc;margin-top:4px;font-weight:600">Product Showcase — Order Slip</div></div>
+      ${pageBadge}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">Order No.</div><div style="font-weight:700;font-size:13px">${ord}</div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">Date &amp; Time</div><div style="font-weight:700;font-size:13px">${fmtDate(dt)} <span style="font-size:10px;color:#646a66">${time}</span></div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">Sales Officer</div><div style="font-weight:700;font-size:13px">${so}</div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">Dealer</div><div style="font-weight:700;font-size:13px">${dn}</div></div>
+    </div>
+    ${orderNoSnap!==""?`<div style="background:linear-gradient(90deg,#e8f3e6,#f1f7ef);border-radius:7px;padding:10px 12px;border:1px solid #d5e8d2;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:10px;color:#477f4a;font-weight:600;letter-spacing:0">Order Number</div><div style="font-weight:800;font-size:15px;color:#0d1b3e">${orderNoSnap}</div></div>`:""}
+    <table style="width:100%;border-collapse:collapse;border:1px solid #e3ece1;border-radius:8px;overflow:hidden">
+      <thead><tr style="background:#f3f8f2">
+        <th style="padding:9px 10px;text-align:left;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:2px solid #d6e3d3">Variant</th>
+        <th style="padding:9px 10px;text-align:center;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:2px solid #d6e3d3">Qty</th>
+        <th style="padding:9px 10px;text-align:right;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:2px solid #d6e3d3">MRP</th>
+        <th style="padding:9px 10px;text-align:right;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;text-transform:none;border-bottom:2px solid #d6e3d3">Total</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr style="background:#e8f3e6">
+        <td style="padding:9px 10px;font-weight:800;font-size:13px">Total</td>
+        <td style="padding:9px 10px;text-align:center;font-weight:800;font-size:13px">${tq}</td>
+        <td style="padding:9px 10px;text-align:right;font-weight:800;font-size:13px">₹${tm.toLocaleString("en-IN")}</td>
+        <td style="padding:9px 10px;text-align:right;font-weight:800;font-size:13px">₹${tt.toLocaleString("en-IN")}</td>
+      </tr></tfoot>
+    </table>
+    ${(isLast && photoSnap)?`<div style="margin-top:14px;text-align:center"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:5px">${typeSnap==="sign"?"Signature":"Confirmation Photo"}</div><img src="${photoSnap}" style="max-width:${typeSnap==="sign"?"220":"140"}px;border-radius:7px;border:2px solid #2e7a58"></div>`:""}
+    <div style="margin-top:14px;text-align:center;font-size:9px;color:#646a66">AKAI Distributors — Product Showcase — Order Slip${pageFoot}</div>
+    <div style="margin-top:8px;text-align:center;font-size:10px;color:#555b57;font-weight:700">Disclaimer: data is entered manually and mistakes may occur</div>
+  </div>`;
+  }
+
+  // Render each page sequentially and download as separate images.
+  //   1. Wait for every <img> (the confirmation photo/signature) to finish
+  //      decoding before capturing — html2canvas can otherwise snapshot
+  //      the slip before the image has painted.
+  //   2. Use canvas.toBlob() + a blob: URL instead of canvas.toDataURL().
+  //      Several mobile browsers silently refuse to honor the `download`
+  //      attribute on a data: URI — blob: URLs download reliably.
+  //   3. Actually attach the <a> to the document before calling .click().
+  //   4. Fall back to opening the image in a new tab if the browser
+  //      doesn't support the download attribute at all.
+  //   5. Any failure is shown as a toast instead of silently doing nothing.
+  const bill=document.getElementById("bill");
+  const supportsDownloadAttr = "download" in document.createElement("a");
+
+  function waitForImagesToLoad(container){
+    const imgs = Array.from(container.querySelectorAll("img"));
+    if(imgs.length===0) return Promise.resolve();
+    return Promise.all(imgs.map(img=>{
+      if(img.complete && img.naturalWidth>0) return Promise.resolve();
+      return new Promise(res=>{ img.onload=res; img.onerror=res; });
+    }));
+  }
+
+  function triggerDownload(blob, filename){
+    const url = URL.createObjectURL(blob);
+    if(supportsDownloadAttr){
+      const a=document.createElement("a");
+      a.href=url;
+      a.download=filename;
+      a.style.display="none";
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(()=>{ a.remove(); URL.revokeObjectURL(url); }, 2000);
+    } else {
+      window.open(url, "_blank");
+      showToast("Long-press the image to save it","info",4000);
+      setTimeout(()=>URL.revokeObjectURL(url), 15000);
+    }
+  }
+
+  function renderPage(idx){
+    if(idx>=pages.length){ bill.style.display="none"; bill.innerHTML=""; return; }
+    bill.innerHTML=buildPageHtml(pages[idx], idx);
+    bill.style.display="block";
+
+    waitForImagesToLoad(bill)
+      .then(()=>html2canvas(bill,{
+        scale:1.6, useCORS:true, backgroundColor:"#ffffff",
+        scrollX:0, scrollY:0, windowWidth:bill.scrollWidth, windowHeight:bill.scrollHeight
+      }))
+      .then(canvas=>{
+        if(!canvas || canvas.width===0 || canvas.height===0){
+          throw new Error("Order slip image came out empty");
+        }
+        const suffix=(totalPages>1)?`_page${idx+1}`:"";
+        const filename=`AKAI_ORD_${ord}_${fmtDate(dt)}${suffix}.jpg`;
+        if(canvas.toBlob){
+          canvas.toBlob(blob=>{
+            if(!blob){ showToast("Couldn't generate the order slip image","error",3000); setTimeout(()=>renderPage(idx+1),600); return; }
+            triggerDownload(blob, filename);
+            setTimeout(()=>renderPage(idx+1), 900); // stagger multi-page downloads so browsers don't block them as spam
+          }, "image/jpeg", 0.92);
+        } else {
+          const a=document.createElement("a");
+          a.href=canvas.toDataURL("image/jpeg",0.92);
+          a.download=filename;
+          document.body.appendChild(a);
+          a.click();
+          setTimeout(()=>a.remove(), 1000);
+          setTimeout(()=>renderPage(idx+1), 900);
+        }
+      })
+      .catch(err=>{
+        console.error("Order slip generation failed:", err);
+        showToast("Could not make the order slip image ("+(err&&err.message?err.message:"error")+")","error",4000);
+        setTimeout(()=>renderPage(idx+1), 900);
+      });
+  }
+  renderPage(0);
+}
+
+/* ════ SUBMIT ════ */
+function submitData(){
+  if(!checkFields()) return;
+  document.getElementById("processingOverlay").classList.add("active");
+  document.getElementById("submitBtn").disabled=true;
+  const orderNoVal=document.getElementById("orderNo").value.trim();
+  const soVal=document.getElementById("dealer").value.trim();
+  const dealerVal=document.getElementById("dealerName").value.trim();
+  const dateVal=fmtDate(document.getElementById("date").value);
+  const cleanItems=Object.values(items).map(i=>({variant:String(i.variant).trim(),qty:Number(i.qty)||0,mrp:Number(i.mrp)||0}));
+  // NOTE: photo/signature is used only for the local download — the server
+  // does not store it — so we DON'T send it in the POST, keeping submit fast.
+  fetch(API_URL,{
+    method:"POST",
+    body:new URLSearchParams({data:JSON.stringify({
+      orderNo:orderNoVal, so:soVal, dealer:dealerVal,
+      date:dateVal, items:cleanItems
+    })})
+  })
+  .then(async res=>{
+    const text=await res.text();
+    let data;
+    try{data=JSON.parse(text);}catch(_e){throw new Error("Invalid server response");}
+    if(data.status!=="success") throw new Error(data.message||"Server error");
+    lastOrderNo = (data.orderNo !== undefined && data.orderNo !== null) ? data.orderNo : orderNoVal;
+
+    // The backend logs every item at its FULL requested qty regardless of
+    // stock status — exceeded or not-in-Stock-Sheet items are logged too,
+    // not skipped. So the downloaded slip uses the full requested qty,
+    // and the order is fully cleared here (nothing is left to "resubmit",
+    // since resubmitting would create a duplicate row in the sheet).
+    const fullForBill=[];
+    const exceededNames=[];
+    const notMatchedNames=[];
+    (data.matched||[]).forEach(m=>{
+      const fullQty = m.qtyAccepted + m.qtyExceeded;
+      fullForBill.push({variant:m.variant, qty:fullQty, mrp:m.mrp});
+      if(m.qtyExceeded>0) exceededNames.push(`${m.variant} (only ${m.qtyAccepted} in stock, ${fullQty} logged)`);
+    });
+    (data.notMatched||[]).forEach(i=>{
+      fullForBill.push({variant:i.variant, qty:i.qty, mrp:i.mrp});
+      notMatchedNames.push(i.variant);
+    });
+
+    items={}; render(); // everything was logged in full — clear the working list
+    refreshSummary();
+
+    if(fullForBill.length>0) setTimeout(()=>downloadBill(fullForBill), 50);
+
+    showToast("Order Number: "+lastOrderNo+" — submitted!","success",4000);
+    if(exceededNames.length>0){
+      showToast("Stock exceeded but logged in full: "+exceededNames.join(", "),"warning",6500);
+    }
+    if(notMatchedNames.length>0){
+      showToast("ℹ Not in Stock Sheet but logged — "+notMatchedNames.join(", "),"warning",6500);
+    }
+    setTimeout(()=>{
+      document.getElementById("dealer").value="";
+      document.getElementById("dealerName").value="";
+      lastOrderNo="";
+      document.getElementById("preview").innerHTML="";
+      resetConfirm();
+      goPage(1);
+      fetchNextOrderNo(); // pre-fill the next order no.
+    },1800);
+  })
+  .catch(err=>{showToast("Submit failed: "+err.message,"error",5000);console.error(err);})
+  .finally(()=>{
+    document.getElementById("processingOverlay").classList.remove("active");
+    document.getElementById("submitBtn").disabled=false;
+  });
+}
+</script>
+</body>
+</html>

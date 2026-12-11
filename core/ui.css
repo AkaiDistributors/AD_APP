@@ -1,0 +1,115 @@
+/* AKAI DISTRIBUTORS: soft sage and white (hub + admin console).
+   A calm sage field, white rounded cards, one green for actions and status, small coloured line icons,
+   DM Sans throughout. Variable names from earlier versions (--rose, --espresso…) are kept so older
+   rules keep working; their values are now the green system. */
+@font-face{font-family:"DM Sans";src:url("../fonts/DMSans-var.woff") format("woff");font-weight:300 800;font-style:normal;font-display:swap}
+
+:root{
+  --bg:#e6eee5; --bg-2:#dce7da; --bg-3:#d0ddcd; --paper:#f7faf6; --plate:#ffffff;
+  --ink:#2d2f2e; --ink-2:#555b57; --ink-3:#646a66;
+  --text:var(--ink); --text-2:var(--ink-2); --text-3:var(--ink-3);
+  /* green */
+  --green:#4f8b52; --green-d:#477f4a; --green-dd:#2f6b33; --green-l:#a9cfa9; --green-ll:#dcecd9; --mint-bg:#eef6ec;
+  --rose:var(--green); --rose-d:var(--green-d); --rose-dd:var(--green-dd); --rose-l:var(--green-l); --rose-ll:var(--green-ll); --blush:var(--mint-bg);
+  --metal:linear-gradient(135deg,#6aa86b,#477f4a);
+  --espresso:#2d2f2e; --espresso-2:#3f4441;
+  /* status */
+  --ok:#276b4d; --ok-l:#dcefe5; --wait:#85510a; --wait-l:#f7e8cf; --bad:#ab3b30; --bad-l:#f7dcd8;
+  --line:rgba(30,40,32,.09); --line-2:rgba(30,40,32,.16); --line-l:#e1ebdf; --field:#869783;
+  --font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --serif:var(--font);
+  --r:20px; --r-md:16px; --r-sm:12px;
+  --shadow:0 10px 30px -14px rgba(40,70,45,.22),0 1px 3px rgba(40,70,45,.06);
+  --shadow-lg:0 24px 60px -24px rgba(40,70,45,.35),0 2px 8px rgba(40,70,45,.06);
+  --hi:inset 0 1px 0 rgba(255,255,255,.9);
+  /* names still used by the admin console */
+  --amber:var(--green); --amber-2:var(--green-l); --amber-ink:#fff; --blue:var(--green); --sky:var(--green);
+  --mint:#3f9a72; --coral:#c75b4e; --danger:var(--bad);
+  --enamel:var(--green); --enamel-dk:var(--green-d); --enamel-xdk:var(--espresso);
+  --yellow:var(--green); --yellow-dk:var(--green-d); --green-dk:#1f5c41; --vermilion:var(--bad);
+  --zinc:#f3f8f2; --zinc-2:#e1ebdf; --zinc-3:#cfdccd;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{height:100%}
+html{-webkit-text-size-adjust:100%;scrollbar-color:rgba(30,40,32,.22) transparent;background:var(--bg)}
+body{font:400 15px/1.5 var(--font);color:var(--ink);background:transparent;-webkit-tap-highlight-color:transparent;-webkit-font-smoothing:antialiased;caret-color:var(--green);overscroll-behavior-y:none}
+::selection{background:var(--green-ll);color:var(--ink)}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:rgba(30,40,32,.18);border-radius:10px;border:2px solid transparent;background-clip:padding-box}::-webkit-scrollbar-track{background:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;background:none;border:0}
+a{color:var(--green-d);text-underline-offset:3px}
+[hidden]{display:none!important}
+.ic{flex:none;display:block}
+:focus-visible{outline:2.5px solid var(--green);outline-offset:2px;border-radius:10px}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.serif{font-weight:700}
+
+/* the field behind every screen */
+.scene{position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--bg)}
+.pearl{display:none}
+
+/* surfaces */
+.glass{background:#fff;border:1px solid rgba(255,255,255,.9);border-radius:var(--r);box-shadow:var(--shadow)}
+.glass-bar{background:rgba(255,255,255,.92);border-bottom:1px solid var(--line)}
+@supports ((backdrop-filter:blur(2px)) or (-webkit-backdrop-filter:blur(2px))){
+  .glass-bar{background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%)}
+}
+.panel{position:relative;background:var(--plate);color:var(--ink);border:1px solid var(--line-l);border-radius:var(--r);box-shadow:var(--shadow)}
+.enamel{background:var(--green-d);color:#fff}
+
+/* brand mark: the AD monogram */
+.admark{display:inline-block;flex:none;width:44px;height:44px;background:var(--green);
+  -webkit-mask:url("../icons/ad-logo.png") center/contain no-repeat;mask:url("../icons/ad-logo.png") center/contain no-repeat}
+.roundel{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--green-d);box-shadow:0 6px 14px -6px rgba(40,70,45,.6)}
+.roundel .admark{width:76%;height:76%;background:#fff}
+.sign{font-weight:700;letter-spacing:-.01em;line-height:1.15;color:var(--ink)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:14px;font-weight:600;font-size:15px;white-space:nowrap;text-decoration:none;
+  transition:transform .15s cubic-bezier(.2,.8,.2,1),box-shadow .2s,background-color .2s,border-color .2s,filter .2s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+/* main action: green */
+.btn-amber,.btn-yellow,.btn-rose,.btn-green{color:#fff;background:var(--green-d);border:1px solid var(--green-d);box-shadow:0 8px 18px -10px rgba(40,90,45,.75)}
+.btn-amber:hover,.btn-yellow:hover,.btn-rose:hover,.btn-green:hover{background:#417646}
+/* soft green, like the reference's Check Out button */
+.btn-soft{color:var(--green-dd);background:var(--green-ll);border:1px solid var(--green-ll)}
+.btn-soft:hover{background:#d0e5cc}
+/* dark */
+.btn-enamel,.btn-blue,.btn-dark{color:#fff;background:var(--espresso);border:1px solid var(--espresso)}
+.btn-enamel:hover,.btn-blue:hover,.btn-dark:hover{background:#3f4441}
+/* quiet */
+.btn-plain,.btn-glass,.btn-onblue{color:var(--ink);background:#fff;border:1px solid var(--line-2)}
+.btn-plain:hover,.btn-glass:hover,.btn-onblue:hover{border-color:rgba(30,40,32,.3);background:#fbfdfb}
+.btn-danger{color:var(--bad);background:#fff;border:1px solid #ecc6c0}
+.btn-danger:hover{background:#fdf3f1}
+.btn-sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:12px}
+.icon-btn{width:46px;padding:0}
+.btn-sm.icon-btn{width:38px}
+.btn-round{width:56px;height:56px;padding:0;border-radius:50%}
+
+/* status lamp */
+.lamp{width:10px;height:10px;border-radius:50%;flex:none;background:#3fa06a;box-shadow:0 0 0 3px rgba(63,160,106,.16)}
+.lamp.off{background:#cf4b3f;box-shadow:0 0 0 3px rgba(207,75,63,.16)}
+.lamp.wait{background:#d18e24;box-shadow:0 0 0 3px rgba(209,142,36,.16)}
+
+/* fields */
+.field{display:block}
+.field>span{display:block;font-size:13.5px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+.input,.select,.textarea{width:100%;min-height:50px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--field);background:#fff;font-size:16px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.textarea{min-height:130px;resize:vertical;line-height:1.45}
+.input::placeholder,.textarea::placeholder{color:#6a706c}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(79,139,82,.16)}
+.select{appearance:none;-webkit-appearance:none;padding-right:38px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232d2f2e' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right 14px center}
+.chip{display:inline-flex;align-items:center;gap:8px;min-height:32px;padding:0 12px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;background:#fff;border:1px solid var(--zinc-2);color:var(--ink-2)}
+
+/* section icons: a coloured line icon on a soft square, one colour per group (like the reference's list icons) */
+.gorb{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--gc,#4f8b52);background:var(--gt,#eef6ec)}
+.g-sales{--gc:#3f7f45;--gt:#e7f2e5;--g1:#e7f2e5;--g2:#e7f2e5}
+.g-match{--gc:#67771f;--gt:#eff2df;--g1:#eff2df;--g2:#eff2df}
+.g-service{--gc:#2f7d72;--gt:#e1f1ee;--g1:#e1f1ee;--g2:#e1f1ee}
+.g-perf{--gc:#7d4f9a;--gt:#f1e8f6;--g1:#f1e8f6;--g2:#f1e8f6}
+.g-tools{--gc:#b0473d;--gt:#f8e7e5;--g1:#f8e7e5;--g2:#f8e7e5}
+
+.empty{color:var(--ink-3);font-size:14.5px;padding:12px 2px;line-height:1.5}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

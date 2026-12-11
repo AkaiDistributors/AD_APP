@@ -1,0 +1,201 @@
+/* AKAI DISTRIBUTORS: sage and white skin (was rose gold on cream) for every section (screen only; printing untouched).
+   The page sits on the same cream field as the hub; forms and tables sit on white plates; the
+   search heading plates on the service and target pages are blush, and totals sit on espresso.
+   Every rule starts with html.akai so it wins over each page's own styles without editing their logic. */
+@font-face{font-family:"DM Sans";src:url("../fonts/DMSans-var.woff") format("woff");font-weight:300 800;font-style:normal;font-display:swap}
+@media screen{
+
+html.akai{
+  --akai-font:"DM Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --akai-serif:var(--akai-font);
+  --es:#2d2f2e;--es2:#3f4441;--rs:#4f8b52;--rsd:#477f4a;--rsl:#a9cfa9;--rsll:#e8f3e6;
+  --ok:#276b4d;--okl:#dcefe5;--wt:#85510a;--wtl:#f7e8cf;--bd:#ab3b30;--bdl:#f7dcd8;
+  --k:#2d2f2e;--k2:#555b57;--k3:#646a66;--ln:#e1ebdf;--ln2:#cfdccd;--fe:#869783;--soft:#f3f8f2;--cr:#e6eee5;
+  /* challan / order / match */
+  --navy:var(--es);--navy2:var(--es2);--blue:var(--rsd);--blue2:var(--rs);--accent:var(--rs);--orange:var(--wt);--green:var(--ok);--red:var(--bd);
+  --border:var(--ln2);--text:var(--k);--muted:var(--k3);--r:20px;--rs-radius:14px;
+  --shadow:0 22px 44px -26px rgba(40,70,45,.45),0 2px 6px rgba(40,70,45,.08);
+  /* service and target pages */
+  --slate:var(--es);--slate-2:var(--es2);--slate-dk:var(--es);--slate-ink:var(--k);--amber:var(--rs);--amber-dk:var(--rsd);--amber-soft:var(--rsll);
+  --cream:#ffffff;--cream-2:var(--soft);--off:var(--soft);--ink:var(--k);--border-lt:var(--ln);--good:var(--ok);--warn:var(--wt);--bad:var(--bd);
+  /* labels */
+  --bg:var(--cr);--panel:#ffffff;--line:var(--ln);--accent-dk:var(--rsd);--hl:var(--rsll);
+  background:var(--cr)}
+html.akai.akai-m-labels{--accent:var(--rs);--muted:var(--k3)}
+html.akai body *:not(svg):not(svg *):not(.lab):not(.lab *):not(code):not(pre):not(.ak-serif):not(.card-title):not(.lookup-heading){font-family:var(--akai-font)!important}
+html.akai .ak-serif{font-family:var(--akai-serif)!important}
+html.akai body{background:var(--cr)!important;color:var(--k);-webkit-font-smoothing:antialiased;caret-color:var(--rs);min-height:100vh}
+html.akai ::selection{background:var(--rsll);color:var(--k)}
+html.akai :focus-visible{outline:2.5px solid var(--rs);outline-offset:2px}
+html.akai ::-webkit-scrollbar{width:10px;height:10px}html.akai ::-webkit-scrollbar-thumb{background:rgba(30,40,32,.2);border-radius:10px;border:2px solid transparent;background-clip:padding-box}
+html.akai input::placeholder,html.akai textarea::placeholder{color:#6a706c}
+html.akai #bill{color:var(--k)}
+html.akai .container>h1,html.akai .container>h2,html.akai .container>p,html.akai .content>h1,html.akai .content>h2,html.akai .content>p{color:var(--k)}
+
+/* ---------- each inner page is its own section: its menu goes ---------- */
+html.akai-sectioned #pageSwitchBtn,html.akai-sectioned #pageSwitchDd,
+html.akai-sectioned #sheetMenuBtn,html.akai-sectioned #sheetMenuDropdown,
+html.akai-sectioned.akai-m-office #menuBtn,html.akai-sectioned.akai-m-dealer #menuBtn,
+html.akai-sectioned.akai-m-office .panel,html.akai-sectioned.akai-m-dealer .panel,
+html.akai-sectioned.akai-m-office .overlay,html.akai-sectioned.akai-m-dealer .overlay{display:none!important}
+
+/* ---------- headers (when a page is opened on its own) ---------- */
+html.akai .header,html.akai .topbar{background:rgba(255,255,255,.94)!important;color:var(--k);border-bottom:1px solid var(--ln);box-shadow:none}
+html.akai .header *{color:inherit}
+html.akai .header-logo,html.akai .admono{background:var(--es);color:#dff0dc;border-radius:50%;box-shadow:none}
+html.akai .header-date{border-color:var(--ln2);color:var(--k2);background:#fff}
+/* inside the hub, the hub's own bar names the section: the page header becomes a slim row */
+html.akai-embed .header{background:transparent!important;border:0;box-shadow:none!important;min-height:0;padding:14px 14px 0;max-width:680px;margin:0 auto}
+html.akai-embed .header-logo,html.akai-embed .header-text{display:none!important}
+html.akai-embed .header-right{margin-left:auto}
+html.akai-embed .header-date{background:#fff;border:1px solid var(--ln2);color:var(--k2);font-weight:600;font-size:12.5px}
+html.akai-embed .menu-btn,html.akai-embed .menu-btn2,html.akai-embed .page-switch-btn{background:#fff;border:1px solid var(--ln2);box-shadow:none;width:40px;height:40px;border-radius:12px;color:var(--k)}
+html.akai .menu-btn span,html.akai .menu-btn2 span{background:var(--k)}
+/* the scanner mode menu sits beside the scanner badge inside Scan & Entry */
+html.akai .ak-scanmode{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+html.akai .ak-scanmode .scan-mode-badge{margin:0}
+html.akai .ak-scanmode #menuBtn,html.akai .ak-scanmode #scanMenuBtn{width:auto;height:34px;padding:0 13px 0 11px;display:inline-flex;flex-direction:row;align-items:center;gap:6px;border-radius:999px;color:var(--k);
+  background:#fff;border:1px solid var(--ln2);box-shadow:0 1px 2px rgba(30,40,32,.08)}
+html.akai .ak-scanmode #menuBtn span,html.akai .ak-scanmode #scanMenuBtn span{display:none}
+html.akai .ak-scanmode #menuBtn::before,html.akai .ak-scanmode #scanMenuBtn::before{content:'';width:15px;height:15px;background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3'/%3E%3C/svg%3E") center/contain no-repeat;
+          mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3'/%3E%3C/svg%3E") center/contain no-repeat}
+html.akai .ak-scanmode #menuBtn::after,html.akai .ak-scanmode #scanMenuBtn::after{content:"Change";font:600 13px/1 var(--akai-font);color:var(--k)}
+html.akai .ak-scanmode .menu-dropdown,html.akai .ak-scanmode .menu-dropdown2{top:calc(100% + 6px)!important;left:0!important;right:auto!important}
+html.akai-embed .menu-dropdown,html.akai-embed .menu-dropdown2{top:58px}
+html.akai-embed .topbar{display:none!important}
+html.akai-embed.akai-m-labels .logo,html.akai-embed.akai-m-labels .brand{display:none}
+html.akai.akai-m-labels .top{background:transparent;box-shadow:none;border-bottom:1px solid var(--ln);color:var(--k)}
+html.akai #cacheBar{background:transparent;color:var(--k3);font-weight:500}
+html.akai #cacheBar.ready{color:var(--ok)}html.akai #cacheBar.loading{color:var(--wt)}html.akai #cacheBar.error{color:var(--bd)}
+html.akai .stepper{background:transparent;padding:16px 16px 4px}
+html.akai .step-num{border:1.5px solid var(--ln2);color:var(--k3);background:#fff;box-shadow:none}
+html.akai .step-label{color:var(--k3);font-weight:600;font-size:13px}
+html.akai .step.active .step-num{background:#477f4a;border-color:transparent;color:#fff}
+html.akai .step.active .step-label{color:var(--k)}
+html.akai .step.done .step-num{background:var(--ok);border-color:transparent;color:#fff}
+html.akai .step.done .step-label{color:var(--k2)}
+html.akai .step-line{background:var(--ln2);height:2px}
+html.akai .container{max-width:680px;padding:14px 14px 48px}
+
+/* ---------- white plates ---------- */
+html.akai .card,html.akai .result-card,html.akai .form-card,html.akai.akai-m-labels .panel{
+  background:#fff;color:var(--k);border:0;border-radius:22px;outline:0;
+  box-shadow:inset 0 1px 0 #fff,0 22px 44px -28px rgba(40,70,45,.5),0 2px 6px rgba(40,70,45,.06)}
+html.akai .card{padding:22px 22px 22px}
+html.akai .card-title{color:var(--k);letter-spacing:0;text-transform:none;font-family:var(--akai-font)!important;font-size:18px;font-weight:700}
+html.akai .card-title::before,html.akai .card-title-left::before{content:none!important;display:none!important}
+html.akai .empty-state{background:rgba(255,255,255,.6);border:1px dashed var(--ln2);border-radius:20px;color:var(--k2);box-shadow:none}
+html.akai .empty-state *{color:inherit}
+html.akai .table-wrap .empty-state,html.akai .card .empty-state,html.akai .result-card .empty-state{background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;color:var(--k3);padding:22px 12px}
+
+/* ---------- fields ---------- */
+html.akai input[type="text"],html.akai input[type="date"],html.akai input[type="number"],html.akai input[type="search"],html.akai input[list],html.akai select,html.akai .fld input,html.akai.akai-m-labels textarea,html.akai.akai-m-labels input{
+  border:1.5px solid var(--fe);border-radius:14px;background:#fff;box-shadow:none;color:var(--k)}
+html.akai input:focus,html.akai select:focus,html.akai textarea:focus{border-color:var(--rs)!important;box-shadow:0 0 0 4px rgba(79,139,82,.16)!important;background:#fff}
+html.akai .field label,html.akai .fld label{text-transform:none;letter-spacing:0;font-size:13px;font-weight:600;color:var(--k2)}
+
+/* ---------- buttons: rose gold is the main action, espresso the strong second ---------- */
+html.akai .btn{border-radius:14px;font-weight:600;transition:transform .15s cubic-bezier(.2,.8,.2,1),filter .2s}
+html.akai .btn:active{transform:translateY(1px) scale(.99)}
+html.akai .btn:hover{filter:brightness(1.05)}
+html.akai .btn-primary,html.akai .btn-nav{background:#e3f1e1;color:#2f6b33;border:1px solid #e3f1e1;box-shadow:none}
+html.akai .btn-accent,html.akai .btn-lookup,html.akai .btn-submit,html.akai .btn-download,html.akai #cfSearchBtn{background:linear-gradient(180deg,#477f4a 0%,#417646 50%,#3a6c3f 100%);color:#fff;border:1px solid #3a6c3f;
+  box-shadow:inset 0 1px 0 rgba(220,245,220,.5),inset 0 -2px 6px rgba(20,50,25,.22),0 12px 22px -12px rgba(50,90,55,.75),0 2px 4px rgba(50,90,55,.18)}
+html.akai .btn-accent2{background:#e3f1e1;color:#2f6b33;border:1px solid #e3f1e1;box-shadow:none}
+html.akai .btn-success{background:linear-gradient(180deg,#3a8f68,var(--ok));color:#fff;border:1px solid #256a4b;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 12px 22px -12px rgba(30,90,60,.6)}
+html.akai .btn-outline{background:#fff;border:1.5px solid var(--ln2);color:var(--k);box-shadow:0 1px 2px rgba(30,40,32,.06)}
+html.akai #matchBtn{background:#fff;color:var(--rsd);border:1.5px solid var(--rsl);box-shadow:0 1px 2px rgba(30,40,32,.06)}
+html.akai #matchBtn:hover{background:var(--rsll)}
+html.akai .btn-danger{background:#fff;color:var(--bd);border:1.5px solid #e9c3bd;box-shadow:none}
+html.akai .btn-lookup,html.akai .btn-submit{border-radius:14px}
+html.akai .btn-submit{min-height:52px}
+html.akai .cam-btns .btn-outline{color:#fff;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45);box-shadow:none}
+html.akai.akai-m-labels .btn{background:#fff;color:var(--k);border:1.5px solid var(--ln2)}
+html.akai.akai-m-labels .btn.primary{background:linear-gradient(180deg,#477f4a,#3a6c3f);color:#fff;border-color:#3a6c3f;box-shadow:0 10px 20px -12px rgba(50,90,55,.7)}
+html.akai.akai-m-labels .seg button[aria-pressed=true]{background:var(--es);border-color:var(--es);color:#fff}
+
+/* ---------- tables ---------- */
+html.akai .table-wrap{border:1px solid var(--ln);border-radius:16px;background:#fff}
+html.akai thead tr{background:var(--soft)}
+html.akai .table-wrap thead th{background:var(--soft)}
+html.akai th{color:var(--k2);letter-spacing:0;text-transform:none;font-weight:600;border-bottom:1px solid var(--ln)}
+html.akai td{border-bottom-color:#e6efe4}
+html.akai .tfoot-row{background:var(--rsll)}
+html.akai .tfoot-row td{color:var(--k);border-top:1px solid var(--rsl)}
+html.akai .item-badge{background:var(--rsll);color:#2f6b33}
+html.akai table.tva thead th{background:#477f4a;color:#fff}
+html.akai table.tva tbody td{background:#fff}
+html.akai .total-row td{background:var(--rsll)!important;border-top:2px solid var(--rsl)}
+html.akai .bal-chip.zero{background:var(--okl);color:var(--ok)}
+html.akai .bal-chip.pos{background:var(--rsll);color:var(--rsd)}
+
+/* ---------- the service and target pages: a blush heading plate, totals on espresso ---------- */
+html.akai .lookup-card{position:relative;color:var(--k);background:linear-gradient(160deg,#ffffff,#f1f7ef);
+  border:1px solid #fff;border-radius:24px;box-shadow:inset 0 1px 0 #fff,0 22px 44px -28px rgba(40,70,45,.5)}
+html.akai .lookup-card::before,html.akai .lookup-card::after{display:none!important}
+html.akai .eyebrow{display:none}
+html.akai .lookup-heading{font-family:var(--akai-font)!important;font-weight:700!important;letter-spacing:-.01em!important;color:var(--k)!important;font-size:clamp(24px,5vw,32px)!important;line-height:1.1!important;text-shadow:none}
+html.akai .lookup-heading em{color:var(--rsd)!important;font-style:normal}
+html.akai .lookup-sub{color:var(--k2)!important}
+html.akai-embed .lookup-heading{display:none!important}
+html.akai-embed .lookup-sub{color:var(--k)!important;font-size:17px!important;font-weight:600!important;line-height:1.35;margin:2px 0 18px!important;padding-right:8px}
+html.akai .hint-line{color:var(--k3)!important}
+html.akai input.srf-input,html.akai input.srf-input:focus{background:#fff!important;color:var(--k)!important;border:1.5px solid var(--fe)!important;border-radius:16px}
+html.akai input.srf-input:focus{border-color:var(--rs)!important;box-shadow:0 0 0 4px rgba(79,139,82,.16)!important}
+html.akai .input-icon{color:var(--k3)!important}
+html.akai.akai-m-office .seg,html.akai.akai-m-dealer .seg{background:var(--ln);border:0;box-shadow:none}
+html.akai.akai-m-office .seg button,html.akai.akai-m-dealer .seg button{color:var(--k2)}
+html.akai.akai-m-office .seg button.active,html.akai.akai-m-dealer .seg button.active{background:#fff;color:var(--k);box-shadow:0 6px 14px -8px rgba(40,70,45,.5)}
+html.akai .rcard-header{background:linear-gradient(135deg,#4f8b52,#467f4a)}
+html.akai .rcard-title{color:#fff}
+html.akai .sec-lbl{text-transform:none;letter-spacing:0;font-size:13px;color:var(--k2);background:var(--soft);border-color:var(--ln)}
+html.akai .srf-chip{background:var(--rsll);color:#2f6b33}
+html.akai .results-label{text-transform:none;letter-spacing:0;font-size:14px;color:var(--k2)}
+html.akai .dealer-strip{background:var(--soft);border-color:var(--ln)}
+html.akai .dealer-strip .field span{text-transform:none;letter-spacing:0;font-size:12.5px}
+html.akai .so-summary-card{position:relative;color:#fff;background:linear-gradient(135deg,#4f8b52,#467f4a);
+  border:0;border-radius:24px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 22px 44px -26px rgba(30,40,32,.8)}
+html.akai .so-summary-label{text-transform:none;letter-spacing:0;color:#fff;font-size:13px}
+html.akai .so-summary-cell{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16)}
+html.akai .so-summary-cell span{text-transform:none;letter-spacing:0;color:#fff;font-size:12.5px}
+html.akai .so-summary-cell b{color:#fff}
+html.akai .so-summary-cell b.amber{color:#fff}
+html.akai .so-summary-count{color:#fff}
+html.akai .name-drop-panel{background:#fff;border-color:var(--ln);border-radius:16px}
+html.akai .ndp-label{color:var(--k3)}
+html.akai .name-opt{color:var(--k)}
+html.akai .name-opt small{color:var(--k3)}
+html.akai .name-opt:hover,html.akai .name-opt.hi{background:var(--rsll)}
+html.akai .f-val.accent{color:var(--rsd)}
+html.akai .content{padding-top:18px}
+
+/* ---------- sentence case: the original pages' all-caps labels ---------- */
+html.akai .name-drop-panel .ndp-label,html.akai .rcard-title,html.akai .f-label,html.akai .panel-cap,html.akai .topbar-sub,
+html.akai table.tva thead th,html.akai .tva thead th,html.akai .bc-win-label,html.akai #addItemBox label,html.akai .header-text p{text-transform:none!important;letter-spacing:0!important}
+html.akai .name-drop-panel .ndp-label,html.akai .f-label{font-size:13px}
+html.akai .rcard-title{font-size:15px}
+
+/* ---------- feedback ---------- */
+html.akai .toast{background:#2d2f2e;color:#fff;border:1px solid #2d2f2e;border-radius:16px;box-shadow:0 18px 40px -12px rgba(30,40,32,.6)}
+html.akai #processingOverlay{background:rgba(30,40,32,.6)}
+html.akai .spinner{border-color:rgba(30,40,32,.15);border-top-color:var(--rs)}
+html.akai .photo-confirmed{border-color:var(--ok);background:rgba(46,122,88,.07)}
+html.akai .cf-bill.sel{border-color:var(--ok);box-shadow:0 0 0 3px rgba(46,122,88,.16)}
+html.akai .cf-bill-head{background:var(--soft)}
+html.akai #dlAgainBar{background:var(--es);color:#fff;border:1px solid var(--rsl);border-radius:16px}
+html.akai .scan-mode-badge.qr,html.akai .sheet-badge{background:var(--rsll);border:1px solid var(--rsl);color:#2f6b33}
+html.akai .scan-mode-badge.bc{background:var(--wtl);border:1px solid #ecd2a6;color:var(--wt)}
+html.akai .menu-dropdown,html.akai .menu-dropdown2,html.akai .page-switch-dd{border-radius:16px;box-shadow:0 24px 48px -16px rgba(40,70,45,.4);border-color:var(--ln)}
+html.akai .menu-item:active,html.akai .menu-item.active-sheet{background:var(--rsll)}
+html.akai .exceeded-badge{color:var(--bd)}
+html.akai .ak-i{display:inline-block;vertical-align:-3px;flex:none}
+html.akai .btn .ak-i{margin-right:2px}
+html.akai .toast .ak-ti{display:inline-flex;flex:none}
+html.akai .toast.success .ak-ti{color:#9fe0c0}html.akai .toast.error .ak-ti{color:#ffb3a3}html.akai .toast.warning .ak-ti{color:#dff0dc}html.akai .toast.info .ak-ti{color:#dff0dc}
+html.akai .cf-check .ak-i{vertical-align:0}
+html.akai.akai-m-labels .pick .dd{display:grid;place-items:center}
+html.akai .pill-yes{background:var(--okl);color:var(--ok)}
+html.akai .status-strip.loading{background:var(--wtl);color:var(--wt);border-color:#ecd2a6}
+html.akai .btn-pdf{background:var(--rsll);color:var(--rsd)}
+}

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../config.js"></script>
+<script src="../core/store.js"></script>
+<script src="../core/akai-core.js" data-module="dealer"></script>
+<meta name="theme-color" content="#0b1736">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AKAI Distributors — Portal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root{
+    --slate:#12297a; --slate-2:#1d3fa8; --slate-dk:#0a1745; --slate-ink:#0d1533;
+    --amber:#ffb547; --amber-dk:#8a5300; --amber-soft:#fff4dc;
+    --cream:#ffffff; --cream-2:#f3f6fd;
+    --white:#fff; --off:#eef1f8; --ink:#0d1533; --muted:#5a6488;
+    --border-lt:#dde3f1;
+    --good:#0f7a52; --warn:#8a5300; --bad:#b93a22;
+    --rad-sm:7px; --rad-md:11px; --rad-lg:16px; --rad-xl:22px;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{font-size:15px;}
+  body{font-family:'DM Sans',system-ui,sans-serif;background:var(--off);min-height:100vh;color:var(--ink);}
+  .serif{font-family:'Playfair Display',serif;}
+
+  .wing{width:30px;height:30px;flex-shrink:0;}
+  .admono{width:42px;height:42px;background:var(--amber);border-radius:var(--rad-sm);display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:15px;font-weight:800;color:var(--slate-ink);flex-shrink:0;}
+  .panel-head .admono{width:38px;height:38px;font-size:13px;}
+
+  .topbar{background:var(--slate);padding:0 24px 0 16px;height:74px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar-brand{display:flex;align-items:center;gap:13px;}
+  .menu-btn{width:44px;height:44px;border:none;background:rgba(255,255,255,.08);border-radius:var(--rad-sm);display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff;flex-shrink:0;transition:background .15s;}
+  .menu-btn:hover{background:rgba(255,255,255,.16);}
+  .topbar-text{display:flex;flex-direction:column;gap:1px;}
+  .topbar-name{font-family:'Playfair Display',serif;font-size:18px;font-weight:800;color:#fff;letter-spacing:.3px;line-height:1.15;}
+  .topbar-sub{font-size:12px;font-weight:500;color:rgba(255,255,255,.82);letter-spacing:1.4px;text-transform:uppercase;}
+  .topbar-date{font-size:12px;font-weight:500;color:rgba(255,255,255,.4);}
+
+  .overlay{position:fixed;inset:0;background:rgba(20,32,44,.55);opacity:0;visibility:hidden;transition:.25s;z-index:40;}
+  .overlay.open{opacity:1;visibility:visible;}
+  .panel{position:fixed;top:0;left:0;height:100%;width:284px;background:var(--slate-dk);transform:translateX(-100%);transition:transform .28s cubic-bezier(.4,0,.2,1);z-index:50;display:flex;flex-direction:column;padding:24px 16px;}
+  .panel.open{transform:translateX(0);}
+  .panel-head{display:flex;align-items:center;gap:12px;padding:6px 8px 22px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:16px;}
+  .panel-title{font-family:'Playfair Display',serif;font-size:17px;font-weight:800;color:#fff;}
+  .panel-cap{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.78);margin:6px 10px 12px;font-weight:700;}
+  .nav-link{display:flex;align-items:center;gap:13px;padding:14px 13px;border-radius:var(--rad-md);color:rgba(255,255,255,.72);font-size:14px;font-weight:600;cursor:pointer;transition:background .15s,color .15s;margin-bottom:5px;}
+  .nav-link:hover{background:rgba(255,255,255,.06);color:#fff;}
+  .nav-link.active{background:var(--amber);color:var(--slate-ink);}
+  .nav-link svg{flex-shrink:0;}
+
+  .content{padding:34px 24px 56px;max-width:860px;margin:0 auto;}
+
+  .lookup-card{background:linear-gradient(150deg,var(--slate-2) 0%,var(--slate-dk) 100%);border-radius:var(--rad-xl);padding:36px 36px 32px;margin-bottom:24px;position:relative;overflow:hidden;}
+  .lookup-card::after{content:'';position:absolute;top:-90px;right:-70px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(227,165,46,.16) 0%,transparent 70%);pointer-events:none;}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:10px;}
+  .lookup-heading{font-family:'Playfair Display',serif;font-size:30px;font-weight:800;color:#fff;margin-bottom:6px;line-height:1.15;}
+  .lookup-heading em{color:#fff;font-style:normal;}
+  .lookup-sub{font-size:13.5px;color:rgba(255,255,255,.5);margin-bottom:24px;}
+  .input-row{display:flex;gap:11px;align-items:stretch;position:relative;z-index:1;}
+  .input-wrap{flex:1;position:relative;}
+  .input-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.32);pointer-events:none;}
+  .srf-input{width:100%;height:52px;padding:0 16px 0 46px;background:#fff;border:2px solid var(--slate-ink);border-radius:var(--rad-md);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;font-size:15px;font-weight:500;outline:none;transition:border-color .2s,background .2s;letter-spacing:.4px;}
+  .srf-input::placeholder{color:#5f6879;font-weight:400;}
+  .srf-input:focus{border-color:var(--slate-ink);background:#fff;box-shadow:0 0 0 4px var(--amber);}
+  .btn-lookup{height:52px;padding:0 28px;background:var(--amber);color:var(--slate-ink);font-size:13.5px;font-weight:700;border:none;border-radius:30px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:background .15s,transform .1s;white-space:nowrap;flex-shrink:0;letter-spacing:.3px;}
+  .btn-lookup:hover{background:#ffd34d;}
+  .btn-lookup:active{transform:scale(.97);}
+  .hint-line{margin-top:12px;font-size:12px;color:rgba(255,255,255,.3);display:flex;align-items:center;gap:5px;position:relative;z-index:1;}
+
+  .status-strip{display:none;align-items:center;gap:11px;padding:12px 16px;border-radius:var(--rad-md);font-size:13px;font-weight:500;margin-bottom:18px;border:1px solid transparent;}
+  .status-strip.loading{display:flex;background:var(--amber-soft);color:var(--amber-dk);border-color:rgba(227,165,46,.3);}
+  .status-strip.error{display:flex;background:#fbeeec;color:#b04339;border-color:rgba(189,81,71,.2);}
+  .spinner{width:15px;height:15px;border:2px solid rgba(201,142,29,.25);border-top-color:var(--amber-dk);border-radius:50%;animation:spin .65s linear infinite;flex-shrink:0;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .seg{display:inline-flex;background:var(--slate-dk);border-radius:30px;padding:4px;margin-bottom:18px;}
+  .seg button{border:none;background:transparent;color:rgba(255,255,255,.55);font-size:16px;font-weight:700;padding:11px 30px;border-radius:30px;cursor:pointer;letter-spacing:.4px;transition:.15s;display:flex;align-items:center;gap:8px;}
+  .seg button svg{width:17px;height:17px;}
+  .seg button.active{background:var(--amber);color:var(--slate-ink);}
+
+  .results-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;flex-wrap:wrap;gap:10px;}
+  .results-label{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);}
+  .srf-chip{display:inline-flex;align-items:center;gap:6px;background:var(--slate);color:var(--amber);font-size:12px;font-weight:700;padding:6px 15px;border-radius:30px;letter-spacing:.5px;}
+  .btn-pdf{border:none;background:var(--amber-soft);color:var(--amber-dk);font-size:12px;font-weight:700;padding:8px 17px;border-radius:30px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+  .btn-pdf:hover{background:#f6e9cc;}
+  .btn-download{width:100%;height:50px;margin-bottom:18px;border:none;background:var(--amber);color:var(--slate-ink);font-size:14px;font-weight:700;border-radius:30px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;letter-spacing:.3px;transition:background .15s,transform .1s;}
+  .btn-download:hover{background:var(--amber-dk);}
+  .btn-download:active{transform:scale(.99);}
+
+  .result-card{background:var(--cream);border-radius:var(--rad-xl);border:1px solid var(--border-lt);overflow:hidden;margin-bottom:18px;animation:up .22s ease both;}
+  @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .rcard-header{background:var(--slate);padding:16px 24px;display:flex;align-items:center;justify-content:space-between;}
+  .rcard-header-left{display:flex;align-items:center;gap:11px;}
+  .rcard-icon{width:32px;height:32px;background:rgba(227,165,46,.16);border-radius:7px;display:flex;align-items:center;justify-content:center;}
+  .rcard-title{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:rgba(255,255,255,.6);}
+  .rcard-count{font-size:12px;font-weight:700;background:rgba(255,255,255,.09);color:rgba(255,255,255,.5);padding:3px 11px;border-radius:20px;}
+  .sec-lbl{font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);padding:13px 24px 9px;background:var(--cream-2);border-top:1px solid var(--border-lt);border-bottom:1px solid var(--border-lt);display:flex;align-items:center;gap:6px;}
+  .field-row{display:grid;grid-template-columns:150px 1fr;align-items:center;padding:12px 24px;border-bottom:1px solid var(--border-lt);gap:14px;}
+  .field-row:last-child{border-bottom:none;}
+  .field-row:hover{background:#fbf8f1;}
+  .f-label{font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .f-val{font-size:13.5px;font-weight:600;color:var(--ink);word-break:break-word;}
+  .f-val.accent{color:var(--amber-dk);}
+  .f-val.empty{color:#c2b9a7;font-weight:400;font-size:13px;}
+  .pill{display:inline-block;padding:3px 13px;border-radius:20px;font-size:12px;font-weight:700;}
+  .pill-yes{background:#e4f4ec;color:#2f7e57;}
+  .pill-no{background:#fbeeec;color:#b04339;}
+  .pill-na{background:#efe9dc;color:#9a8f79;}
+
+  .tbl-wrap{padding:7px;}
+  table.tva{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.tva thead th{background:var(--slate-2);color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:13px 8px;text-align:center;}
+  table.tva thead th:first-child{text-align:left;border-radius:9px 0 0 0;}
+  table.tva thead th:last-child{border-radius:0 9px 0 0;}
+  table.tva tbody td{padding:13px 8px;border-bottom:1px solid var(--border-lt);text-align:center;color:var(--ink);background:#fff;}
+  table.tva tbody td:first-child{text-align:left;font-weight:600;color:var(--slate-ink);}
+  table.tva tbody tr:hover td{background:#fbf8f1;}
+  .bar{position:relative;height:7px;width:62px;margin:5px auto 0;background:var(--border-lt);border-radius:6px;overflow:hidden;}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;}
+  .pct-txt{font-weight:700;font-size:13px;}
+  .total-row td{background:var(--amber-soft)!important;border-top:2px solid var(--amber);font-weight:800;color:var(--slate-ink);font-size:14px;padding:16px 8px;}
+  .total-row td:last-child{color:var(--amber-dk);}
+  .disclaimer{padding:15px 24px 20px;font-size:12px;color:var(--muted);text-align:center;font-style:italic;}
+
+  .dealer-strip{background:var(--cream-2);padding:19px 24px;border-bottom:1px solid var(--border-lt);display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .dealer-strip .field span{display:block;font-size:12px;text-transform:uppercase;letter-spacing:1.3px;color:var(--muted);margin-bottom:4px;font-weight:700;}
+  .dealer-strip .field b{font-size:15px;color:var(--slate-ink);font-weight:600;word-break:break-word;}
+
+  .empty-state{text-align:center;padding:70px 24px;background:var(--cream);border-radius:var(--rad-xl);border:1px solid var(--border-lt);}
+  .empty-icon-wrap{width:70px;height:70px;border-radius:16px;background:var(--slate);display:inline-flex;align-items:center;justify-content:center;margin-bottom:18px;}
+  .empty-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--ink);margin-bottom:9px;}
+  .empty-sub{font-size:13px;color:var(--muted);max-width:300px;margin:0 auto;line-height:1.85;}
+
+  .pdf-only{display:none;}
+  .page{display:none;}
+  .page.active{display:block;}
+
+  @media(max-width:700px){
+    .topbar{padding:0 14px;height:64px;}
+    .topbar-name{font-size:15px;}
+    .content{padding:20px 16px 40px;}
+    .lookup-card{padding:24px 18px;}
+    .lookup-heading{font-size:24px;}
+    .input-row{flex-direction:column;}
+    .btn-lookup{width:100%;justify-content:center;}
+    .field-row{grid-template-columns:108px 1fr;}
+    .dealer-strip{grid-template-columns:1fr;gap:10px;}
+    table.tva{font-size:12.5px;}
+    table.tva thead th{padding:10px 4px;}
+    table.tva tbody td{padding:10px 4px;}
+    .bar{width:46px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════════ CONFIG: paste each page's Web App URL ════════════ -->
+<script>
+  const TVA_URL = AKAI.url("TVA");
+  const SRF_URL = AKAI.url("SERVICE");
+</script>
+
+<script>
+  const WING = '<div class="admono">AD</div>';
+</script>
+
+<div class="topbar">
+  <div class="topbar-brand">
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <span id="topWing"></span>
+    <div class="topbar-text">
+      <div class="topbar-name">AKAI Distributors</div>
+      <div class="topbar-sub" id="pageSub">Target Vs Achievement</div>
+    </div>
+  </div>
+  <div class="topbar-date" id="todayDate"></div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<nav class="panel" id="panel">
+  <div class="panel-head">
+    <span id="panelWing"></span>
+    <div class="panel-title">AKAI Distributors</div>
+  </div>
+  <div class="panel-cap">Pages</div>
+  <div class="nav-link active" data-page="tva">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+    Target Vs Achievement
+  </div>
+  <div class="nav-link" data-page="srf">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    Service Query
+  </div>
+</nav>
+
+<div class="page active" id="page-tva">
+  <div class="content">
+    <div class="lookup-card">
+      <div class="eyebrow">Performance Dashboard</div>
+      <div class="lookup-heading serif">Target <em>Vs</em> Achievement</div>
+      <div class="lookup-sub" id="tvaMonth">Loading month target…</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <div class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <input type="text" id="tvaInput" class="srf-input" placeholder="Enter unique dealer code…" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn-lookup" onclick="searchTVA()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Look Up
+        </button>
+      </div>
+      <div class="hint-line">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Press Enter or click Look Up to search
+      </div>
+    </div>
+
+    <div class="status-strip" id="tvaStatus">
+      <div class="spinner" id="tvaSpinner"></div>
+      <span id="tvaStatusMsg">Searching…</span>
+    </div>
+
+    <div id="tvaResults"></div>
+  </div>
+</div>
+
+<div class="page" id="page-srf">
+  <div class="content">
+    <div class="lookup-card">
+      <div class="eyebrow">Service Centre</div>
+      <div class="lookup-heading serif">Find a <em>Service</em> Query</div>
+      <div class="lookup-sub">Enter the SRF number to view the record.</div>
+      <div class="input-row">
+        <div class="input-wrap">
+          <div class="input-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <input type="text" id="srfInput" class="srf-input" placeholder="Enter SRF Number…" autocomplete="off" spellcheck="false">
+        </div>
+        <button class="btn-lookup" onclick="searchSRF()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          Look Up
+        </button>
+      </div>
+      <div class="hint-line">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        Press Enter or click Look Up to search
+      </div>
+    </div>
+
+    <div class="status-strip" id="srfStatus">
+      <div class="spinner" id="srfSpinner"></div>
+      <span id="srfStatusMsg">Searching…</span>
+    </div>
+
+    <div id="srfResults"></div>
+  </div>
+</div>
+
+<script>
+  function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  function num(v){if(!v)return 0;return Number(String(v).replace(/,/g,""))||0;}
+  function isSet(u){return u && u.indexOf("PASTE_")===-1;}
+
+  function setStatus(prefix,type,msg){
+    const el=document.getElementById(prefix+"Status");
+    el.className="status-strip "+type;
+    document.getElementById(prefix+"StatusMsg").textContent=msg;
+    document.getElementById(prefix+"Spinner").style.display=(type==="loading")?"block":"none";
+  }
+  function clearStatus(prefix){document.getElementById(prefix+"Status").className="status-strip";}
+
+  function jsonp(baseUrl,params,cb){ AKAI.jsonp(baseUrl,params,cb); }
+
+  const overlay=document.getElementById("overlay");
+  const panel=document.getElementById("panel");
+  function openPanel(){overlay.classList.add("open");panel.classList.add("open");}
+  function closePanel(){overlay.classList.remove("open");panel.classList.remove("open");}
+  document.getElementById("menuBtn").addEventListener("click",openPanel);
+  overlay.addEventListener("click",closePanel);
+  document.querySelectorAll(".nav-link").forEach(link=>{
+    link.addEventListener("click",function(){
+      const page=this.getAttribute("data-page");
+      document.querySelectorAll(".nav-link").forEach(l=>l.classList.remove("active"));
+      this.classList.add("active");
+      document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+      document.getElementById("page-"+page).classList.add("active");
+      document.getElementById("pageSub").textContent=(page==="tva")?"Target Vs Achievement":"Service Query";
+      closePanel();
+    });
+  });
+
+  /* ===== PAGE 1: TARGET VS ACHIEVEMENT ===== */
+  const WATCH_BRANDS=AKAI.list("dealerBrands",["Titan","Sonata","Fastrack","FT Smart","Titan Smart","Clock","International Brands","Edge","Xylus"]);
+  let tvaMonthValue="";
+  let tvaMode="watches";
+  let tvaWatch=null, tvaSpares=null, tvaCode="";
+  let tvaTableData=null;
+
+  function loadMonth(){
+    if(!isSet(TVA_URL)){document.getElementById("tvaMonth").textContent="Set TVA_URL in the file to load data.";return;}
+    jsonp(TVA_URL,{fn:"getMonthTarget",arg:""},function(val){
+      tvaMonthValue=val||"—";
+      document.getElementById("tvaMonth").textContent="Target for the month: "+tvaMonthValue;
+    });
+  }
+
+  function searchTVA(){
+    const inp=document.getElementById("tvaInput");
+    const code=inp.value.trim();
+    if(!code){inp.focus();inp.style.borderColor="rgba(189,81,71,.8)";setTimeout(()=>inp.style.borderColor="",1400);return;}
+    if(!isSet(TVA_URL)){setStatus("tva","error","Configuration error: TVA_URL not set in the file.");return;}
+    tvaCode=code; tvaWatch=null; tvaSpares=null;
+    setStatus("tva","loading","Searching for code "+code+"…");
+    document.getElementById("tvaResults").innerHTML="";
+    jsonp(TVA_URL,{fn:"getData",arg:code},function(data){
+      tvaWatch=data; clearStatus("tva");
+      if(!data){renderTVAEmpty();return;}
+      tvaMode="watches"; renderTVA();
+      // log this search (date/time, code, dealer name) to the "searched" sheet
+      jsonp(TVA_URL,{fn:"logSearch",arg:code,dealer:(data.dealer||"")},function(){});
+    });
+  }
+
+  function switchMode(mode){
+    if(mode===tvaMode)return;
+    tvaMode=mode;
+    if(mode==="spares" && tvaSpares===null){
+      setStatus("tva","loading","Loading spares…");
+      jsonp(TVA_URL,{fn:"getSpares",arg:tvaCode},function(data){
+        tvaSpares=data; clearStatus("tva"); renderTVA();
+      });
+    }else renderTVA();
+  }
+
+  function pctColor(p){if(p>=90)return"var(--good)";if(p>=60)return"var(--warn)";return"var(--bad)";}
+
+  function renderTVAEmpty(){
+    document.getElementById("tvaResults").innerHTML=`<div class="empty-state">
+      <div class="empty-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+      <div class="empty-title serif">No Dealer Found</div>
+      <div class="empty-sub">No record matches that dealer code. Please verify the code and try again.</div>
+    </div>`;
+  }
+
+  function dealerStrip(d){
+    return `<div class="dealer-strip">
+      <div class="field"><span>Code</span><b>${esc(d.code)}</b></div>
+      <div class="field"><span>Dealer</span><b>${esc(d.dealer)}</b></div>
+      <div class="field"><span>Town</span><b>${esc(d.town)}</b></div>
+    </div>`;
+  }
+
+  function renderTVA(){
+    const base=tvaWatch;
+    if(!base){renderTVAEmpty();return;}
+    const seg=`<div class="seg">
+      <button class="${tvaMode==='watches'?'active':''}" onclick="switchMode('watches')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><polyline points="12 9 12 12 14 13"/><path d="M9 3h6M12 3v2"/></svg>Watches</button>
+      <button class="${tvaMode==='spares'?'active':''}" onclick="switchMode('spares')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg>Spares</button>
+    </div>`;
+
+    let body;
+    if(tvaMode==="watches") body=watchesTable(base);
+    else{
+      if(tvaSpares===null) body="<div class='empty-state'><div class='empty-sub'>Loading spares…</div></div>";
+      else if(!tvaSpares) body=`<div class="empty-state"><div class="empty-title serif">No Spares Data</div><div class="empty-sub">No spares record matches this dealer code.</div></div>`;
+      else body=sparesTable(tvaSpares);
+    }
+
+    const meta=`<div class="results-meta">
+      <div class="results-label">${tvaMode==='watches'?'Watches':'Spares'} — Target Vs Achievement</div>
+      <span class="srf-chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>${esc(tvaCode)}</span>
+    </div>`;
+
+    document.getElementById("tvaResults").innerHTML=meta+seg+
+      `<div class="result-card" id="tvaCard">
+        ${dealerStrip(base)}
+        ${body}
+        <div class="disclaimer">Disclaimer: data is entered manually and may vary.</div>
+      </div>
+      <button class="btn-download" onclick="downloadTVApdf()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download PDF
+      </button>`;
+  }
+
+  function watchesTable(d){
+    let totalT=0,totalA=0,rows="";
+    const capture=[];
+    for(let i=0;i<WATCH_BRANDS.length;i++){
+      const t=num(d.target&&d.target[i]);
+      const a=num(d.achieved&&d.achieved[i]);
+      const r=t-a;
+      const p=t?(a/t*100):0;
+      totalT+=t;totalA+=a;
+      const col=pctColor(p),fill=Math.min(p,100).toFixed(0);
+      rows+=`<tr><td>${WATCH_BRANDS[i]}</td><td>${t}</td><td>${a}</td><td>${r}</td>
+        <td><span class="pct-txt" style="color:${col}">${p.toFixed(1)}%</span><span class="bar"><i style="width:${fill}%;background:${col}"></i></span></td></tr>`;
+      capture.push([WATCH_BRANDS[i],t,a,r,p.toFixed(1)+"%",col]);
+    }
+    const tp=totalT?(totalA/totalT*100).toFixed(1):"0.0";
+    tvaTableData={
+      headers:["Brand","Target","Achieved","Remaining","Achieved %"],
+      rows:capture, totalLabel:"Total percentage achieved", totalVal:tp+"%"
+    };
+    return `<div class="tbl-wrap"><table class="tva">
+      <thead><tr><th>Brand</th><th>Target</th><th>Achieved</th><th>Remaining</th><th>Achieved %</th></tr></thead>
+      <tbody>${rows}
+      <tr class="total-row"><td colspan="4">Total percentage achieved</td><td>${tp}%</td></tr>
+      </tbody></table></div>`;
+  }
+
+  function sparesTable(s){
+    const target=num(s.target), batt=num(s.battery), spare=num(s.spares);
+    const ach=batt+spare;
+    const remaining=target-ach;
+    const pct=target?(ach/target*100):0;
+    const col=pctColor(pct);
+    const fill=Math.min(Math.abs(pct),100).toFixed(0);
+    tvaTableData={
+      headers:["Target","Battery Achvd","Spares Achvd","Remaining","%"],
+      rows:[[target,batt,spare,remaining,pct.toFixed(1)+"%",col]],
+      totalLabel:null, totalVal:null
+    };
+    return `<div class="tbl-wrap"><table class="tva">
+      <thead><tr><th>Target</th><th>Battery Achvd</th><th>Spares Achvd</th><th>Remaining</th><th>%</th></tr></thead>
+      <tbody><tr>
+        <td style="text-align:center;font-weight:700">${target}</td>
+        <td>${batt}</td><td>${spare}</td><td>${remaining}</td>
+        <td><span class="pct-txt" style="color:${col}">${pct.toFixed(1)}%</span><span class="bar"><i style="width:${fill}%;background:${col}"></i></span></td>
+      </tr></tbody></table></div>`;
+  }
+
+  function downloadTVApdf(){
+    if(!tvaWatch || !tvaTableData){alert("Please search for a dealer first.");return;}
+    if(!window.jspdf || !window.jspdf.jsPDF){alert("PDF library not loaded. Check your internet connection and reload.");return;}
+    const base=tvaWatch;
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({unit:"pt",format:"a4"});
+    const W = doc.internal.pageSize.getWidth();
+    const M = 40;
+    const innerW = W - M*2;
+
+    const now=new Date();
+    const stamp=now.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"long",year:"numeric"})
+              +"  •  "+now.toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+
+    doc.setFillColor(246,241,231);
+    doc.rect(M, M, innerW, 78, "F");
+    doc.setDrawColor(227,165,46); doc.setLineWidth(2.5);
+    doc.line(M, M+78, M+innerW, M+78);
+
+    doc.setTextColor(29,47,63);
+    doc.setFont("times","bold"); doc.setFontSize(20);
+    doc.text("AKAI DISTRIBUTORS", W/2, M+24, {align:"center"});
+
+    doc.setTextColor(201,142,29);
+    doc.setFont("helvetica","bold"); doc.setFontSize(12);
+    doc.text("Target Vs Achievement — "+(tvaMode==='watches'?'Watches':'Spares'), W/2, M+42, {align:"center"});
+    doc.setFontSize(11);
+    doc.text("Target for the month: "+String(tvaMonthValue), W/2, M+57, {align:"center"});
+
+    doc.setTextColor(125,136,150);
+    doc.setFont("helvetica","normal"); doc.setFontSize(9);
+    doc.text("Generated: "+stamp, W/2, M+71, {align:"center"});
+
+    let y = M+78;
+    const stripH = 46;
+    doc.setFillColor(239,231,214);
+    doc.rect(M, y, innerW, stripH, "F");
+    doc.setDrawColor(230,221,205); doc.setLineWidth(0.7);
+    const colW = innerW/3;
+    doc.line(M+colW, y, M+colW, y+stripH);
+    doc.line(M+colW*2, y, M+colW*2, y+stripH);
+
+    const cells=[["CODE",base.code],["DEALER",base.dealer],["TOWN",base.town]];
+    cells.forEach((c,i)=>{
+      const cx=M+colW*i+12;
+      doc.setTextColor(125,136,150); doc.setFont("helvetica","bold"); doc.setFontSize(8);
+      doc.text(String(c[0]), cx, y+17);
+      doc.setTextColor(29,47,63); doc.setFont("helvetica","bold"); doc.setFontSize(11);
+      const txt = doc.splitTextToSize(String(c[1]==null?"":c[1]), colW-22);
+      doc.text(txt, cx, y+33);
+    });
+    y += stripH + 16;
+
+    const head=[ tvaTableData.headers ];
+    const bodyRows = tvaTableData.rows.map(r=>{
+      const out=[];
+      for(let c=0;c<tvaTableData.headers.length;c++) out.push(String(r[c]));
+      return out;
+    });
+    if(tvaTableData.totalLabel){
+      const totalCells=[{content:tvaTableData.totalLabel, colSpan:tvaTableData.headers.length-1,
+        styles:{halign:'left',fontStyle:'bold',fillColor:[251,243,225],textColor:[29,47,63]}}];
+      totalCells.push({content:tvaTableData.totalVal,
+        styles:{halign:'center',fontStyle:'bold',fillColor:[251,243,225],textColor:[201,142,29]}});
+      bodyRows.push(totalCells);
+    }
+
+    doc.autoTable({
+      startY:y, margin:{left:M,right:M},
+      head:head, body:bodyRows,
+      theme:'grid',
+      headStyles:{fillColor:[52,80,106],textColor:[255,255,255],fontStyle:'bold',fontSize:9,halign:'center'},
+      bodyStyles:{fontSize:10,textColor:[39,50,59],halign:'center',lineColor:[230,221,205],lineWidth:0.5},
+      columnStyles:{0:{halign:'left',fontStyle:'bold',textColor:[29,47,63]}},
+      styles:{cellPadding:6}
+    });
+
+    let dy = (doc.lastAutoTable ? doc.lastAutoTable.finalY : y) + 22;
+    doc.setTextColor(125,136,150); doc.setFont("helvetica","italic"); doc.setFontSize(9);
+    doc.text("Disclaimer: data is entered manually and may vary.", W/2, dy, {align:"center"});
+
+    const code=String(tvaCode||"record").replace(/[^\w-]/g,"");
+    doc.save('Akai_'+(tvaMode==='watches'?'Watches':'Spares')+'_'+code+'.pdf');
+  }
+
+  /* ===== PAGE 2: SERVICE QUERY ===== */
+  function pill(v){
+    if(!v)return'<span class="pill pill-na">—</span>';
+    const l=String(v).trim().toLowerCase();
+    if(l==="yes"||l==="true"||l==="1")return'<span class="pill pill-yes">Yes</span>';
+    if(l==="no"||l==="false"||l==="0")return'<span class="pill pill-no">No</span>';
+    return'<span class="f-val">'+esc(v)+'</span>';
+  }
+  function fval(v,cls){const s=esc(v);if(!s)return'<span class="f-val empty">—</span>';return'<span class="f-val'+(cls?' '+cls:'')+'">'+s+'</span>';}
+
+  function searchSRF(){
+    const inp=document.getElementById("srfInput");
+    const code=inp?inp.value.trim():"";
+    if(!code){inp.focus();inp.style.borderColor="rgba(189,81,71,.8)";setTimeout(()=>inp.style.borderColor="",1400);return;}
+    if(!isSet(SRF_URL)){setStatus("srf","error","Configuration error: Service Query URL not set.");return;}
+    setStatus("srf","loading","Searching for SRF "+code+"…");
+    document.getElementById("srfResults").innerHTML="";
+    fetch(SRF_URL+"?code="+encodeURIComponent(code))
+      .then(r=>{if(!r.ok)throw new Error("Server error "+r.status);return r.json();})
+      .then(showSRF).catch(showSRFerr);
+  }
+
+  function showSRF(resp){
+    clearStatus("srf");
+    const container=document.getElementById("srfResults");
+    const data=Array.isArray(resp)?resp:(resp.results||[]);
+    const status=Array.isArray(resp)?(data.length?"ok":"not_found"):(resp.status||"not_found");
+    if(status==="not_found"||data.length===0){
+      container.innerHTML=`<div class="empty-state">
+        <div class="empty-icon-wrap"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.5)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+        <div class="empty-title serif">No Record Found</div>
+        <div class="empty-sub">No service record matches that SRF number. Please verify the number and try again, or contact your service centre.</div>
+      </div>`;return;
+    }
+    const code=document.getElementById("srfInput").value.trim();
+    let html=`<div class="results-meta">
+      <div class="results-label">${data.length} record${data.length>1?"s":""} found</div>
+      <div class="srf-chip"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>SRF ${esc(code)}</div>
+    </div>`;
+    data.forEach((item,i)=>{
+      html+=`<div class="result-card" style="animation-delay:${i*55}ms">
+        <div class="rcard-header">
+          <div class="rcard-header-left">
+            <div class="rcard-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#e3a52e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+            <div class="rcard-title">Service Record</div>
+          </div>
+          <div class="rcard-count">Entry ${i+1} of ${data.length}</div>
+        </div>
+        <div class="sec-lbl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Customer &amp; Dealer Info</div>
+        <div class="field-row"><div class="f-label">Date</div>${fval(item.Date,"accent")}</div>
+        <div class="field-row"><div class="f-label">Dealer Name</div>${fval(item.Dealer)}</div>
+        <div class="field-row"><div class="f-label">Salesman</div>${fval(item.Salesman)}</div>
+        <div class="field-row"><div class="f-label">Date of Purchase</div>${fval(item.DOP)}</div>
+        <div class="field-row"><div class="f-label">Variant</div>${fval(item.Variant)}</div>
+        <div class="sec-lbl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>Service Details</div>
+        <div class="field-row"><div class="f-label">Complaint</div>${fval(item.Complain)}</div>
+        <div class="field-row"><div class="f-label">Job Offered</div>${fval(item.JobOffer)}</div>
+        <div class="sec-lbl"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Status</div>
+        <div class="field-row"><div class="f-label">Received</div>${fval(item.Receive)}</div>
+        <div class="field-row"><div class="f-label">Charge</div>${fval(item.Charge)}</div>
+        <div class="field-row"><div class="f-label">Delivered</div>${fval(item.Delivery)}</div>
+        <div class="field-row"><div class="f-label">Paid</div>${fval(item.Paid)}</div>
+      </div>`;
+    });
+    container.innerHTML=html;
+  }
+  function showSRFerr(err){clearStatus("srf");setStatus("srf","error","Could not fetch record: "+(err.message||"Unknown error."));}
+
+  document.addEventListener("DOMContentLoaded",function(){
+    document.getElementById("topWing").innerHTML=WING;
+    document.getElementById("panelWing").innerHTML=WING;
+    const d=new Date();
+    document.getElementById("todayDate").textContent=d.toLocaleDateString("en-IN",{weekday:"short",day:"numeric",month:"long",year:"numeric"});
+    document.getElementById("tvaInput").addEventListener("keypress",e=>{if(e.key==="Enter")searchTVA();});
+    document.getElementById("srfInput").addEventListener("keypress",e=>{if(e.key==="Enter")searchSRF();});
+    document.getElementById("tvaInput").focus();
+    loadMonth();
+  });
+</script>
+
+<script>
+/* AKAI Hub: a dealer's code can be tied to their dealer code, so they only see their own targets. */
+(function(){
+  var s=AKAI.getSession(), dc=s&&s.dealerCode; if(!dc) return;
+  var inp=document.getElementById("tvaInput");
+  inp.value=dc; inp.readOnly=true; inp.title="Locked to your dealer code";
+  var orig=window.searchTVA;
+  window.searchTVA=function(){ inp.value=dc; return orig(); };
+  setTimeout(function(){ window.searchTVA(); },400);
+})();
+</script>
+</body>
+</html>

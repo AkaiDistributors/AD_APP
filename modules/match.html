@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script src="../config.js"></script>
+<script src="../core/store.js"></script>
+<script src="../core/akai-core.js" data-module="match"></script>
+<meta name="theme-color" content="#0b1736">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta charset="UTF-8">
+<title>AKAI Distributors</title>
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --navy:#2d2f2e;--navy2:#3a3f3c;--blue:#477f4a;--blue2:#477f4a;
+  --accent:#477f4a;--green:#276b4d;--red:#ab3b30;--orange:#85510a;
+  --border:#c3cbe0;--text:#0d1533;--muted:#5a6488;
+  --shadow:0 4px 24px rgba(13,27,62,.10);--r:14px;--rs:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#e8eeff 0%,#f4f7ff 60%,#fdf6e3 100%);min-height:100vh;color:var(--text);-webkit-tap-highlight-color:transparent}
+
+/* ════ HEADER ════ */
+.header{background:linear-gradient(120deg,var(--navy),var(--navy2));padding:12px 14px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(20,23,31,.25);position:sticky;top:0;z-index:200;min-height:56px}
+.header-logo{width:38px;height:38px;min-width:38px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-weight:800;font-size:13px;color:#fff;flex-shrink:0}
+.header-text{flex:1;min-width:0}
+.header-text h1{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;letter-spacing:.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.header-text p{font-size:12px;color:rgba(255,255,255,.5);letter-spacing:.6px;text-transform:uppercase;margin-top:1px}
+.header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.header-date{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:3px 9px;font-size:12px;color:rgba(255,255,255,.7);font-weight:500;white-space:nowrap}
+
+/* ════ HAMBURGER (3-line) MENU — sheet selector ════ */
+.menu-btn{width:32px;height:32px;border:none;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;transition:.15s}
+.menu-btn:active{background:rgba(255,255,255,.22)}
+.menu-btn span{width:16px;height:2px;background:#fff;border-radius:2px;display:block}
+.menu-dropdown{position:absolute;top:54px;left:10px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(20,23,31,.22);overflow:hidden;z-index:9999;min-width:220px;border:1px solid rgba(209,218,247,.6);display:none}
+.menu-dropdown.open{display:block;animation:ddIn .15s ease}
+@keyframes ddIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.menu-item{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer;transition:background .12s;border-bottom:1px solid #f0f4ff;position:relative}
+.menu-item:last-child{border-bottom:none}
+.menu-item:active{background:#f0f4ff}
+.menu-item.active-sheet{background:#eff6ff}
+.menu-item-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.menu-item-icon.spare{background:rgba(239,68,68,.1)}
+.menu-item-icon.alloc{background:rgba(249,115,22,.12)}
+.menu-item-icon.sdb{background:rgba(196,47,23,.1)}
+.menu-item-label{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--navy)}
+.menu-item-sub{font-size:12px;color:var(--muted);margin-top:1px}
+.menu-check{margin-left:auto;color:var(--green);font-weight:800;font-size:14px}
+
+/* ════ SECONDARY OPTIONS MENU (scanner switch) ════ */
+.menu-btn2{width:32px;height:32px;border:none;background:rgba(255,255,255,.12);border-radius:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;flex-shrink:0;transition:.15s}
+.menu-btn2:active{background:rgba(255,255,255,.22)}
+.menu-btn2 span{width:4px;height:4px;background:#fff;border-radius:50%;display:block}
+.menu-dropdown2{position:absolute;top:54px;right:10px;background:#fff;border-radius:12px;box-shadow:0 8px 32px rgba(20,23,31,.22);overflow:hidden;z-index:9999;min-width:200px;border:1px solid rgba(209,218,247,.6);display:none}
+.menu-dropdown2.open{display:block;animation:ddIn .15s ease}
+
+/* ════ ACTIVE SHEET BADGE ════ */
+.sheet-badge{display:inline-flex;align-items:center;gap:6px;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;border-radius:20px;padding:4px 12px;letter-spacing:.4px}
+.sheet-badge.spare{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);color:#b91c1c}
+.sheet-badge.allocation{background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.3);color:#c2410c}
+.sheet-badge.sdb{background:rgba(196,47,23,.1);border:1px solid rgba(196,47,23,.3);color:#8c1e0c}
+
+/* ════ CACHE BAR ════ */
+#cacheBar{background:transparent;padding:4px 14px;font-size:12px;text-align:center;font-weight:500;transition:.3s}
+#cacheBar.loading{color:#8a5a00}
+#cacheBar.ready{color:var(--green)}
+#cacheBar.error{color:var(--red)}
+
+/* ════ STEPPER ════ */
+.stepper{display:flex;align-items:center;justify-content:center;background:transparent;padding:7px 16px 9px;gap:0}
+.step{display:flex;align-items:center;gap:6px;cursor:pointer}
+.step-num{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;border:2px solid var(--border);color:var(--muted);background:#fff;transition:.25s;flex-shrink:0}
+.step-label{font-size:12px;color:var(--muted);font-weight:500;transition:.25s;white-space:nowrap}
+.step.active .step-num{background:var(--accent);border-color:var(--accent);color:#fff}
+.step.active .step-label{color:var(--text)}
+.step.done .step-num{background:var(--green);border-color:var(--green);color:#fff}
+.step.done .step-label{color:var(--text)}
+.step-line{flex:1;height:2px;background:var(--border);margin:0 8px;max-width:60px}
+
+/* ════ CONTAINER ════ */
+.container{padding:14px;max-width:560px;margin:0 auto}
+.page{display:none;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ════ CARDS ════ */
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:14px;margin-bottom:12px;border:1px solid rgba(209,218,247,.5)}
+.card-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:1.1px;margin-bottom:11px;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.card-title-left{display:flex;align-items:center;gap:6px}
+.card-title-left::before{content:'';display:inline-block;width:3px;height:13px;background:var(--blue);border-radius:2px}
+
+/* ════ INPUTS ════ */
+.row{display:flex;gap:10px}
+.row .field{flex:1}
+.field{margin-bottom:9px}
+.field label{display:block;font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px}
+input[type="text"],input[type="date"],input[list],select{width:100%;padding:11px 12px;font-size:14px;font-family:'DM Sans',sans-serif;border:1.5px solid var(--border);border-radius:var(--rs);background:#f8faff;color:var(--text);transition:border .18s,box-shadow .18s;outline:none;appearance:none;-webkit-appearance:none}
+input:focus,select:focus{border-color:var(--blue2);box-shadow:0 0 0 3px rgba(59,130,246,.12);background:#fff}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px}
+
+/* ════ BUTTONS ════ */
+.btn-row{display:flex;gap:8px;margin-bottom:6px}
+.btn-row .btn{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 16px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:600;border:none;border-radius:var(--rs);cursor:pointer;transition:transform .1s,opacity .18s;text-align:center;white-space:nowrap;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn:active{transform:scale(.96)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-accent{background:var(--accent);color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-accent2{background:linear-gradient(135deg,#2a56e6,#1d40b8);color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-success{background:linear-gradient(135deg,#0a5a36,var(--green));color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-outline{background:transparent;border:1.5px solid var(--border);color:var(--text)}
+.btn-outline:active{border-color:var(--blue2);color:var(--blue);background:#f0f4ff}
+.btn-danger{background:var(--red);color:#fff}
+.btn-nav{background:linear-gradient(135deg,#2a56e6,#1d40b8);color:#fff;box-shadow:0 2px 4px -1px rgba(20,23,31,.3)}
+.btn-sm{padding:7px 10px;font-size:12px;border-radius:6px}
+
+/* ════ QR SCANNER (html5-qrcode, Product Mode) ════ */
+#readerBox{display:none;border-radius:var(--r);overflow:hidden;background:var(--navy);margin-bottom:12px}
+.scanner-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0}
+.scanner-hdr span{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+.pulse-dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.35)}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)}}
+#closeScan{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#closeScan:active{background:var(--red)}
+#reader{width:100%}
+.scan-fb{text-align:center;padding:6px 12px 8px;font-size:13px;color:rgba(255,255,255,.88);min-height:32px}
+
+/* ════ BARCODE SCANNER (native, Spare Part Mode) ════ */
+#bcBox{display:none;border-radius:var(--r);overflow:hidden;background:#0a0a0f;margin-bottom:12px;position:relative}
+.bc-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 14px 0;position:relative;z-index:5}
+.bc-hdr span{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#fff;display:flex;align-items:center;gap:6px}
+#closeBc{background:rgba(255,255,255,.15);color:#fff;border:none;border-radius:50%;width:28px;height:28px;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#closeBc:active{background:var(--red)}
+.bc-video-wrap{position:relative;width:100%;height:200px;overflow:hidden}
+#bcVideo{width:100%;height:100%;object-fit:cover;display:block}
+.bc-vignette{position:absolute;inset:0;pointer-events:none;background:
+  linear-gradient(to bottom,rgba(0,0,0,.55) 0%,transparent 25%,transparent 75%,rgba(0,0,0,.55) 100%),
+  linear-gradient(to right,rgba(0,0,0,.45) 0%,transparent 15%,transparent 85%,rgba(0,0,0,.45) 100%)}
+.bc-window{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:86%;max-width:340px;height:72px;border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.48);z-index:3}
+.bc-corner{position:absolute;width:20px;height:20px;border-color:#9fd4a1;border-style:solid}
+.bc-corner.tl{top:-1px;left:-1px;border-width:3px 0 0 3px;border-radius:5px 0 0 0}
+.bc-corner.tr{top:-1px;right:-1px;border-width:3px 3px 0 0;border-radius:0 5px 0 0}
+.bc-corner.bl{bottom:-1px;left:-1px;border-width:0 0 3px 3px;border-radius:0 0 0 5px}
+.bc-corner.br{bottom:-1px;right:-1px;border-width:0 3px 3px 0;border-radius:0 0 5px 0}
+.bc-laser{position:absolute;left:4px;right:4px;height:2px;background:linear-gradient(90deg,transparent 0%,#9fd4a1 20%,#9fd4a1 80%,transparent 100%);border-radius:2px;animation:bcScan 1.6s ease-in-out infinite;top:10px;z-index:4}
+@keyframes bcScan{0%{top:10px;opacity:1}48%{opacity:1}50%{top:calc(100% - 12px);opacity:.6}98%{opacity:.6}100%{top:10px;opacity:1}}
+.bc-win-label{position:absolute;bottom:-22px;left:0;right:0;text-align:center;font-size:12px;font-weight:600;color:rgba(255,255,255,.8);letter-spacing:1px;text-transform:uppercase;z-index:5}
+.bc-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:9;transition:opacity .05s}
+.bc-flash.pop{opacity:.3}
+.bc-fb{text-align:center;padding:6px 12px 8px;font-size:12px;min-height:30px;color:rgba(255,255,255,.55)}
+#bcCanvas{display:none}
+
+/* ════ TABLE ════ */
+.table-wrap{overflow-x:auto;overflow-y:auto;max-height:340px;border-radius:var(--rs);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead tr{background:#eef1f5}
+.table-wrap thead th{position:sticky;top:0;z-index:2;background:#eef2ff}
+th{padding:9px 10px;text-align:center;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;border-bottom:2px solid var(--border)}
+td{padding:8px 10px;text-align:center;border-bottom:1px solid #eef1fb;vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+.tfoot-row{background:#e8f3e6}
+.tfoot-row td{font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--navy);border-top:2px solid var(--border)}
+td input[type="number"],td input[type="text"]{width:60px;padding:5px 6px;font-size:12px;border:1.5px solid var(--border);border-radius:5px;background:#fff;text-align:center}
+.item-badge{display:inline-flex;align-items:center;background:var(--blue);color:#fff;border-radius:20px;padding:1px 9px;font-size:12px;font-weight:700;margin-left:7px}
+.empty-state{text-align:center;padding:24px 16px;color:var(--muted)}
+.empty-state p{font-size:12px;margin-top:6px}
+.status-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:6px}
+.status-label{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--navy);display:flex;align-items:center;gap:5px}
+.balance-zero td{background:rgba(16,185,129,.04)}
+.balance-pos td{background:#fff}
+.bal-chip{display:inline-flex;align-items:center;justify-content:center;min-width:34px;padding:2px 8px;border-radius:14px;font-weight:700;font-size:12px}
+.bal-chip.zero{background:rgba(16,185,129,.12);color:#047857}
+.bal-chip.pos{background:rgba(245,158,11,.12);color:#b45309}
+
+/* ════ CAMERA ════ */
+#cameraBox{display:none;text-align:center;background:var(--navy);border-radius:var(--r);padding:14px;margin-bottom:12px}
+.cam-title{color:#fff;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px}
+#video{border-radius:10px;border:2px solid rgba(255,255,255,.2);width:100%;max-width:300px;transform:scaleX(-1)}
+#canvas{display:none}
+#preview{margin-top:10px}
+#preview img{border-radius:10px;border:3px solid var(--green);max-width:180px}
+.cam-btns .btn-outline{color:#fff;border-color:rgba(255,255,255,.5)}
+.cam-btns{display:flex;gap:8px;justify-content:center;margin-top:10px}
+
+/* ════ PROCESSING ════ */
+#processingOverlay{display:none;position:fixed;inset:0;background:rgba(13,27,62,.78);backdrop-filter:blur(4px);z-index:9999;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+#processingOverlay.active{display:flex}
+.spinner{width:50px;height:50px;border:4px solid rgba(255,255,255,.15);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.processing-text{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff}
+.processing-sub{font-size:12px;color:rgba(255,255,255,.5)}
+
+/* ════ TOASTS ════ */
+.toast-container{position:fixed;top:64px;right:10px;left:10px;z-index:10000;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.toast{background:#fff;border-radius:var(--rs);box-shadow:0 8px 26px rgba(0,0,0,.18);padding:14px 18px;display:flex;align-items:center;gap:11px;font-size:15px;font-weight:600;border-left:6px solid var(--blue);animation:slideIn .22s ease;max-width:88%;line-height:1.35}
+.toast span:first-child{font-size:20px;flex-shrink:0}
+.toast.success{border-color:var(--green)}
+.toast.error{border-color:var(--red)}
+.toast.warning{border-color:var(--accent)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ════ SCAN FLASH ════ */
+.scan-flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:999;transition:opacity .05s}
+.scan-flash.flash{opacity:.3}
+
+/* ════ PHOTO CONFIRMED ════ */
+.photo-confirmed{display:flex;align-items:center;gap:10px;background:rgba(16,185,129,.08);border:1.5px solid var(--green);border-radius:var(--rs);padding:10px 12px;margin-bottom:10px}
+.photo-confirmed img{width:52px;height:40px;object-fit:cover;border-radius:6px;border:2px solid var(--green)}
+.photo-confirmed .pc-text{font-size:12px;color:#059669;font-weight:600}
+.photo-confirmed .pc-sub{font-size:12px;color:var(--muted);margin-top:1px}
+
+/* ════ BILL ════ */
+#bill{display:none;background:#fff;padding:24px;width:580px;position:fixed;left:-9999px;top:0}
+
+/* ════ MULTI-INVOICE CHIPS (Spare / SDB) ════ */
+.inv-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.inv-chips:empty{display:none}
+.inv-chip{display:inline-flex;align-items:center;gap:4px;background:#eff6ff;border:1px solid #bfdbfe;color:var(--navy);border-radius:16px;padding:3px 4px 3px 10px;font-size:12px;font-weight:600;max-width:100%;word-break:break-all}
+.inv-chip button{border:none;background:rgba(13,27,62,.08);color:var(--navy);width:20px;height:20px;border-radius:50%;font-size:14px;line-height:1;cursor:pointer;flex-shrink:0}
+.inv-chip button:active{background:var(--red);color:#fff}
+
+/* ════ SCAN MODE BADGE ════ */
+.scan-mode-badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;margin-bottom:8px;letter-spacing:.5px}
+.scan-mode-badge.qr{background:#eef6ec;border:1px solid #d5e8d2;color:#2f6b33}
+.scan-mode-badge.bc{background:rgba(196,47,23,.08);border:1px solid rgba(196,47,23,.25);color:#8c1e0c}
+</style>
+</head>
+<body>
+
+<div id="processingOverlay">
+  <div class="spinner"></div>
+  <div class="processing-text">Submitting Data...</div>
+  <div class="processing-sub">Please wait, do not close this page</div>
+</div>
+
+<div class="scan-flash" id="scanFlash"></div>
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════ HEADER ════ -->
+<div class="header" style="position:relative">
+  <button class="menu-btn" onclick="toggleSheetMenu()" id="sheetMenuBtn" aria-label="Select Sheet">
+    <span></span><span></span><span></span>
+  </button>
+  <div class="header-logo">AD</div>
+  <div class="header-text">
+    <h1>AKAI DISTRIBUTORS</h1>
+    <p id="headerSub">Match Sheet</p>
+  </div>
+  <div class="header-right">
+    <div class="header-date" id="headerDate"></div>
+    <button class="menu-btn2" onclick="toggleScanMenu()" id="scanMenuBtn" aria-label="Scanner Options">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <!-- SHEET SELECTOR DROPDOWN (3-line icon, top-left) -->
+  <div class="menu-dropdown" id="sheetMenuDropdown">
+    <div class="menu-item" onclick="selectSheet('spare')" id="sheetItem_spare">
+      <div class="menu-item-icon spare"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><rect x='5' y='4' width='14' height='17' rx='2'/><path d='M9 3h6v3H9z'/><path d='M9 12h6M9 16h4'/></svg></div>
+      <div><div class="menu-item-label">Spare</div><div class="menu-item-sub">Match by Invoice Number</div></div>
+      <div class="menu-check" id="check_spare"></div>
+    </div>
+    <div class="menu-item" onclick="selectSheet('allocation')" id="sheetItem_allocation">
+      <div class="menu-item-icon alloc"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3.5 10 12 4l8.5 6'/><path d='M5.5 9v11h13V9'/><path d='M9.5 20v-6h5v6'/></svg></div>
+      <div><div class="menu-item-label">Allocation</div><div class="menu-item-sub">Match by Dealer Name</div></div>
+      <div class="menu-check" id="check_allocation"></div>
+    </div>
+    <div class="menu-item" onclick="selectSheet('sdb')" id="sheetItem_sdb">
+      <div class="menu-item-icon sdb"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z'/><path d='M3 7.5 12 12l9-4.5'/><path d='M12 12v9'/></svg></div>
+      <div><div class="menu-item-label">SDB</div><div class="menu-item-sub">Match by Invoice Number</div></div>
+      <div class="menu-check" id="check_sdb"></div>
+    </div>
+  </div>
+
+  <!-- SCANNER MODE DROPDOWN (3-dot icon, top-right) -->
+  <div class="menu-dropdown2" id="scanMenuDropdown">
+    <div class="menu-item" onclick="switchScanMode('qr')">
+      <div class="menu-item-icon qr" style="background:rgba(28,61,158,.1)"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z'/><path d='M3 7.5 12 12l9-4.5'/><path d='M12 12v9'/></svg></div>
+      <div>
+        <div class="menu-item-label">Product Scanner</div>
+        <div class="menu-item-sub">QR code — product lookup</div>
+      </div>
+    </div>
+    <div class="menu-item" onclick="switchScanMode('barcode')">
+      <div class="menu-item-icon bc" style="background:rgba(245,158,11,.1)"><svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.4-.6-.6-2.4z'/></svg></div>
+      <div>
+        <div class="menu-item-label">Spare Part Scanner</div>
+        <div class="menu-item-sub">Barcode — spare part lookup</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="cacheBar" class="loading">Loading product cache…</div>
+
+<div class="stepper">
+  <div class="step active" id="step1tab" onclick="goPage(1)">
+    <div class="step-num">1</div>
+    <div class="step-label">Entry</div>
+  </div>
+  <div class="step-line"></div>
+  <div class="step" id="step2tab" onclick="goPage(2)">
+    <div class="step-num">2</div>
+    <div class="step-label">Confirm &amp; Submit</div>
+  </div>
+</div>
+
+<!-- ══════════════════ PAGE 1 ══════════════════ -->
+<div class="page active" id="page1">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title">
+      <div class="card-title-left">Order Details</div>
+      <span class="sheet-badge spare" id="activeSheetBadge">Spare</span>
+    </div>
+
+    <!-- SPARE / SDB fields: one or more Invoice Numbers (no date) -->
+    <div id="invoiceFields">
+      <div class="field">
+        <label id="invoiceLabel">Invoice Number(s)</label>
+        <div style="display:flex;gap:8px">
+          <input list="invoiceList" id="invoiceInput" placeholder="Type or select invoice no..." autocomplete="off" oninput="onInvoiceInput(event)" onchange="onInvoiceChange()" onkeydown="onInvoiceKey(event)" style="flex:1;min-width:0">
+          <button type="button" class="btn btn-outline" onclick="addInvoiceFromInput()" style="flex:0 0 auto;padding:11px 14px">+ Add</button>
+        </div>
+        <datalist id="invoiceList"></datalist>
+        <div id="invoiceChips" class="inv-chips"></div>
+      </div>
+    </div>
+
+    <!-- ALLOCATION field: Dealer Name -->
+    <div id="dealerFields" style="display:none">
+      <div class="field">
+        <label>Dealer Name</label>
+        <input list="dealerList" id="dealerInput" placeholder="Type or select dealer name..." autocomplete="off" oninput="onDealerInput()">
+        <datalist id="dealerList"></datalist>
+      </div>
+    </div>
+
+    <!-- Shared: re-search showing only previously-highlighted (leftover) rows -->
+    <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text);font-weight:500;cursor:pointer;margin-bottom:4px;background:#f8faff;border:1.5px solid var(--border);border-radius:8px;padding:9px 11px">
+      <input type="checkbox" id="onlyHighlighted" style="width:16px;height:16px;flex:0 0 auto">
+      <span>Show only previously-highlighted (leftover) rows</span>
+    </label>
+
+    <button class="btn btn-primary" style="width:100%;margin-top:4px" onclick="performMatch()" id="matchBtn">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      Load Items
+    </button>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left">Scan &amp; Tick-off</div></div>
+
+    <div id="scanModeBadge" class="scan-mode-badge qr">Product scanner (QR)</div>
+
+    <div class="btn-row">
+      <button class="btn btn-accent" onclick="openQRScanner()" id="scanQRBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 012-2h2M17 3h2a2 2 0 012 2v2M21 17v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2"/><rect x="7" y="7" width="10" height="10" rx="1"/></svg>
+        Scan QR
+      </button>
+      <button class="btn btn-accent2" onclick="openBCScanner()" id="scanBCBtn" style="display:none">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="4" width="3" height="16"/><rect x="7" y="4" width="1" height="16"/><rect x="10" y="4" width="2" height="16"/><rect x="15" y="4" width="1" height="16"/><rect x="18" y="4" width="3" height="16"/></svg>
+        Scan Barcode
+      </button>
+    </div>
+
+    <div id="readerBox">
+      <div class="scanner-hdr">
+        <span><div class="pulse-dot"></div>QR Scanner Active</span>
+        <button id="closeScan" onclick="closeQRScanner()">×</button>
+      </div>
+      <div id="reader"></div>
+      <div class="scan-fb" id="scanFeedback">Point camera at QR code</div>
+    </div>
+
+    <div id="bcBox">
+      <div class="bc-hdr">
+        <span><div class="pulse-dot" style="background:#4f8b52"></div>Barcode Scanner Active</span>
+        <button id="closeBc" onclick="closeBCScanner()">×</button>
+      </div>
+      <div class="bc-video-wrap">
+        <video id="bcVideo" autoplay playsinline muted></video>
+        <div class="bc-vignette"></div>
+        <div class="bc-window">
+          <div class="bc-corner tl"></div>
+          <div class="bc-corner tr"></div>
+          <div class="bc-corner bl"></div>
+          <div class="bc-corner br"></div>
+          <div class="bc-laser"></div>
+          <div class="bc-win-label">Align barcode within frame</div>
+        </div>
+        <div class="bc-flash" id="bcFlash"></div>
+      </div>
+      <div class="bc-fb" id="bcFeedback">Point camera at barcode</div>
+      <canvas id="bcCanvas"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="status-bar">
+      <div class="status-label">Punched Qty<span class="item-badge" id="punchedCount">0</span></div>
+      <div style="font-size:12px;color:var(--muted)">Total Qty: <b id="tQtyTop">0</b></div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="text-align:left">Variant</th>
+            <th>Qty</th>
+            <th>Physical</th>
+            <th>Balance</th>
+            <th id="transitHead" style="display:none">Transit</th>
+          </tr>
+        </thead>
+        <tbody id="tbody">
+          <tr><td colspan="5"><div class="empty-state"><svg width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>No items loaded yet.<br>Select a sheet, enter invoice/dealer and tap "Load Items".</p></div></td></tr>
+        </tbody>
+        <tfoot>
+          <tr class="tfoot-row">
+            <td><b>Total</b></td>
+            <td id="tQty">0</td>
+            <td id="tPhysical">0</td>
+            <td id="tBalance">0</td>
+            <td id="tTransit" style="display:none">0</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <button class="btn btn-nav" style="width:100%;padding:13px;font-size:14px" onclick="goToPage2()">
+      Next: Confirmation &amp; Submit
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+</div>
+</div>
+
+<!-- ══════════════════ PAGE 2 ══════════════════ -->
+<div class="page" id="page2">
+<div class="container">
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left">Order Summary</div></div>
+    <div id="summaryBox"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><div class="card-title-left">Confirmation Photo / Signature</div></div>
+    <div id="photoConfirmedBox" style="display:none"></div>
+
+    <div id="confirmChooser" style="display:flex;gap:8px;margin-bottom:8px">
+      <button class="btn btn-outline" onclick="openCamera()" style="flex:1" id="openCamBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 01-2 2H3a2 2 0 01-2-2V8a2 2 0 012-2h4l2-3h6l2 3h4a2 2 0 012 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        Photo
+      </button>
+      <button class="btn btn-outline" onclick="openSign()" style="flex:1" id="openSignBtn">
+        <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 17.5V21h3.5L17 10.5l-3.5-3.5L3 17.5z"/><path d="M14.5 6.5l3 3"/></svg>
+        Sign
+      </button>
+    </div>
+    <div style="text-align:center;font-size:12px;color:var(--muted);margin-bottom:8px" id="confirmHint">Photo is preferred. Use Sign only if the camera/photo isn't working.</div>
+
+    <div id="cameraBox">
+      <div class="cam-title">Live camera</div>
+      <video id="video" autoplay playsinline></video>
+      <div class="cam-btns">
+        <button class="btn btn-success btn-sm" onclick="capturePhoto()">Capture</button>
+        <button class="btn btn-outline btn-sm" onclick="retakePhoto()">Retake</button>
+      </div>
+      <canvas id="canvas"></canvas>
+      <div id="preview"></div>
+    </div>
+
+    <div id="signBox" style="display:none;text-align:center;background:var(--navy);border-radius:var(--r);padding:14px;margin-bottom:12px">
+      <div class="cam-title" style="color:#fff;font-family:'Syne',sans-serif;font-size:12px;font-weight:700;margin-bottom:10px">Sign below</div>
+      <canvas id="signCanvas" style="background:#fff;border-radius:10px;border:2px solid rgba(255,255,255,.2);width:100%;max-width:320px;height:160px;touch-action:none"></canvas>
+      <div class="cam-btns" style="display:flex;gap:8px;justify-content:center;margin-top:10px">
+        <button class="btn btn-success btn-sm" onclick="saveSign()">Save signature</button>
+        <button class="btn btn-outline btn-sm" onclick="clearSign()">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <button class="btn btn-success" style="width:100%;padding:13px;font-size:15px" onclick="submitData()" id="submitBtn">
+      <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 2L11 13M22 2L15 22l-4-9-9-4 20-7z"/></svg>
+      Submit &amp; Download
+    </button>
+    <div style="text-align:center;margin-top:7px;font-size:12px;color:var(--muted)">Remaining (unticked) items get highlighted in the sheet and stay listed below.</div>
+  </div>
+
+  <div class="card" style="padding:12px">
+    <button class="btn btn-outline" style="width:100%;padding:12px" onclick="goPage(1)">
+      <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
+      Back to Entry
+    </button>
+  </div>
+
+</div>
+</div>
+
+<div id="bill"></div>
+
+<script>
+/* ════ CONFIG ════ */
+const API_URL = AKAI.url("MATCH");
+
+/* ════ STATE ════ */
+let items        = {};     // key = variant (lowercased) -> {variant, qty, physical, balance, rowIndex, col, transit}
+let completedRows = [];    // rows fully scanned THIS pass (to clear their highlight on submit)
+let cappedFinishedRows = []; // Allocation: capped rows whose shown qty is fully punched, but
+                              // must STAY blue+bracket on submit (never cleared) since the
+                              // true dealer number exceeds what the website shows.
+let qrScanner     = null;
+let qrScanning    = false;
+let photoData     = "";
+let confirmType   = "";
+let camStream     = null;
+let currentPage   = 1;
+let activeScanMode = "qr";
+let activeSheet   = "spare";     // "spare" | "allocation" | "sdb"
+let invoiceCache  = { spare: [], sdb: [] };
+let dealerCache   = [];
+let itemsLoaded   = false;
+let selectedInvoices = [];   // Spare/SDB: invoice numbers chosen in the chips
+let loadedInvoices   = [];   // Spare/SDB: invoice numbers of the currently loaded list
+let punchedQty       = 0;    // total qty scanned + matched since the list was loaded
+
+/* ════ BARCODE ENGINE ════ */
+let bcDetector  = null;
+let bcZXing     = null;
+let bcUseZXing  = false;
+let bcStream    = null;
+let bcInterval  = null;
+let bcDecoding  = false;
+
+/* ════ STOCK CACHE (for QR/Barcode scanner lookups only) ════ */
+let stockCache  = {};
+let cacheReady  = false;
+
+/* ════ SMART DEDUP ════ */
+const SAME_CODE_COOLDOWN = 2000;
+const SAME_QR_COOLDOWN   = 3500;
+let lastBcCode  = "";
+let lastBcTime  = 0;
+let lastQrCode  = "";
+let lastQrTime  = 0;
+
+/* ════ AUDIO (shared context — resumed on first user gesture so beeps
+   reliably sound on mobile, where contexts start "suspended") ════ */
+let _audioCtx = null;
+function getAudioCtx(){
+  try{
+    if(!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    return _audioCtx;
+  }catch(e){ return null; }
+}
+function unlockAudio(){
+  const ctx=getAudioCtx();
+  if(ctx && ctx.state==="suspended"){ try{ ctx.resume(); }catch(e){} }
+}
+
+/* ════ BEEP (success — bright rising tone) ════ */
+function beep(){
+  const ctx=getAudioCtx();
+  if(!ctx) return;
+  try{
+    if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type="square";
+    o.frequency.setValueAtTime(1200,t);
+    o.frequency.linearRampToValueAtTime(1800,t+0.08);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.22,t+0.005);
+    g.gain.setValueAtTime(0.22,t+0.06);
+    g.gain.linearRampToValueAtTime(0,t+0.1);
+    o.start(t); o.stop(t+0.1);
+  }catch(e){}
+}
+
+/* ════ ERROR BEEP (distinct, lower tone) ════ */
+function errorBeep(){
+  const ctx=getAudioCtx();
+  if(!ctx) return;
+  try{
+    if(ctx.state==="suspended") ctx.resume();
+    const t=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    o.type="sawtooth";
+    o.frequency.setValueAtTime(280,t);
+    g.gain.setValueAtTime(0,t);
+    g.gain.linearRampToValueAtTime(0.18,t+0.01);
+    g.gain.setValueAtTime(0.18,t+0.12);
+    g.gain.linearRampToValueAtTime(0,t+0.18);
+    o.start(t); o.stop(t+0.18);
+  }catch(e){}
+}
+
+/* ════ DATE DISPLAY HELPER ════ */
+function fmtDate(d){
+  const s=String(d||"").trim();
+  const m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if(m) return m[3]+"."+m[2]+"."+m[1];
+  return s;
+}
+
+/* ════ NORMALIZE KEY for item map (case-insensitive, trimmed) ════ */
+function vKey(v){ return String(v||"").trim().toLowerCase(); }
+
+/* ════ INIT ════ */
+window.onload = function() {
+  const today = new Date();
+  const dd=String(today.getDate()).padStart(2,"0");
+  const mm=String(today.getMonth()+1).padStart(2,"0");
+  const yyyy=today.getFullYear();
+  document.getElementById("headerDate").textContent = dd+"."+mm+"."+yyyy;
+
+  selectSheet("spare");          // also loads the Spare invoice list
+  loadStockCache();
+  loadDealerList();
+  loadInvoiceList("sdb");        // prefetch SDB list so switching sheets is instant
+  initBarcodeDetector();
+
+  document.addEventListener("click", e => {
+    if (!e.target.closest("#sheetMenuBtn") && !e.target.closest("#sheetMenuDropdown"))
+      document.getElementById("sheetMenuDropdown").classList.remove("open");
+    if (!e.target.closest("#scanMenuBtn") && !e.target.closest("#scanMenuDropdown"))
+      document.getElementById("scanMenuDropdown").classList.remove("open");
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (qrScanning) closeQRScanner();
+      if (bcStream)   closeBCScanner();
+    }
+  });
+};
+
+/* ════ SHEET SELECTOR MENU ════ */
+function toggleSheetMenu(){
+  document.getElementById("sheetMenuDropdown").classList.toggle("open");
+}
+function toggleScanMenu(){
+  document.getElementById("scanMenuDropdown").classList.toggle("open");
+}
+function selectSheet(sheet){
+  document.getElementById("sheetMenuDropdown").classList.remove("open");
+  if(sheet === activeSheet && itemsLoadedCheck()) { /* allow re-select without losing items silently */ }
+
+  activeSheet = sheet;
+
+  ["spare","allocation","sdb"].forEach(s=>{
+    document.getElementById("sheetItem_"+s).classList.toggle("active-sheet", s===sheet);
+    document.getElementById("check_"+s).innerHTML = (s===sheet) ? "<svg class='ak-i' viewBox='0 0 24 24' width='14' height='14' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='m5 12.5 4.5 4.5L19 7.5'/></svg>" : "";
+  });
+
+  const badge = document.getElementById("activeSheetBadge");
+  const sub   = document.getElementById("headerSub");
+  if(sheet === "spare"){
+    badge.className = "sheet-badge spare"; badge.textContent = "Spare";
+    sub.textContent = "Match Sheet — Spare";
+    document.getElementById("invoiceFields").style.display = "block";
+    document.getElementById("dealerFields").style.display  = "none";
+    document.getElementById("invoiceLabel").textContent = "Invoice Number(s)";
+    fillInvoiceDatalist();          // instant from cache (if already loaded)
+    loadInvoiceList("spare");       // refresh in background
+  } else if(sheet === "sdb"){
+    badge.className = "sheet-badge sdb"; badge.textContent = "SDB";
+    sub.textContent = "Match Sheet — SDB";
+    document.getElementById("invoiceFields").style.display = "block";
+    document.getElementById("dealerFields").style.display  = "none";
+    document.getElementById("invoiceLabel").textContent = "Invoice Number(s)";
+    fillInvoiceDatalist();
+    loadInvoiceList("sdb");
+  } else {
+    badge.className = "sheet-badge allocation"; badge.textContent = "Allocation";
+    sub.textContent = "Match Sheet — Allocation";
+    document.getElementById("invoiceFields").style.display = "none";
+    document.getElementById("dealerFields").style.display  = "block";
+  }
+
+  // Reset entered items/fields when switching sheets to avoid mixing data
+  items = {};
+  completedRows = [];
+  cappedFinishedRows = [];
+  itemsLoaded = false;
+  punchedQty = 0;
+  selectedInvoices = [];
+  loadedInvoices = [];
+  renderInvoiceChips();
+  // Show the Transit column only in Allocation mode
+  const showTransit = (sheet === "allocation");
+  document.getElementById("transitHead").style.display = showTransit ? "" : "none";
+  document.getElementById("tTransit").style.display = showTransit ? "" : "none";
+  render();
+  document.getElementById("invoiceInput").value = "";
+  document.getElementById("dealerInput").value = "";
+}
+function itemsLoadedCheck(){ return itemsLoaded; }
+
+/* ════ LOAD AUTOCOMPLETE LISTS ════ */
+function loadInvoiceList(sheetKey){
+  fetch(API_URL+"?type=invoicelist&sheet="+encodeURIComponent(sheetKey))
+    .then(r=>r.json())
+    .then(data=>{
+      if(!Array.isArray(data)) return;
+      invoiceCache[sheetKey] = data;
+      if(activeSheet === sheetKey) fillInvoiceDatalist();
+    }).catch(()=>{});
+}
+/* Fills the invoice datalist for the active sheet from cache, filtered by
+   what's typed and skipping invoices already added as chips. */
+function fillInvoiceDatalist(){
+  if(activeSheet === "allocation") return;
+  const key = (activeSheet === "sdb") ? "sdb" : "spare";
+  const list = document.getElementById("invoiceList");
+  const typed = document.getElementById("invoiceInput").value.trim().toLowerCase();
+  const chosen = {};
+  selectedInvoices.forEach(v=>{ chosen[String(v).toLowerCase()] = 1; });
+  let src = (invoiceCache[key] || []).filter(v=>!chosen[String(v).toLowerCase()]);
+  if(typed) src = src.filter(v=>String(v).toLowerCase().indexOf(typed)!==-1).slice(0,40);
+  const frag = document.createDocumentFragment();
+  src.forEach(v=>{ const o=document.createElement("option"); o.value=v; frag.appendChild(o); });
+  list.innerHTML = "";
+  list.appendChild(frag);
+}
+
+/* ════ MULTI-INVOICE SELECTION (Spare / SDB) ════ */
+function escHtml(s){
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function isKnownInvoice(v){
+  const key = (activeSheet === "sdb") ? "sdb" : "spare";
+  const t = String(v).trim().toLowerCase();
+  return (invoiceCache[key] || []).some(x=>String(x).trim().toLowerCase() === t);
+}
+function addInvoice(v){
+  const val = String(v||"").trim();
+  if(!val) return false;
+  const low = val.toLowerCase();
+  if(selectedInvoices.some(x=>x.toLowerCase() === low)) return false;
+  selectedInvoices.push(val);
+  renderInvoiceChips();
+  return true;
+}
+function removeInvoice(idx){
+  selectedInvoices.splice(idx,1);
+  renderInvoiceChips();
+  fillInvoiceDatalist();
+}
+function renderInvoiceChips(){
+  const box = document.getElementById("invoiceChips");
+  if(!box) return;
+  box.innerHTML = selectedInvoices.map((v,i)=>
+    `<span class="inv-chip">${escHtml(v)}<button type="button" onclick="removeInvoice(${i})" aria-label="Remove">×</button></span>`
+  ).join("");
+}
+function addInvoiceFromInput(){
+  const inp = document.getElementById("invoiceInput");
+  const v = inp.value.trim();
+  if(!v){ showToast("Type or select an invoice number","warning",2000); return; }
+  if(!addInvoice(v)){ showToast("Invoice "+v+" already added","warning",2000); }
+  inp.value = "";
+  fillInvoiceDatalist();
+}
+function onInvoiceChange(){
+  // Picking a suggestion (or leaving the box) with an exact known invoice adds it.
+  const inp = document.getElementById("invoiceInput");
+  const v = inp.value.trim();
+  if(v && isKnownInvoice(v)){ addInvoice(v); inp.value = ""; fillInvoiceDatalist(); }
+}
+function onInvoiceKey(e){
+  if(e.key === "Enter"){ e.preventDefault(); addInvoiceFromInput(); }
+}
+function loadDealerList(){
+  fetch(API_URL+"?type=dealerlist")
+    .then(r=>r.json())
+    .then(data=>{
+      if(!Array.isArray(data)) return;
+      dealerCache = data;
+      const list=document.getElementById("dealerList");
+      list.innerHTML="";
+      data.forEach(v=>{const o=document.createElement("option");o.value=v;list.appendChild(o);});
+    }).catch(()=>{});
+}
+function onInvoiceInput(e){
+  // A suggestion picked from the dropdown arrives as a non-typing input event:
+  // add it as a chip straight away so several invoices can be picked quickly.
+  const inp = document.getElementById("invoiceInput");
+  const picked = e && (e.inputType === undefined || e.inputType === "insertReplacementText");
+  if(picked && inp.value.trim() && isKnownInvoice(inp.value)){
+    addInvoice(inp.value);
+    inp.value = "";
+  }
+  fillInvoiceDatalist();
+}
+function onDealerInput(){
+  const list = document.getElementById("dealerList");
+  const typed = document.getElementById("dealerInput").value.trim().toLowerCase();
+  list.innerHTML = "";
+  dealerCache.filter(v=>String(v).toLowerCase().indexOf(typed)!==-1).slice(0,40).forEach(v=>{
+    const o=document.createElement("option");o.value=v;list.appendChild(o);
+  });
+}
+
+/* ════ STOCK CACHE (QR / Barcode scanner lookups) ════ */
+function loadStockCache() {
+  const bar=document.getElementById("cacheBar");
+  bar.className="loading"; bar.textContent="Loading product cache…";
+  fetch(API_URL+"?type=stockcache")
+    .then(r=>r.json())
+    .then(data=>{
+      stockCache={};
+      if(Array.isArray(data)){
+        data.forEach(row=>{
+          const uid=String(row.uid||"").trim();
+          const variant=String(row.variant||"").trim();
+          const mrp=Number(row.mrp)||0;
+          if(uid) stockCache[uid]={variant:variant,mrp:mrp};
+        });
+      }
+      cacheReady=true;
+      const count=Object.keys(stockCache).length;
+      bar.className="ready"; bar.textContent=`${count} products ready`;
+      setTimeout(()=>{bar.style.display="none";},3000);
+    })
+    .catch(()=>{
+      bar.className="error"; bar.textContent="Product list could not load. Each scan will be looked up online.";
+      setTimeout(()=>{bar.style.display="none";},4000);
+    });
+}
+function lookupUID(uid) {
+  const key=String(uid).trim();
+  if(cacheReady && stockCache[key]) return Promise.resolve(stockCache[key]);
+  return fetch(API_URL+"?uid="+encodeURIComponent(uid))
+    .then(r=>r.json())
+    .then(d=>d.variant?d:null);
+}
+
+/* ════ BARCODE CLEANER + SUFFIX QTY ════ */
+function cleanBarcodeValue(raw) {
+  return raw.replace(/\/{1,2}\d+$/, "").trim();
+}
+function parseBarcodeSuffix(raw) {
+  const s = String(raw).trim();
+  const m = s.match(/\/{1,2}(1|5|10)$/);
+  if (m) {
+    const qty = Number(m[1]);
+    const code = s.replace(/\/{1,2}(1|5|10)$/, "").trim();
+    return { code: code, qty: qty };
+  }
+  return { code: cleanBarcodeValue(s), qty: 1 };
+}
+
+/* ════ SCAN MODE MENU ════ */
+function switchScanMode(mode) {
+  document.getElementById("scanMenuDropdown").classList.remove("open");
+  if(qrScanning) closeQRScanner();
+  if(bcStream)   closeBCScanner();
+  activeScanMode = mode;
+  const badge=document.getElementById("scanModeBadge");
+  const qrBtn=document.getElementById("scanQRBtn");
+  const bcBtn=document.getElementById("scanBCBtn");
+  if(mode === "qr") {
+    badge.className="scan-mode-badge qr"; badge.textContent="Product scanner (QR)";
+    qrBtn.style.display=""; bcBtn.style.display="none";
+    showToast("Switched to Product Scanner (QR)","info",2000);
+  } else {
+    badge.className="scan-mode-badge bc"; badge.textContent="Spare part scanner (barcode)";
+    qrBtn.style.display="none"; bcBtn.style.display="";
+    showToast("Switched to Spare Part Scanner (Barcode)","info",2000);
+  }
+}
+
+/* ════ LOAD ITEMS FROM SHEET (Spare/SDB by Invoice, Allocation by Dealer) ════ */
+function performMatch(){
+  if(activeSheet === "allocation"){
+    const dealer = document.getElementById("dealerInput").value.trim();
+    if(!dealer){ showToast("Enter a dealer name","error"); return; }
+    matchByDealer(dealer);
+  } else {
+    // Anything still typed in the box counts as one more invoice.
+    const typed = document.getElementById("invoiceInput").value.trim();
+    if(typed){ addInvoice(typed); document.getElementById("invoiceInput").value = ""; fillInvoiceDatalist(); }
+    if(selectedInvoices.length === 0){ showToast("Select at least one invoice number","error"); return; }
+    matchByInvoice(activeSheet, selectedInvoices.slice());
+  }
+}
+/* Loads rows for ONE OR MORE invoices in a single request (no date filter).
+   The same variant appearing in several sheet rows (same or different
+   invoices) is shown as ONE line with the combined qty; every underlying
+   sheet row is kept in `rows` so submit highlights each row correctly. */
+function matchByInvoice(sheetKey, invoices){
+  document.getElementById("matchBtn").disabled = true;
+  const onlyHl = document.getElementById("onlyHighlighted").checked ? "1" : "0";
+  const reqSheet = activeSheet;
+  fetch(API_URL+"?type=matchinvoice&sheet="+encodeURIComponent(sheetKey)+"&invoices="+encodeURIComponent(JSON.stringify(invoices))+"&onlyHighlighted="+onlyHl)
+    .then(r=>r.json())
+    .then(data=>{
+      document.getElementById("matchBtn").disabled = false;
+      if(activeSheet !== reqSheet) return; // user switched sheet while loading
+      if(!Array.isArray(data) || data.error){ showToast(data&&data.error?data.error:"Lookup failed","error"); return; }
+      const invTxt = invoices.length > 1 ? "these invoices" : "this invoice";
+      if(data.length===0){
+        showToast(onlyHl==="1" ? "No highlighted (leftover) rows for "+invTxt : "No items found for "+invTxt,"warning",3200);
+        items = {}; completedRows = []; cappedFinishedRows = []; itemsLoaded = false; loadedInvoices = []; punchedQty = 0; render(); return;
+      }
+      items = {}; completedRows = []; cappedFinishedRows = []; punchedQty = 0;
+      data.forEach(row=>{
+        const k = vKey(row.variant);
+        const q = Number(row.qty)||0;
+        const af = Number(row.alreadyFound)||0;
+        if(!items[k]){
+          items[k] = {
+            variant : row.variant,
+            qty     : 0,
+            physical: 0,
+            balance : 0,
+            alreadyFound: 0,
+            rowIndex: row.rowIndex,
+            rows    : []
+          };
+        }
+        const it = items[k];
+        it.qty += q; it.balance += q; it.alreadyFound += af;
+        it.rows.push({ rowIndex: row.rowIndex, qty: q, alreadyFound: af });
+      });
+      loadedInvoices = invoices.slice();
+      itemsLoaded = true;
+      render();
+      showToast(Object.keys(items).length+" item(s) loaded from "+invoices.length+" invoice(s)","success",2200);
+    })
+    .catch(()=>{ document.getElementById("matchBtn").disabled=false; showToast("Lookup error","error"); });
+}
+function matchByDealer(dealer){
+  document.getElementById("matchBtn").disabled = true;
+  const onlyHl = document.getElementById("onlyHighlighted").checked ? "1" : "0";
+  fetch(API_URL+"?type=matchdealer&dealer="+encodeURIComponent(dealer)+"&onlyHighlighted="+onlyHl)
+    .then(r=>r.json())
+    .then(data=>{
+      document.getElementById("matchBtn").disabled = false;
+      if(!Array.isArray(data) || data.error){ showToast(data&&data.error?data.error:"Lookup failed","error"); return; }
+      if(data.length===0){
+        showToast(onlyHl==="1" ? "No highlighted (leftover) rows for this dealer" : "No items found for this dealer","warning",3200);
+        items = {}; itemsLoaded = false; punchedQty = 0; render(); return;
+      }
+      items = {}; completedRows = []; cappedFinishedRows = []; punchedQty = 0;
+      data.forEach(row=>{
+        const k = vKey(row.variant);
+        items[k] = {
+          variant : row.variant,
+          qty     : Number(row.qty)||0,
+          physical: 0,
+          balance : Number(row.qty)||0,
+          transit : Number(row.transit)||0,
+          capped  : !!row.capped,
+          alreadyFound: Number(row.alreadyFound)||0,
+          rowIndex: row.rowIndex,
+          col     : row.col
+        };
+      });
+      itemsLoaded = true;
+      render();
+      showToast(data.length+" item(s) loaded","success",2200);
+    })
+    .catch(()=>{ document.getElementById("matchBtn").disabled=false; showToast("Lookup error","error"); });
+}
+
+/* ════ QR SCANNER ════ */
+function openQRScanner() {
+  unlockAudio();
+  document.getElementById("readerBox").style.display="block";
+  if(qrScanning) return;
+  qrScanner = new Html5Qrcode("reader",{verbose:false});
+  qrScanner.start(
+    {facingMode:"environment"},
+    {fps:8, qrbox:{width:220,height:220}, aspectRatio:1.0, disableFlip:false,
+     experimentalFeatures:{useBarCodeDetectorIfSupported:true}},
+    code => {
+      const now = Date.now();
+      if(code === lastQrCode && (now - lastQrTime) < SAME_QR_COOLDOWN) return;
+      lastQrCode = code;
+      lastQrTime = now;
+      const flash=document.getElementById("scanFlash");
+      flash.classList.add("flash"); setTimeout(()=>flash.classList.remove("flash"),110);
+      document.getElementById("scanFeedback").textContent="Looking up "+code.substring(0,20)+"…";
+      lookupUID(code)
+        .then(data=>{
+          if(!data||!data.variant){
+            errorBeep();
+            showToast("Not found: "+code.substring(0,14),"error");
+            document.getElementById("scanFeedback").textContent="Item not found";
+            lastQrTime = now - SAME_QR_COOLDOWN + 3000;
+          } else {
+            handleScannedVariant(data.variant, 1, "scanFeedback");
+          }
+        })
+        .catch(()=>{
+          errorBeep();
+          showToast("Lookup error","error");
+          document.getElementById("scanFeedback").textContent="Lookup failed. Try again.";
+          lastQrTime = 0;
+        });
+    },
+    ()=>{}
+  );
+  qrScanning=true;
+}
+function closeQRScanner() {
+  if(qrScanner && qrScanning) {
+    qrScanner.stop()
+      .then(()=>{qrScanning=false; document.getElementById("readerBox").style.display="none"; lastQrCode=""; lastQrTime=0;})
+      .catch(()=>{qrScanning=false; document.getElementById("readerBox").style.display="none"; lastQrCode=""; lastQrTime=0;});
+  }
+}
+
+/* ════ BARCODE ENGINE INIT ════ */
+async function initBarcodeDetector() {
+  if("BarcodeDetector" in window) {
+    try {
+      const supported = await BarcodeDetector.getSupportedFormats();
+      const has1D = supported.some(f=>["code_128","code_39","ean_13","upc_a","itf","codabar"].includes(f));
+      if(has1D) { bcDetector = new BarcodeDetector({formats: supported}); return; }
+    } catch(e){}
+  }
+  return new Promise(resolve=>{
+    const s=document.createElement("script");
+    s.src="https://cdnjs.cloudflare.com/ajax/libs/zxing-js/0.20.0/index.min.js";
+    s.onload=()=>{ try { bcZXing=new ZXing.BrowserMultiFormatReader(); bcUseZXing=true; } catch(e){} resolve(); };
+    s.onerror=()=>resolve();
+    document.head.appendChild(s);
+  });
+}
+
+/* ════ BARCODE SCANNER OPEN/CLOSE ════ */
+async function openBCScanner() {
+  unlockAudio();
+  const box = document.getElementById("bcBox");
+  box.style.display="block";
+  if(bcStream) return;
+  try {
+    bcStream = await navigator.mediaDevices.getUserMedia({
+      video:{facingMode:{ideal:"environment"}, width:{ideal:1280}, height:{ideal:720}}
+    });
+    const vid=document.getElementById("bcVideo");
+    vid.srcObject=bcStream;
+    await vid.play();
+  } catch(e) {
+    showToast("Camera access denied","error");
+    document.getElementById("bcBox").style.display="none";
+    bcStream=null;
+    return;
+  }
+  document.getElementById("bcFeedback").textContent="Point camera at barcode";
+  bcDecoding=false; lastBcCode=""; lastBcTime=0;
+  bcInterval = setInterval(()=>{ bcDecodeFrame(); }, 25);
+  try{ if("wakeLock" in navigator) navigator.wakeLock.request("screen"); }catch(e){}
+}
+function closeBCScanner() {
+  if(bcInterval){ clearInterval(bcInterval); bcInterval=null; }
+  if(bcStream){ bcStream.getTracks().forEach(t=>t.stop()); bcStream=null; }
+  const vid=document.getElementById("bcVideo");
+  vid.srcObject=null;
+  document.getElementById("bcBox").style.display="none";
+  bcDecoding=false; lastBcCode=""; lastBcTime=0;
+}
+
+/* ════ BARCODE DECODE FRAME ════ */
+async function bcDecodeFrame() {
+  if(bcDecoding) return;
+  const vid=document.getElementById("bcVideo");
+  if(!vid || vid.readyState<2 || vid.videoWidth===0) return;
+  bcDecoding=true;
+  const cvs=document.getElementById("bcCanvas");
+  const ctx=cvs.getContext("2d",{willReadFrequently:true});
+  const MAX_W = 960;
+  const scale = vid.videoWidth > MAX_W ? MAX_W / vid.videoWidth : 1;
+  cvs.width  = Math.round(vid.videoWidth  * scale);
+  cvs.height = Math.round(vid.videoHeight * scale);
+  ctx.drawImage(vid, 0, 0, cvs.width, cvs.height);
+  let code=null;
+  try {
+    if(!bcUseZXing && bcDetector) {
+      const results=await bcDetector.detect(cvs);
+      if(results.length>0) code=results[0].rawValue;
+    } else if(bcUseZXing && bcZXing) {
+      try { const res=await bcZXing.decodeFromCanvas(cvs); if(res) code=res.getText(); } catch(e){}
+    }
+  } catch(e){}
+  bcDecoding=false;
+  if(code) {
+    const now = Date.now();
+    const rawCode = String(code);
+    if(rawCode === lastBcCode && (now - lastBcTime) < SAME_CODE_COOLDOWN) return;
+    lastBcCode = rawCode;
+    lastBcTime = now;
+    onBarcodeFound(rawCode);
+  }
+}
+
+/* ════ ON BARCODE FOUND — Spare Part Mode ════
+   FAST PATH: strip //1 //5 //10 suffix (suffix = qty to add), then match the
+   cleaned barcode value DIRECTLY against the variant names in the loaded
+   website list. No Stock Sheet / network lookup — instant. */
+function onBarcodeFound(rawCode) {
+  const fl=document.getElementById("bcFlash");
+  fl.classList.add("pop"); setTimeout(()=>fl.classList.remove("pop"),100);
+  const sf=document.getElementById("scanFlash");
+  sf.classList.add("flash"); setTimeout(()=>sf.classList.remove("flash"),110);
+  const parsed = parseBarcodeSuffix(rawCode);
+  const cleanCode = parsed.code;
+  const addQty = parsed.qty;
+  document.getElementById("bcFeedback").textContent="Looking up "+cleanCode.substring(0,22)+"…";
+  // Match the cleaned barcode value straight against the loaded variant list.
+  handleScannedVariant(cleanCode, addQty, "bcFeedback");
+}
+
+/* ════ FUZZY MATCH HELPERS ════
+   Stock Sheet variant names and Spare/Allocation/SDB "Material" names often
+   differ slightly in formatting (spacing, "/P" suffixes, case, punctuation).
+   To make scanning reliably tick off the loaded list, we normalize both
+   sides aggressively (strip all non-alphanumeric characters, lowercase)
+   and try several increasingly loose match strategies before giving up. */
+function normalizeLoose(v){
+  return String(v||"").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
+}
+/* Finds the matching key in the currently loaded `items` map for a scanned
+   variant name. Tries: exact vKey match, then loose normalized exact match,
+   then loose "starts with" / "contains" in either direction (handles
+   "/P" suffixes or trailing codes that differ between sheets). */
+function findLoadedItemKey(scannedVariant){
+  const exactKey = vKey(scannedVariant);
+  if(items[exactKey]) return exactKey;
+
+  const loose = normalizeLoose(scannedVariant);
+  if(!loose) return null;
+
+  const keys = Object.keys(items);
+
+  // 1) loose exact match
+  for(let i=0;i<keys.length;i++){
+    if(normalizeLoose(items[keys[i]].variant) === loose) return keys[i];
+  }
+  // 2) one contains the other (handles "/P" suffix or short code differences)
+  for(let i=0;i<keys.length;i++){
+    const lk = normalizeLoose(items[keys[i]].variant);
+    if(lk && (lk.indexOf(loose)===0 || loose.indexOf(lk)===0)) return keys[i];
+  }
+  // 3) substring match either direction (loosest fallback)
+  for(let i=0;i<keys.length;i++){
+    const lk = normalizeLoose(items[keys[i]].variant);
+    if(lk && (lk.indexOf(loose)!==-1 || loose.indexOf(lk)!==-1)) return keys[i];
+  }
+  return null;
+}
+
+/* ════ CORE: APPLY A SCANNED VARIANT AGAINST THE LOADED ITEMS LIST ════
+   - If variant not in list at all          -> error popup, no change
+   - If variant in list but already balance=0 -> error popup ("already filled")
+   - If scanning would exceed remaining qty   -> error popup ("exceeds qty"), no change
+   - Otherwise: physical += addQty, balance = qty - physical
+   - When balance hits 0, the row is auto-removed from the list (per the requirement) */
+function handleScannedVariant(variant, addQty, feedbackElId){
+  if(!itemsLoaded || Object.keys(items).length===0){
+    errorBeep();
+    showToast("Load items first (enter invoice/dealer)","error",2600);
+    if(feedbackElId) document.getElementById(feedbackElId).textContent="No items loaded";
+    return;
+  }
+  const k = findLoadedItemKey(variant);
+  const row = k ? items[k] : null;
+
+  if(!row){
+    errorBeep();
+    showToast("\""+variant+"\" is not in the items list","error",2800);
+    if(feedbackElId) document.getElementById(feedbackElId).textContent="Not in list: "+variant;
+    return;
+  }
+
+  if(row.balance <= 0){
+    errorBeep();
+    showToast("\""+variant+"\" is already fully scanned","error",2800);
+    if(feedbackElId) document.getElementById(feedbackElId).textContent="Already complete";
+    return;
+  }
+
+  const use = Number(addQty)||1;
+  if(use > row.balance){
+    errorBeep();
+    showToast("\""+variant+"\" is more than the remaining qty (left: "+row.balance+")","error",3200);
+    if(feedbackElId) document.getElementById(feedbackElId).textContent="Exceeds qty, left: "+row.balance;
+    return;
+  }
+
+  beep();
+  row.physical += use;
+  row.balance = row.qty - row.physical;
+  punchedQty += use;   // accurate running total of scanned + matched qty
+  if(feedbackElId) document.getElementById(feedbackElId).textContent="Matched "+row.variant+": "+row.physical+"/"+row.qty;
+  showToast(row.variant+" "+row.physical+"/"+row.qty,"success",1500);
+
+  if(row.balance <= 0){
+    if(row.capped){
+      // Capped row (dealer# > column C): the website's capped view is now
+      // fully punched, but the TRUE dealer number is larger than what's
+      // shown here. This must stay BLUE in the sheet with the full
+      // cumulative bracket (e.g. dealer=4, cap=3, all 3 punched -> "4 (3)"),
+      // NOT cleared like a normal completion.
+      cappedFinishedRows.push({
+        variant     : row.variant,
+        qty         : row.qty,
+        physical    : row.physical,
+        capped      : true,
+        alreadyFound: row.alreadyFound||0,
+        rowIndex    : row.rowIndex,
+        col         : row.col
+      });
+      delete items[k];
+      showToast(variant+": capped qty reached, stays flagged blue in the sheet","success",2000);
+    } else {
+      // Normal completion: record so submit CLEARS its highlight in the sheet.
+      if(row.rows){
+        // Spare/SDB: one line may cover several sheet rows — clear them all.
+        row.rows.forEach(r=>completedRows.push({ variant: row.variant, rowIndex: r.rowIndex, col: row.col }));
+      } else {
+        completedRows.push({
+          variant : row.variant,
+          rowIndex: row.rowIndex,
+          col     : row.col
+        });
+      }
+      delete items[k];
+      showToast(variant+" complete, removed from the list","success",1800);
+    }
+  }
+  render();
+}
+
+/* ════ RENDER TABLE ════ */
+function render() {
+  const keys=Object.keys(items);
+  const isAlloc = (activeSheet === "allocation");
+  const colspan = isAlloc ? 5 : 4;
+  document.getElementById("punchedCount").textContent=punchedQty;
+  if(keys.length===0){
+    document.getElementById("tbody").innerHTML=`<tr><td colspan="${colspan}"><div class="empty-state"><svg width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><p>No items loaded yet.<br>Select a sheet, enter invoice/dealer and tap "Load Items".</p></div></td></tr>`;
+    document.getElementById("tQty").textContent="0";
+    document.getElementById("tPhysical").textContent="0";
+    document.getElementById("tBalance").textContent="0";
+    document.getElementById("tQtyTop").textContent="0";
+    document.getElementById("tTransit").textContent="0";
+    return;
+  }
+  let html="",tq=0,tp=0,tb=0,ttr=0;
+  keys.forEach(key=>{
+    const i=items[key];
+    const q=Number(i.qty)||0, p=Number(i.physical)||0, b=Number(i.balance)||0, tr=Number(i.transit)||0;
+    tq+=q; tp+=p; tb+=b; ttr+=tr;
+    // Website row tint: GREEN if partially punched (some physical, not done);
+    // BLUE if allocation capped row. Applies to all sheets for green.
+    const partial = (p>0 && b>0);
+    let rowStyle = "";
+    if (isAlloc && i.capped) rowStyle = ' style="background:rgba(144,202,249,.30)"';      // blue
+    else if (partial)        rowStyle = ' style="background:rgba(165,214,167,.32)"';      // green
+    const chipClass = b<=0 ? "zero" : "pos";
+    const transitCell = isAlloc ? `<td>${tr}</td>` : "";
+    html+=`<tr${rowStyle}>
+      <td style="text-align:left;font-weight:500;font-size:12px">${i.variant}</td>
+      <td><b>${q}</b></td>
+      <td>${p}</td>
+      <td><span class="bal-chip ${chipClass}">${b}</span></td>
+      ${transitCell}
+    </tr>`;
+  });
+  document.getElementById("tbody").innerHTML=html;
+  document.getElementById("tQty").textContent=tq;
+  document.getElementById("tPhysical").textContent=tp;
+  document.getElementById("tBalance").textContent=tb;
+  document.getElementById("tQtyTop").textContent=tq;
+  document.getElementById("tTransit").textContent=ttr;
+}
+
+/* ════ TOAST ════ */
+function showToast(msg,type="info",dur=2600){
+  const icons={success:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='m8 12 3 3 5-6'/></svg>",error:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='m9 9 6 6M15 9l-6 6'/></svg>",warning:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 3.5 2.5 20h19z'/><path d='M12 10v4.5M12 17.4v.1'/></svg>",info:"<svg class='ak-i' viewBox='0 0 24 24' width='18' height='18' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 11v5M12 7.9v.1'/></svg>"};
+  const c=document.getElementById("toastContainer");
+  const t=document.createElement("div");
+  t.className="toast "+type;
+  t.innerHTML=`<span class="ak-ti">${icons[type]||icons.info}</span><span>${msg}</span>`;
+  c.appendChild(t);
+  setTimeout(()=>{t.style.cssText="opacity:0;transition:opacity .25s";setTimeout(()=>t.remove(),260);},dur);
+}
+
+/* ════ PAGE NAV ════ */
+function goPage(n){
+  currentPage=n;
+  if(n!==1){
+    if(qrScanning) closeQRScanner();
+    if(bcStream)   closeBCScanner();
+  }
+  document.getElementById("page1").classList.toggle("active",n===1);
+  document.getElementById("page2").classList.toggle("active",n===2);
+  document.getElementById("step1tab").className="step"+(n===1?" active":n>1?" done":"");
+  document.getElementById("step2tab").className="step"+(n===2?" active":"");
+  if(n===2) refreshSummary();
+  window.scrollTo(0,0);
+}
+function goToPage2(){
+  if(activeSheet === "allocation"){
+    if(!document.getElementById("dealerInput").value.trim()){showToast("Enter Dealer Name","error");return;}
+  } else {
+    if(loadedInvoices.length===0){showToast("Select invoice number(s) and tap \"Load Items\"","error");return;}
+  }
+  if(!itemsLoaded){showToast("Tap \"Load Items\" first","error");return;}
+  goPage(2);
+}
+function refreshSummary(){
+  const sheetLabel = activeSheet==="spare" ? "Spare" : activeSheet==="sdb" ? "SDB" : "Allocation";
+  let identLabel, identVal;
+  if(activeSheet === "allocation"){
+    identLabel = "Dealer"; identVal = document.getElementById("dealerInput").value;
+  } else {
+    identLabel = loadedInvoices.length>1 ? "Invoice Nos." : "Invoice No.";
+    identVal = escHtml(loadedInvoices.join(", "));
+  }
+  let tq=0,tp=0,tb=0;
+  Object.values(items).forEach(i=>{tq+=Number(i.qty)||0;tp+=Number(i.physical)||0;tb+=Number(i.balance)||0;});
+
+  const dateBlock = "";
+
+  document.getElementById("summaryBox").innerHTML=`
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px">
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px">Sheet</div><div style="font-weight:700;font-size:13px">${sheetLabel}</div></div>
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:3px">${identLabel}</div><div style="font-weight:700;font-size:13px">${identVal}</div></div>
+      ${dateBlock}
+    </div>
+    <div style="background:#e8f3e6;border-radius:8px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;margin-top:6px;border:1px solid #d5e8d2">
+      <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;color:var(--navy)">${Object.keys(items).length} VARIANT(S) LEFT</span>
+      <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:13px;color:var(--navy)">Qty: ${tq} &nbsp;|&nbsp; Phys: ${tp} &nbsp;|&nbsp; Bal: ${tb}</span>
+    </div>`;
+}
+
+/* ════ VALIDATION ════ */
+function checkFields(){
+  if(activeSheet === "allocation"){
+    if(!document.getElementById("dealerInput").value.trim()){showToast("Enter Dealer Name","error");return false;}
+  } else {
+    if(loadedInvoices.length===0){showToast("Select invoice number(s) and tap \"Load Items\"","error");return false;}
+  }
+  if(!photoData){showToast("Add a confirmation photo or signature","error");return false;}
+  if(!itemsLoaded){showToast("No items loaded","error");return false;}
+  return true;
+}
+
+/* ════ CAMERA ════ */
+function openCamera(){
+  closeSign();
+  navigator.mediaDevices.getUserMedia({video:{facingMode:"user",width:{ideal:1280},height:{ideal:720}}})
+    .then(s=>{
+      camStream=s;
+      document.getElementById("cameraBox").style.display="block";
+      document.getElementById("video").srcObject=s;
+    })
+    .catch(()=>{
+      // Some devices don't have/allow a front camera — fall back to any camera
+      navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720}}})
+        .then(s=>{
+          camStream=s;
+          document.getElementById("cameraBox").style.display="block";
+          document.getElementById("video").srcObject=s;
+        })
+        .catch(()=>showToast("Camera access denied — you can use Sign instead","error",3000));
+    });
+}
+function capturePhoto(){
+  const cvs=document.getElementById("canvas"),vid=document.getElementById("video");
+  cvs.width=vid.videoWidth||320; cvs.height=vid.videoHeight||240;
+  cvs.getContext("2d").drawImage(vid,0,0,cvs.width,cvs.height);
+  photoData=cvs.toDataURL("image/jpeg",.82);
+  confirmType="photo";
+  if(camStream) camStream.getTracks().forEach(t=>t.stop());
+  document.getElementById("video").srcObject=null;
+  document.getElementById("cameraBox").style.display="none";
+  document.getElementById("preview").innerHTML="";
+  document.getElementById("confirmChooser").style.display="none";
+  document.getElementById("confirmHint").style.display="none";
+  document.getElementById("photoConfirmedBox").style.display="flex";
+  document.getElementById("photoConfirmedBox").className="photo-confirmed";
+  document.getElementById("photoConfirmedBox").innerHTML=`
+    <img src="${photoData}" alt="photo">
+    <div><div class="pc-text">Photo captured</div><div class="pc-sub">Tap Redo to change</div></div>
+    <button class="btn btn-outline btn-sm" onclick="resetConfirm()" style="margin-left:auto">Redo</button>`;
+  showToast("Photo captured!","success");
+}
+function retakePhoto(){
+  photoData=""; confirmType="";
+  document.getElementById("photoConfirmedBox").style.display="none";
+  openCamera();
+}
+
+/* ════ SIGNATURE ════ */
+let signCtx=null, signing=false, signHasInk=false;
+function openSign(){
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById("video").srcObject=null;
+  document.getElementById("cameraBox").style.display="none";
+  document.getElementById("signBox").style.display="block";
+  requestAnimationFrame(()=>{ setTimeout(initSignCanvas, 30); });
+}
+function initSignCanvas(){
+  const cvs=document.getElementById("signCanvas");
+  const rect=cvs.getBoundingClientRect();
+  const w=Math.max(280, Math.round(rect.width || cvs.clientWidth || 320));
+  const h=Math.max(150, Math.round(rect.height || 160));
+  cvs.width=w; cvs.height=h;
+  signCtx=cvs.getContext("2d");
+  signCtx.fillStyle="#ffffff"; signCtx.fillRect(0,0,cvs.width,cvs.height);
+  signCtx.strokeStyle="#0d1b3e"; signCtx.lineWidth=3;
+  signCtx.lineCap="round"; signCtx.lineJoin="round";
+  signHasInk=false;
+  bindSignEvents(cvs);
+}
+function signPos(cvs,e){
+  const r=cvs.getBoundingClientRect();
+  const t=(e.touches&&e.touches[0])?e.touches[0]:((e.changedTouches&&e.changedTouches[0])?e.changedTouches[0]:e);
+  const rw=r.width||cvs.width, rh=r.height||cvs.height;
+  return { x:(t.clientX-r.left)*(cvs.width/rw), y:(t.clientY-r.top)*(cvs.height/rh) };
+}
+function bindSignEvents(cvs){
+  if(cvs._signBound) return;
+  cvs._signBound=true;
+  const start=e=>{ e.preventDefault(); signing=true; const p=signPos(cvs,e); signCtx.beginPath(); signCtx.moveTo(p.x,p.y);
+    signCtx.lineTo(p.x+0.1,p.y+0.1); signCtx.stroke(); signHasInk=true; };
+  const move =e=>{ if(!signing) return; e.preventDefault(); const p=signPos(cvs,e); signCtx.lineTo(p.x,p.y); signCtx.stroke(); signHasInk=true; };
+  const end  =e=>{ signing=false; };
+  cvs.addEventListener("mousedown",start); cvs.addEventListener("mousemove",move); window.addEventListener("mouseup",end);
+  cvs.addEventListener("touchstart",start,{passive:false}); cvs.addEventListener("touchmove",move,{passive:false}); cvs.addEventListener("touchend",end);
+}
+function clearSign(){
+  if(!signCtx) return;
+  const cvs=document.getElementById("signCanvas");
+  signCtx.fillStyle="#ffffff"; signCtx.fillRect(0,0,cvs.width,cvs.height);
+  signHasInk=false;
+}
+function saveSign(){
+  if(!signHasInk){ showToast("Please sign first","warning",1800); return; }
+  const cvs=document.getElementById("signCanvas");
+  photoData=cvs.toDataURL("image/jpeg",.85);
+  confirmType="sign";
+  document.getElementById("signBox").style.display="none";
+  document.getElementById("confirmChooser").style.display="none";
+  document.getElementById("confirmHint").style.display="none";
+  document.getElementById("photoConfirmedBox").style.display="flex";
+  document.getElementById("photoConfirmedBox").className="photo-confirmed";
+  document.getElementById("photoConfirmedBox").innerHTML=`
+    <img src="${photoData}" alt="sign">
+    <div><div class="pc-text">Signature saved</div><div class="pc-sub">Tap Redo to change</div></div>
+    <button class="btn btn-outline btn-sm" onclick="resetConfirm()" style="margin-left:auto">Redo</button>`;
+  showToast("Signature saved!","success");
+}
+function closeSign(){
+  document.getElementById("signBox").style.display="none";
+}
+function resetConfirm(){
+  photoData=""; confirmType="";
+  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  document.getElementById("video").srcObject=null;
+  document.getElementById("cameraBox").style.display="none";
+  document.getElementById("signBox").style.display="none";
+  document.getElementById("photoConfirmedBox").style.display="none";
+  document.getElementById("confirmChooser").style.display="flex";
+  document.getElementById("confirmHint").style.display="block";
+}
+
+/* ════ DOWNLOAD BILL (Physical/Balance report) — splits into pages of 30 lines ════ */
+function downloadBill(allItemsSnapshot){
+  const sheetLabel = activeSheet==="spare" ? "Spare" : activeSheet==="sdb" ? "SDB" : "Allocation";
+  const identLabel = activeSheet==="allocation" ? "Dealer" : (loadedInvoices.length>1 ? "Invoice Nos." : "Invoice No.");
+  const identRaw   = activeSheet==="allocation" ? document.getElementById("dealerInput").value : loadedInvoices.join(", ");
+  const identVal   = activeSheet==="allocation" ? identRaw : escHtml(identRaw);
+  const now  = new Date();
+  const dt   = String(now.getDate()).padStart(2,"0")+"."+String(now.getMonth()+1).padStart(2,"0")+"."+now.getFullYear();
+  const time = now.toLocaleTimeString("en-IN");
+  const photoSnap=photoData, typeSnap=confirmType;
+
+  let tq=0,tp=0,tb=0,ttr=0;
+  allItemsSnapshot.forEach(i=>{ tq+=Number(i.qty)||0; tp+=Number(i.physical)||0; tb+=Number(i.balance)||0; ttr+=Number(i.transit)||0; });
+  const isAllocReport = (activeSheet==="allocation");
+
+  const PER_PAGE=30;
+  const pages=[];
+  for(let p=0;p<allItemsSnapshot.length;p+=PER_PAGE) pages.push(allItemsSnapshot.slice(p,p+PER_PAGE));
+  if(pages.length===0) pages.push([]);
+  const totalPages=pages.length;
+
+  function buildPageHtml(pageItems, pageIndex){
+    let rows="";
+    pageItems.forEach(i=>{
+      const q=Number(i.qty)||0, p=Number(i.physical)||0, b=Number(i.balance)||0, tr=Number(i.transit)||0;
+      const transitTd = isAllocReport ? `<td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:center;font-size:13px">${tr}</td>` : "";
+      rows+=`<tr><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:left;font-size:13px">${i.variant}</td><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:center;font-size:13px">${q}</td><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:center;font-size:13px">${p}</td><td style="padding:8px 10px;border-bottom:1px solid #e3ece1;text-align:center;font-size:13px;font-weight:700">${b}</td>${transitTd}</tr>`;
+    });
+    const isLast=(pageIndex===totalPages-1);
+    const pageBadge=(totalPages>1)?`<div style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:4px 12px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap">Page ${pageIndex+1} of ${totalPages}</div>`:"";
+    const pageFoot=(totalPages>1)?` &nbsp;•&nbsp; Page ${pageIndex+1} of ${totalPages}`:"";
+    return `<div style="font-family:'DM Sans',Arial,sans-serif;background:#fff;padding:28px;width:540px">
+    <div style="background:linear-gradient(135deg,#477f4a 0%,#4f8b52 55%,#6aa86b 100%);padding:18px 20px;border-radius:16px;margin:0 0 18px;display:flex;align-items:center;gap:14px">
+      <img src="../icons/ad-logo-white.png" alt="" style="width:48px;height:48px;flex-shrink:0;display:block">
+      <div style="flex:1"><div style="font-family:'DM Sans',Arial,sans-serif;font-size:23px;font-weight:800;color:#ffffff;letter-spacing:.02em;line-height:1.1">AKAI DISTRIBUTORS</div><div style="font-size:13px;color:#dff0dc;margin-top:4px;font-weight:600">${sheetLabel} — Match Sheet</div></div>
+      ${pageBadge}
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px">
+      <div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">${identLabel}</div><div style="font-weight:700;font-size:13px;word-break:break-word">${identVal}</div></div>
+      ${activeSheet!=="allocation" ? `<div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">Date &amp; Time</div><div style="font-weight:700;font-size:13px">${dt} <span style="font-size:10px;color:#646a66">${time}</span></div></div>` : `<div style="background:#f3f8f2;border-radius:10px;padding:10px;border:1px solid #e1ebdf"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:3px">Time</div><div style="font-weight:700;font-size:13px">${time}</div></div>`}
+    </div>
+    <table style="width:100%;border-collapse:collapse;border:1px solid #e3ece1;border-radius:8px;overflow:hidden">
+      <thead><tr style="background:#f3f8f2">
+        <th style="padding:9px 10px;text-align:left;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;border-bottom:2px solid #d6e3d3">Variant</th>
+        <th style="padding:9px 10px;text-align:center;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;border-bottom:2px solid #d6e3d3">Qty</th>
+        <th style="padding:9px 10px;text-align:center;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;border-bottom:2px solid #d6e3d3">Physical</th>
+        <th style="padding:9px 10px;text-align:center;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;border-bottom:2px solid #d6e3d3">Balance</th>
+        ${isAllocReport ? `<th style="padding:9px 10px;text-align:center;font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;border-bottom:2px solid #d6e3d3">Transit</th>` : ""}
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr style="background:#e8f3e6">
+        <td style="padding:9px 10px;font-weight:800;font-size:13px">Total</td>
+        <td style="padding:9px 10px;text-align:center;font-weight:800;font-size:13px">${tq}</td>
+        <td style="padding:9px 10px;text-align:center;font-weight:800;font-size:13px">${tp}</td>
+        <td style="padding:9px 10px;text-align:center;font-weight:800;font-size:13px">${tb}</td>
+        ${isAllocReport ? `<td style="padding:9px 10px;text-align:center;font-weight:800;font-size:13px">${ttr}</td>` : ""}
+      </tr></tfoot>
+    </table>
+    ${(isLast && photoSnap)?`<div style="margin-top:14px;text-align:center"><div style="font-size:10px;color:#646a66;font-weight:600;letter-spacing:0;margin-bottom:5px">${typeSnap==="sign"?"Signature":"Confirmation Photo"}</div><img src="${photoSnap}" style="max-width:${typeSnap==="sign"?"220":"140"}px;border-radius:7px;border:2px solid #2e7a58"></div>`:""}
+    <div style="margin-top:14px;text-align:center;font-size:9px;color:#646a66">AKAI Distributors — ${sheetLabel} Match Sheet${pageFoot}</div>
+    <div style="margin-top:8px;text-align:center;font-size:10px;color:#555b57;font-weight:700">Disclaimer: data is entered manually and mistakes may occur</div>
+  </div>`;
+  }
+
+  const bill=document.getElementById("bill");
+  function renderPage(idx){
+    if(idx>=pages.length){ bill.style.display="none"; bill.innerHTML=""; return; }
+    bill.innerHTML=buildPageHtml(pages[idx], idx);
+    bill.style.display="block";
+    html2canvas(bill,{scale:1.6,useCORS:true,backgroundColor:"#ffffff"}).then(c=>{
+      const a=document.createElement("a");
+      a.href=c.toDataURL("image/jpeg",.92);
+      const suffix=(totalPages>1)?`_page${idx+1}`:"";
+      const safeIdent=String(identRaw).replace(/[^a-zA-Z0-9]/g,"_").slice(0,60);
+      a.download=`AKAI_${sheetLabel}_${safeIdent}${suffix}.jpg`;
+      a.click();
+      setTimeout(()=>renderPage(idx+1), 700);
+    }).catch(()=>{ setTimeout(()=>renderPage(idx+1), 700); });
+  }
+  renderPage(0);
+}
+
+/* ════ SUBMIT ════
+   Spare/SDB: highlight column E of leftover rows (red / purple).
+   Allocation: highlight leftover dealer cells — GREEN if partially punched,
+   ORANGE if nothing punched, BLUE if a transit row — and write "qty (physical)"
+   into the dealer cell. Rows fully scanned this pass have their highlight
+   CLEARED so re-search narrows down. All sheet writes are batched server-side
+   (fixes the "stops after 2 entries" issue). Then a local report downloads. */
+function submitData(){
+  if(!checkFields()) return;
+  document.getElementById("processingOverlay").classList.add("active");
+  document.getElementById("submitBtn").disabled=true;
+
+  const isAlloc = (activeSheet === "allocation");
+
+  const remainingSnapshot = Object.values(items).map(i=>({
+    variant : i.variant,
+    qty     : i.qty,
+    physical: i.physical,
+    balance : i.balance,
+    transit : i.transit||0,
+    capped  : !!i.capped,
+    alreadyFound: i.alreadyFound||0,
+    rowIndex: i.rowIndex,
+    col     : i.col,
+    rows    : i.rows
+  }));
+
+  // Colors (all sheets): ORANGE=nothing found, GREEN=partial, BLUE=allocation
+  // capped (qty>colC, priority). Bracket shows cumulative found (this pass +
+  // previously found), e.g. (2) = 1 before + 1 now.
+  let highlightPayload, completedPayload;
+  if(isAlloc){
+  highlightPayload = remainingSnapshot.map(i=>({
+    variant : i.variant,
+    qty     : i.qty,
+    physical: i.physical,
+    capped  : !!i.capped,
+    alreadyFound: i.alreadyFound||0,
+    rowIndex: i.rowIndex,
+    col     : i.col
+  })).concat(cappedFinishedRows.map(r=>({
+    variant : r.variant,
+    qty     : r.qty,
+    physical: r.physical,
+    capped  : true,
+    alreadyFound: r.alreadyFound||0,
+    rowIndex: r.rowIndex,
+    col     : r.col
+  })));
+
+  // completedRows = rows fully scanned this pass; used by ALL sheets to clear
+  // their previous highlight so a re-search narrows down correctly. Capped
+  // rows are NEVER in this list — they go through highlightPayload instead
+  // so they stay BLUE with the cumulative bracket.
+  completedPayload = completedRows.map(r=>({
+    variant : r.variant, rowIndex: r.rowIndex, col: r.col
+  }));
+  } else {
+    // Spare/SDB: one website line can cover several sheet rows (same variant
+    // across invoices). Hand the punched qty to those rows in sheet order:
+    // a row that is filled completely gets cleared, the rest get
+    // GREEN "qty (n)" / ORANGE exactly as before. Only the fields the server
+    // uses are sent (smaller payload = faster submit).
+    highlightPayload = [];
+    completedPayload = completedRows.map(r=>({ rowIndex: r.rowIndex }));
+    remainingSnapshot.forEach(i=>{
+      let left = Number(i.physical)||0;
+      const rows = i.rows || [{ rowIndex: i.rowIndex, qty: i.qty, alreadyFound: i.alreadyFound }];
+      rows.forEach(r=>{
+        const rq = Number(r.qty)||0;
+        const take = Math.min(left, rq);
+        left -= take;
+        if(rq > 0 && take >= rq) completedPayload.push({ rowIndex: r.rowIndex });
+        else highlightPayload.push({ rowIndex: r.rowIndex, physical: take, alreadyFound: Number(r.alreadyFound)||0 });
+      });
+    });
+  }
+
+  fetch(API_URL,{
+    method:"POST",
+    body:new URLSearchParams({data:JSON.stringify({
+      sheetType : activeSheet,
+      remaining : highlightPayload,
+      completed : completedPayload
+    })})
+  })
+  .then(async res=>{
+    const text=await res.text();
+    let data;
+    try{data=JSON.parse(text);}catch(_e){throw new Error("Invalid server response");}
+    if(data.status!=="success") throw new Error(data.message||"Server error");
+
+    // Download local report regardless of how many remain. Capped rows that
+    // finished their shown qty still count as "outstanding" (true dealer
+    // number wasn't fully met), so include them in the report + completion check.
+    const reportSnapshot = remainingSnapshot.concat(cappedFinishedRows);
+    setTimeout(()=>downloadBill(reportSnapshot), 50);
+
+    const trulyDone = (remainingSnapshot.length===0 && cappedFinishedRows.length===0);
+    if(trulyDone){
+      showToast("All items fully scanned and submitted!","success",4000);
+      setTimeout(()=>{
+        document.getElementById("invoiceInput").value="";
+        document.getElementById("dealerInput").value="";
+        selectedInvoices=[]; loadedInvoices=[]; renderInvoiceChips(); fillInvoiceDatalist();
+        items={}; completedRows=[]; cappedFinishedRows=[]; itemsLoaded=false; punchedQty=0; render();
+        document.getElementById("preview").innerHTML="";
+        resetConfirm();
+        goPage(1);
+      },1600);
+    } else {
+      const leftCount = remainingSnapshot.length + cappedFinishedRows.length;
+      showToast(leftCount+" variant(s) left or flagged, highlighted in the sheet.","warning",5000);
+      setTimeout(()=>goPage(1),2200);
+    }
+  })
+  .catch(err=>{showToast("Submit failed: "+err.message,"error",5000);console.error(err);})
+  .finally(()=>{
+    document.getElementById("processingOverlay").classList.remove("active");
+    document.getElementById("submitBtn").disabled=false;
+  });
+}
+</script>
+</body>
+</html>
