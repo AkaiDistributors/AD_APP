@@ -30,7 +30,7 @@ self.AKAI_CONFIG = {
     /* The AKAI Hub sheet (apps-script/AKAI_Hub.gs). Needed for the Admin
        console to save for everyone, for access codes kept in a sheet, and
        for the Backup tab. This one link can only be changed here. */
-    HUB: ""
+    HUB: "https://script.google.com/macros/s/AKfycbx9374maRuHW2lBmP9DVyNqxhrMy0lpK1ruClogTlGyOt2co-PNOb5hYULfABExRPEdkA/exec"
   },
 
   /* When you change links in this file, set this to now. Links saved earlier in the
