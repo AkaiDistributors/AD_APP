@@ -1,33 +1,39 @@
 /**
- * AKAI DISTRIBUTORS — HUB SHEET  (version 5: phone + code sign-in, device limits)
+ * AKAI DISTRIBUTORS — HUB SHEET  (version 6: three tabs only)
  * ======================================================================
+ * The sheet has exactly three tabs:
+ *   People       — what you type: name, phone, work, code, devices allowed, active…
+ *   Passwords    — one row per person: the password you set, or the one they made.
+ *                  "Set by" and "Last changed" show who set it and when.
+ *                  A row turns yellow when the person changes their own password.
+ *   Sign-in log  — every sign-in, sign-out, new password, password change and wrong try.
+ * (While the sheet is locked, a "Locked" cover tab shows instead. It disappears on unlock.)
+ *
  * SET UP / UPDATE (about 10 minutes)
  *  1. Open the AKAI Hub Google Sheet → Extensions → Apps Script.
- *  2. Replace everything in Code.gs (or AKAI_Hub.gs) with this whole file and click Save.
- *  3. Click + next to Files → Script, name it AKAI_Lock, and paste the file AKAI_Lock.gs
- *     into it. Save. (This adds the password lock on the sheet.)
- *  4. At the top, choose the function "setup" → Run → allow access when Google asks.
- *     Running it again never deletes anything. If you used version 4, it moves every
- *     account and password into the People tab and keeps everyone signed in.
+ *  2. Replace everything in the main file with this whole file. Save.
+ *  3. Keep (or add) the second file AKAI_Lock with AKAI_Lock.gs, for the sheet lock.
+ *  4. Choose the function "setup" → Run → allow access when Google asks.
+ *     The first time, setup:
+ *       • moves every person, password and signed-in device into the new layout,
+ *       • copies every old tab into a new Google Sheet in your Drive called
+ *         "AKAI Hub backup" (nothing is lost), then removes the old tabs here,
+ *       • keeps everyone signed in.
+ *     Running setup again later is safe: it only tidies the formatting.
  *  5. Deploy → Manage deployments → pencil → Version: New version → Deploy.
- *     The /exec link stays the same, so config.js needs no change.
- *     (First time ever: Deploy → New deployment → Web app, Execute as: Me,
- *     Who has access: Anyone, then paste the /exec link into config.js → URLS → HUB.)
+ *     The /exec link stays the same.
  *
- * HOW SIGN-IN WORKS NOW (dealer, salesman, ABM, office and admin all the same)
- *  • The person types their phone number and their code. If both match a row in
- *    People, their name appears.
- *  • Password cell filled in → they type that password.
- *    Password cell empty → they make their own password, and it is written into the cell.
- *    To reset a password: clear the cell. They make a new one at their next sign-in.
- *  • "Devices allowed": how many phones or computers can be signed in at once.
- *    Leave it empty for any number. "Devices signed in" counts them by itself.
- *    The Devices tab lists every signed-in device; delete a row to sign that device out.
- *  • Active NO blocks the person the next time their app checks (every time it opens online).
+ * DAILY USE
+ *  • New person: add a row in People. Their Passwords row appears by itself.
+ *  • Set a password for someone: type it in their Passwords row. Leave it empty and they
+ *    make their own at sign-in; it then appears there with "Set by: Person".
+ *  • Forgot password: clear their password cell. They make a new one at next sign-in.
+ *  • Devices allowed: 1, 2, 3… Empty = any number. Devices signed in fills itself.
+ *  • Sign out all devices: tick it. Their devices are signed out when they next open the app.
+ *  • Active NO: the person is blocked.
  *
- * PRIVACY: passwords are readable in the People tab because you asked to see them.
- * Keep this sheet shared with nobody, and ask people not to reuse a banking or
- * email password. The app never receives a password back from this sheet.
+ * PRIVACY: passwords are readable in the Passwords tab because you asked to see them.
+ * Share this sheet with nobody. The app never receives a password back from this sheet.
  */
 
 var SALT = "akai-hub|";            // must match the app; do not change
@@ -35,182 +41,244 @@ var TOKEN_SALT = "akai-device|";
 var MIN_PASSWORD = 4, MAX_PASSWORD = 40;
 var MAX_TRIES = 5, LOCK_MINUTES = 15, LOG_LIMIT = 8000;
 var STALE_DAYS = 60;               // a device not opened for this many days is signed out by itself
-var SEEN_EVERY_HOURS = 6;          // how often "Last seen" is updated
+var SEEN_EVERY_HOURS = 6;
 
-var ACCESS_HEAD  = ["Code", "Name", "Role", "Sections", "Dealer Code", "Active", "Notes"];
-var PEOPLE_HEAD  = ["Name", "Phone", "Work", "Their code", "Name in data sheets", "Password",
-                    "Devices allowed", "Devices signed in", "Active", "Last sign-in", "Sign-ins", "Notes"];
-var DEVICES_HEAD = ["Name", "Work", "Account", "Device", "Signed in", "Last seen", "Device ID", "Key"];
-var LOG_HEAD     = ["Time", "Name", "Phone", "Work", "What", "Result"];
-var P = { name: 0, phone: 1, work: 2, code: 3, sheetName: 4, password: 5, allowed: 6, count: 7, active: 8, last: 9, signins: 10, notes: 11 };
-var D = { name: 0, work: 1, account: 2, device: 3, signedIn: 4, seen: 5, id: 6, key: 7 };
-var WORKS = ["dealer", "sales", "abm", "office", "admin"];
-/* which Access-tab role may stand in for a person's own code */
-var ROLE_FOR_WORK = { dealer: "dealer", sales: "sales", abm: "sales", office: "office", admin: "admin" };
+var PEOPLE_HEAD = ["Name", "Phone", "Work", "Their code", "Devices allowed", "Active", "Sign out all devices", "Notes", "Devices signed in", "Last sign-in"];
+var PW_HEAD     = ["Name", "Phone", "Work", "Password", "Set by", "Last changed"];
+var LOG_HEAD    = ["Time", "Name", "Phone", "Work", "What", "Details"];
+var P = { name: 0, phone: 1, work: 2, code: 3, allowed: 4, active: 5, signoutAll: 6, notes: 7, count: 8, last: 9 };
+var W = { name: 0, phone: 1, work: 2, pw: 3, by: 4, at: 5 };
+var WORKS = ["dealer", "sales", "office", "admin"];
+var ROLE_FOR_WORK = { dealer: "dealer", sales: "sales", office: "office", admin: "admin" };
+var CHANGED_BG = "#fff3c4";
 
 /* ============================== SETUP ============================== */
 function setup() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  writeReadme_(ss);
-
-  var a = tab_(ss, "Access", ACCESS_HEAD);
-  if (a.getLastRow() === 1) {
-    a.getRange(2, 1, 4, 7).setValues([
-      ["CHANGE-ME-ADMIN",  "Admin",       "admin",  "", "", "YES", "Optional: can be typed instead of a person's own code"],
-      ["CHANGE-ME-DEALER", "All dealers", "dealer", "", "", "YES", "Optional"],
-      ["CHANGE-ME-SALES",  "Sales team",  "sales",  "", "", "YES", "Optional"],
-      ["CHANGE-ME-OFFICE", "Office",      "office", "", "", "YES", "Optional"]
-    ]);
-  }
-  textCols_(a, [1, 5]);
-  yesNo_(a, 6);
-  list_(a, 3, ["admin", "dealer", "sales", "office"]);
-
-  var p = upgradePeople_(ss);
-  var dv = tab_(ss, "Devices", DEVICES_HEAD);
-  textCols_(dv, [3, 7, 8]);
-  tab_(ss, "Sign-in log", LOG_HEAD);
-
-  migrateV4_(ss, p, dv);
-  countFormula_(p);
-
-  var s = ss.getSheetByName("Settings") || ss.insertSheet("Settings");
-  if (s.getLastRow() === 0) {
-    s.getRange("A1:B4").setValues([["Revision", ""], ["Saved by", ""], ["Saved at", ""], ["Settings (made by the Admin console — do not edit by hand)", "{}"]]);
-    s.setColumnWidth(1, 330); s.setColumnWidth(2, 600);
-  }
-  var b = ss.getSheetByName("Backup") || ss.insertSheet("Backup");
-  if (b.getLastRow() === 0) b.appendRow(["Received", "Entry ID", "Saved on device", "User", "Section", "Summary", "Sent offline?", "Data", "Google reply"]);
-  head_(b, 9);
-
-  var old = ss.getSheetByName("Sheet1");
-  if (old && old.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(old);
-
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), props = PropertiesService.getScriptProperties();
+  if (!props.getProperty("layoutV6")) migrate_(ss);
+  format_(ss);
+  syncPasswords_();
+  recountAll_();
   if (typeof lockSetup === "function") lockSetup();     // from AKAI_Lock.gs, when added
 }
 
-function writeReadme_(ss) {
-  var readme = tab_(ss, "Read me", null);
-  var lines = [
-    ["AKAI DISTRIBUTORS — HUB sheet (version 5)"],
-    [""],
-    ["People: everyone who can sign in — dealers, salesmen, the ABM, office staff and admins. They sign in with Phone + Their code, then their name appears."],
-    ["   Work: Dealer, Sales, ABM, Office or Admin.   Their code: dealer code, SO code, office code, or any code you choose for an admin."],
-    ["   Name in data sheets: exactly how the name is written in the challan / target / service sheets (fills it in for dealers and the ABM)."],
-    ["   Password: type one to set it yourself, or leave it empty and the person makes their own at sign-in (it then appears here). Clear it to reset."],
-    ["   Devices allowed: a number like 1, 2 or 3. Empty = any number of devices.   Devices signed in: counted by the sheet; do not type in that column."],
-    ["   Active: NO blocks the person. Empty or YES = allowed."],
-    ["Devices: one row per signed-in phone or computer. Delete a row to sign that device out. Devices not opened for " + STALE_DAYS + " days are removed by themselves."],
-    ["Access (optional): common codes. A person may type the common code of their kind instead of their own code."],
-    ["Sign-in log: every sign-in, new password, sign-out and failed try."],
-    ["Settings and Backup: used by the app's Admin console and offline backup. Do not edit by hand."],
-    [""],
-    ["Phone numbers: 10 digits. +91 or a leading 0 is fine; the last 10 digits are compared. Matching is not case-sensitive."],
-    ["Never share this sheet: passwords are visible here. The sheet locks itself (Lock menu) when AKAI_Lock is added."]
-  ];
-  readme.clear();
-  readme.getRange(1, 1, lines.length, 1).setValues(lines).setWrap(true).setVerticalAlignment("top");
-  readme.getRange(1, 1).setFontWeight("bold").setFontSize(14);
-  readme.setColumnWidth(1, 980);
-}
-
-/* People: create it, or widen a version 4 People tab into the version 5 layout */
-function upgradePeople_(ss) {
-  var p = ss.getSheetByName("People");
-  if (!p) { p = ss.insertSheet("People"); }
-  if (p.getLastRow() === 0) {
-    p.appendRow(PEOPLE_HEAD.slice(0, 7).concat([""], PEOPLE_HEAD.slice(8)));
-    p.getRange(2, 1, 5, 7).setValues([
-      ["Example Watch Co", "9800000001", "Dealer", "D1001", "EXAMPLE WATCH CO", "",        "2"],
-      ["Example Salesman", "9800000002", "Sales",  "SO01",  "EXAMPLE SALESMAN", "",        "1"],
-      ["Example ABM",      "9800000003", "ABM",    "ABM01", "EXAMPLE ABM",      "",        ""],
-      ["Example Office",   "9800000004", "Office", "OF01",  "",                 "",        ""],
-      ["Your name",        "9800000005", "Admin",  "ADM01", "",                 "",        ""]
-    ]);
-    p.getRange(2, 9, 5, 1).setValues([["YES"], ["YES"], ["YES"], ["YES"], ["YES"]]);
-  } else {
-    var head = p.getRange(1, 1, 1, Math.max(p.getLastColumn(), 1)).getValues()[0].map(function (h) { return clean_(h); });
-    if (head[5] === "Active" && head[6] === "Notes") {          // version 4 layout
-      p.insertColumnsAfter(5, 3);                                 // Password, Devices allowed, Devices signed in
-      p.insertColumnsAfter(9, 2);                                 // Last sign-in, Sign-ins
-      p.getRange(1, 6, 1, 3).setValues([["Password", "Devices allowed", ""]]);
-      p.getRange(1, 10, 1, 2).setValues([["Last sign-in", "Sign-ins"]]);
-    }
-  }
-  head_(p, PEOPLE_HEAD.length);
-  textCols_(p, [2, 4, 6]);
-  yesNo_(p, 9);
-  list_(p, 3, ["Dealer", "Sales", "ABM", "Office", "Admin"]);
-  var rule = SpreadsheetApp.newDataValidation().requireNumberGreaterThanOrEqualTo(1).setAllowInvalid(false)
-    .setHelpText("A whole number like 1, 2 or 3. Leave empty for any number of devices.").build();
-  p.getRange(2, 7, Math.max(p.getMaxRows() - 1, 1), 1).setDataValidation(rule);
-  p.setColumnWidth(6, 130); p.setColumnWidth(7, 120); p.setColumnWidth(8, 130);
-  try {
-    var prot = p.getRange(1, 8, p.getMaxRows(), 1).protect().setDescription("Devices signed in: counted by the sheet");
-    prot.setWarningOnly(true);
-  } catch (e) {}
-  return p;
-}
-/* "Devices signed in" counts the Devices rows of each person, live */
-function countFormula_(p) {
-  p.getRange(1, 8).setFormula('={"Devices signed in";ARRAYFORMULA(IF(LEN(B2:B)*LEN(C2:C),' +
-    'COUNTIF(Devices!C2:C,RIGHT(REGEXREPLACE(B2:B&"","\\D",""),10)&"|"&LOWER(TRIM(C2:C))),))}');
-  p.getRange(1, 8).setFontWeight("bold").setBackground("#2f6b33").setFontColor("#ffffff");
-}
-
-/* Once: move version 4 accounts and admins into People, and keep their devices signed in */
-function migrateV4_(ss, p, dv) {
+/* Once: read every older layout (versions 4 and 5), keep a full copy in "AKAI Hub backup",
+   and leave only People, Passwords and Sign-in log. */
+function migrate_(ss) {
   var props = PropertiesService.getScriptProperties();
-  if (props.getProperty("migratedV5")) return;
-  var acc = ss.getSheetByName("Accounts"), adm = ss.getSheetByName("Admins");
-  if (acc && acc.getLastRow() > 1) {
-    var people = values_(p), rows = values_(acc), devRows = [];
-    rows.forEach(function (r) {
-      var phone = phone_(r[2]), work = lower_(r[3]);
-      for (var i = 0; i < people.length; i++) {
-        if (phone_(people[i][P.phone]) !== phone || lower_(people[i][P.work]) !== work) continue;
-        var row = i + 2;
-        if (!String(people[i][P.password])) p.getRange(row, 6).setNumberFormat("@").setValue(String(r[6] || ""));
-        p.getRange(row, 10, 1, 2).setValues([[r[8] || "", Number(r[9]) || ""]]);
-        if (!isActive_(r[10])) p.getRange(row, 9).setValue("NO");
-        String(r[11] || "").split(" ").filter(String).forEach(function (h) {
-          devRows.push([clean_(r[1]), cap_(work), phone + "|" + work, "Signed in before the update", r[8] || new Date(), r[8] || new Date(), "old-" + h.slice(0, 8), h]);
-        });
-        break;
-      }
-    });
-    if (devRows.length) dv.getRange(dv.getLastRow() + 1, 1, devRows.length, DEVICES_HEAD.length).setValues(devRows);
-    acc.setName("Old Accounts");
+  var people = [], seen = {}, pw = {}, dev = {}, legacy = {};
+  function addPerson(o) {
+    var k = phone_(o.phone) + "|" + lower_(o.work);
+    if (phone_(o.phone) && seen[k]) return seen[k];
+    people.push(o); if (phone_(o.phone)) seen[k] = o; return o;
   }
-  if (adm && adm.getLastRow() > 1) {
-    values_(adm).forEach(function (r) {
-      if (!clean_(r[0])) return;
-      var row = p.getLastRow() + 1;
-      p.getRange(row, 1, 1, 7).setValues([[clean_(r[0]), "", "Admin", "", "", String(r[1] || ""), ""]]);
-      p.getRange(row, 9, 1, 4).setValues([[isActive_(r[2]) ? "YES" : "NO", "", "", "Type your phone number and a code for yourself to sign in"]]);
-    });
-    adm.setName("Old Admins");
+  function rowsOf(name) {
+    var sh = ss.getSheetByName(name);
+    if (!sh || sh.getLastRow() < 2) return null;
+    var all = sh.getRange(1, 1, sh.getLastRow(), Math.max(sh.getLastColumn(), 1)).getValues();
+    var map = {}; all[0].forEach(function (h, i) { var t = lower_(h); if (t && map[t] === undefined) map[t] = i; });
+    return { map: map, rows: all.slice(1), get: function (r, h) { return map[h] === undefined ? "" : r[map[h]]; } };
   }
-  props.setProperty("migratedV5", String(new Date().getTime()));
+  function addDevice(key, d) {
+    var l = (dev[key] = dev[key] || []);
+    if (l.some(function (x) { return x.h === d.h; })) return;
+    l.push(d); legacy[d.h] = key;
+  }
+
+  var pe = rowsOf("People");
+  if (pe) pe.rows.forEach(function (r) {
+    var name = clean_(pe.get(r, "name")), phone = phone_(pe.get(r, "phone")), work = lower_(pe.get(r, "work"));
+    if (!name && !phone) return;
+    var o = addPerson({ name: name, phone: phone, work: cap_(work), code: clean_(pe.get(r, "their code")),
+      allowed: pe.get(r, "devices allowed"), active: clean_(pe.get(r, "active")) || "YES", notes: clean_(pe.get(r, "notes")),
+      last: pe.get(r, "last sign-in") });
+    if (work === "abm") o.notes = "ABM is no longer used: change Work to Dealer, Sales, Office or Admin. " + o.notes;
+    var p = String(pe.get(r, "password") == null ? "" : pe.get(r, "password"));
+    if (p) pw[phone + "|" + work] = { pw: p, by: "Earlier" };
+  });
+  ["Accounts", "Old Accounts"].forEach(function (tab) {
+    var ac = rowsOf(tab); if (!ac) return;
+    ac.rows.forEach(function (r) {
+      var phone = phone_(ac.get(r, "phone")), work = lower_(ac.get(r, "work")), key = phone + "|" + work;
+      if (!phone) return;
+      var o = addPerson({ name: clean_(ac.get(r, "name")), phone: phone, work: cap_(work), code: clean_(ac.get(r, "their code")),
+        allowed: "", active: "YES", notes: "", last: ac.get(r, "last sign-in") });
+      if (!isActive_(ac.get(r, "active"))) o.active = "NO";
+      var p = String(ac.get(r, "password") || "");
+      if (p && !pw[key]) pw[key] = { pw: p, by: "Earlier" };
+      String(ac.get(r, "devices") || "").split(" ").filter(String).forEach(function (h) {
+        var at = t_(ac.get(r, "last sign-in")) || Date.now();
+        addDevice(key, { id: "old-" + h.slice(0, 8), h: h, d: "Signed in before the update", at: at, seen: at });
+      });
+    });
+  });
+  ["Admins", "Old Admins"].forEach(function (tab) {
+    var ad = rowsOf(tab); if (!ad) return;
+    ad.rows.forEach(function (r) {
+      var name = clean_(ad.get(r, "name")); if (!name) return;
+      var pass = String(ad.get(r, "password") || "");
+      var already = people.filter(function (o) { return o.name === name && lower_(o.work) === "admin"; })[0];
+      if (already) { if (!already.pw && pass) already.pw = pass; return; }
+      people.push({ name: name, phone: "", work: "Admin", code: "", allowed: "", active: isActive_(ad.get(r, "active")) ? "YES" : "NO",
+                    notes: "Type your phone number and a code here to sign in", last: "", pw: String(ad.get(r, "password") || "") });
+    });
+  });
+  var dv = rowsOf("Devices");
+  if (dv) dv.rows.forEach(function (r) {
+    var key = String(dv.get(r, "account")), h = String(dv.get(r, "key"));
+    if (key.indexOf("|") < 1 || !h) return;
+    addDevice(key, { id: String(dv.get(r, "device id")) || ("old-" + h.slice(0, 8)), h: h, d: clean_(dv.get(r, "device")) || "Device",
+                     at: t_(dv.get(r, "signed in")) || Date.now(), seen: t_(dv.get(r, "last seen")) || Date.now() });
+  });
+  var acc = rowsOf("Access");
+  if (acc) saveBig_("codes", JSON.stringify(acc.rows.filter(function (r) { return clean_(r[0]); }).map(function (r) {
+    return { code: clean_(r[0]).toUpperCase(), name: clean_(r[1]), role: lower_(r[2]) || "dealer", sections: clean_(r[3]),
+             dealerCode: clean_(r[4]), active: isActive_(r[5]), notes: clean_(r[6]) };
+  })));
+  var st = ss.getSheetByName("Settings");
+  if (st && st.getLastRow() >= 4) {
+    var v = st.getRange("B1:B4").getValues();
+    saveBig_("settings", String(v[3][0] || "{}"));
+    props.setProperty("settingsMeta", JSON.stringify({ rev: String(v[0][0] || ""), by: String(v[1][0] || ""), at: String(v[2][0] || "") }));
+  }
+
+  // full copy of every old tab, then remove them here
+  var bk = backupFile_(), stamp = Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd HH:mm");
+  ss.getSheets().forEach(function (sh) {
+    var n = sh.getName();
+    if (n === "Passwords" || n === "Sign-in log" || n === "Locked") return;
+    if (sh.getLastRow() === 0 && n !== "People") return;
+    try { sh.copyTo(bk).setName("Old " + n + " " + stamp); } catch (e) {}
+  });
+  var peopleSh = ss.getSheetByName("People") || ss.insertSheet("People");
+  ss.getSheets().forEach(function (sh) {
+    var n = sh.getName();
+    if (n !== "People" && n !== "Passwords" && n !== "Sign-in log" && n !== "Locked") ss.deleteSheet(sh);
+  });
+
+  // People: fresh layout
+  peopleSh.clear();
+  try { peopleSh.getRange(1, 1, peopleSh.getMaxRows(), peopleSh.getMaxColumns()).clearDataValidations(); } catch (e) {}
+  try { peopleSh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(function (p) { p.remove(); }); } catch (e) {}
+  peopleSh.getRange(1, 1, 1, PEOPLE_HEAD.length).setValues([PEOPLE_HEAD]);
+  if (!people.length) people = [
+    { name: "Example Watch Co", phone: "9800000001", work: "Dealer", code: "D1001", allowed: 2, active: "YES", notes: "Example: change or delete" },
+    { name: "Example Salesman", phone: "9800000002", work: "Sales", code: "SO01", allowed: 1, active: "YES", notes: "Example: change or delete" },
+    { name: "Example Office", phone: "9800000003", work: "Office", code: "OF01", allowed: "", active: "YES", notes: "Example: change or delete" },
+    { name: "Your name", phone: "9800000009", work: "Admin", code: "ADM01", allowed: "", active: "YES", notes: "Put your own phone and code" }
+  ];
+  textCols_(peopleSh, [2, 4], people.length + 50);
+  var prow = people.map(function (o) {
+    return [o.name, o.phone, o.work, o.code, Number(o.allowed) > 0 ? Math.floor(Number(o.allowed)) : "", o.active || "YES", false, o.notes || "", "", o.last || ""];
+  });
+  peopleSh.getRange(2, 1, prow.length, PEOPLE_HEAD.length).setValues(prow);
+
+  // Passwords
+  var pwSh = ss.getSheetByName("Passwords") || ss.insertSheet("Passwords");
+  if (pwSh.getLastRow() === 0) pwSh.getRange(1, 1, 1, PW_HEAD.length).setValues([PW_HEAD]);
+  textCols_(pwSh, [2, 4], people.length + 50);
+  var have = values_(pwSh), add = [];
+  people.forEach(function (o) {
+    var key = phone_(o.phone) + "|" + lower_(o.work), p = o.pw ? { pw: o.pw, by: "Earlier" } : pw[key];
+    if (o.phone && have.some(function (r) { return phone_(r[W.phone]) + "|" + lower_(r[W.work]) === key; })) return;
+    add.push([o.name, phone_(o.phone), o.work, p ? p.pw : "", p ? p.by : "", ""]);
+  });
+  if (add.length) pwSh.getRange(pwSh.getLastRow() + 1, 1, add.length, PW_HEAD.length).setValues(add);
+
+  // Sign-in log
+  var lg = ss.getSheetByName("Sign-in log") || ss.insertSheet("Sign-in log");
+  if (lg.getLastRow() === 0) lg.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]);
+  else lg.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]);
+
+  // signed-in devices move into the script's own storage (no tab needed)
+  Object.keys(dev).forEach(function (k) { devSave_(k, dev[k]); });
+  Object.keys(legacy).forEach(function (h) { props.setProperty("tk|" + h, legacy[h]); });
+  props.setProperty("layoutV6", String(Date.now()));
 }
 
-function tab_(ss, name, head) {
-  var sh = ss.getSheetByName(name) || ss.insertSheet(name);
-  if (head && sh.getLastRow() === 0) sh.appendRow(head);
-  if (head) head_(sh, head.length);
-  return sh;
+function format_(ss) {
+  var p = ss.getSheetByName("People") || ss.insertSheet("People");
+  if (p.getLastRow() === 0) p.getRange(1, 1, 1, PEOPLE_HEAD.length).setValues([PEOPLE_HEAD]);
+  var w = ss.getSheetByName("Passwords") || ss.insertSheet("Passwords");
+  if (w.getLastRow() === 0) w.getRange(1, 1, 1, PW_HEAD.length).setValues([PW_HEAD]);
+  var l = ss.getSheetByName("Sign-in log") || ss.insertSheet("Sign-in log");
+  if (l.getLastRow() === 0) l.getRange(1, 1, 1, LOG_HEAD.length).setValues([LOG_HEAD]);
+
+  var rows = Math.max(p.getMaxRows() - 1, 1);
+  head_(p, 8, "#2f6b33"); p.getRange(1, 9, 1, 2).setFontWeight("bold").setBackground("#646a66").setFontColor("#ffffff");
+  textCols_(p, [2, 4]);
+  list_(p, 3, ["Dealer", "Sales", "Office", "Admin"]);
+  list_(p, 6, ["YES", "NO"]);
+  p.getRange(2, 5, rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireNumberGreaterThanOrEqualTo(1)
+    .setAllowInvalid(false).setHelpText("A whole number like 1, 2 or 3. Leave empty for any number of devices.").build());
+  p.getRange(2, 7, rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
+  [[1, 200], [2, 120], [3, 90], [4, 110], [5, 120], [6, 70], [7, 150], [8, 260], [9, 130], [10, 150]].forEach(function (c) { p.setColumnWidth(c[0], c[1]); });
+  notes_(p, ["Person or shop name, shown in the app.", "10-digit mobile number. +91 or spaces are fine.",
+    "Dealer, Sales, Office or Admin.", "Their own code: dealer code, SO code, office code, or any code you choose.",
+    "How many phones or computers can be signed in at once. Empty = any number.", "NO blocks this person. Empty or YES = allowed.",
+    "Tick to sign out all their devices. It unticks itself once done.", "Anything you want to note.",
+    "Filled by the sheet: devices signed in now.", "Filled by the sheet: last sign-in."]);
+
+  head_(w, 4, "#2f6b33"); w.getRange(1, 5, 1, 2).setFontWeight("bold").setBackground("#646a66").setFontColor("#ffffff");
+  textCols_(w, [2, 4]);
+  [[1, 200], [2, 120], [3, 90], [4, 150], [5, 170], [6, 150]].forEach(function (c) { w.setColumnWidth(c[0], c[1]); });
+  notes_(w, ["Filled from People.", "Filled from People.", "Filled from People.",
+    "Type a password to set it for them, or leave it empty: they make their own at sign-in. Clear it to reset.",
+    "Admin = you typed it. Person (first sign-in) or Person (changed) = they set it.",
+    "When it was last set. Yellow row = the person changed it themselves."]);
+
+  head_(l, 6, "#2f6b33");
+  [[1, 150], [2, 200], [3, 120], [4, 90], [5, 190], [6, 260]].forEach(function (c) { l.setColumnWidth(c[0], c[1]); });
+
+  [p, w, l].forEach(function (sh, i) {
+    try { if (!sh.isSheetHidden()) { ss.setActiveSheet(sh); ss.moveActiveSheet(i + 1); } } catch (e) {}
+  });
 }
-function head_(sh, n) {
-  sh.setFrozenRows(1);
-  sh.getRange(1, 1, 1, n).setFontWeight("bold").setBackground("#2f6b33").setFontColor("#ffffff");
+
+/* Keep one Passwords row per People row (matched by phone + work). Runs on setup and on every People edit. */
+function syncPasswords_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet(), p = ss.getSheetByName("People"), w = ss.getSheetByName("Passwords");
+  if (!p || !w) return;
+  var people = values_(p), pws = w.getLastRow() > 1 ? w.getRange(2, 1, w.getLastRow() - 1, PW_HEAD.length).getValues() : [];
+  var changed = false, add = [];
+  people.forEach(function (r) {
+    var name = clean_(r[P.name]), phone = phone_(r[P.phone]), work = lower_(r[P.work]);
+    if (!name && !phone) return;
+    var at = -1;
+    for (var i = 0; i < pws.length; i++) if (phone && phone_(pws[i][W.phone]) === phone && lower_(pws[i][W.work]) === work) { at = i; break; }
+    if (at === -1) for (var j = 0; j < pws.length; j++) {
+      if (!phone_(pws[j][W.phone]) && clean_(pws[j][W.name]) === name && lower_(pws[j][W.work]) === work) { at = j; break; }
+    }
+    if (at === -1) {
+      if (add.some(function (a) { return a[1] === phone && lower_(a[2]) === work && (phone || a[0] === name); })) return;
+      add.push([name, phone, cap_(work), "", "", ""]); return;
+    }
+    var row = pws[at];
+    if (clean_(row[W.name]) !== name || String(row[W.phone]) !== phone || clean_(row[W.work]) !== cap_(work)) {
+      row[W.name] = name; row[W.phone] = phone; row[W.work] = cap_(work); changed = true;
+    }
+  });
+  if (changed) w.getRange(2, 1, pws.length, 3).setValues(pws.map(function (r) { return [r[0], String(r[1]), r[2]]; }));
+  if (add.length) {
+    var start = w.getLastRow() + 1;
+    w.getRange(start, 2, add.length, 1).setNumberFormat("@"); w.getRange(start, 4, add.length, 1).setNumberFormat("@");
+    w.getRange(start, 1, add.length, PW_HEAD.length).setValues(add);
+  }
 }
-function textCols_(sh, cols) {
-  cols.forEach(function (c) { sh.getRange(2, c, Math.max(sh.getMaxRows() - 1, 1), 1).setNumberFormat("@"); });
-}
-function yesNo_(sh, col) { list_(sh, col, ["YES", "NO"]); }
-function list_(sh, col, values) {
-  sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1)
-    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(true).build());
+
+/* edits by hand */
+function onEdit(e) {
+  try {
+    var sh = e.range.getSheet(), name = sh.getName(), r0 = e.range.getRow(), c0 = e.range.getColumn();
+    if (r0 < 2) return;
+    if (name === "People") { syncPasswords_(); return; }
+    if (name === "Passwords" && c0 <= 4 && c0 + e.range.getNumColumns() - 1 >= 4) {
+      var n = e.range.getNumRows(), now = new Date(), vals = sh.getRange(r0, 4, n, 1).getValues(), out = [];
+      for (var i = 0; i < n; i++) out.push(String(vals[i][0]) ? ["Admin", now] : ["", ""]);
+      sh.getRange(r0, 5, n, 2).setValues(out);
+      sh.getRange(r0, 1, n, PW_HEAD.length).setBackground(null);
+    }
+  } catch (err) {}
 }
 
 /* ============================== WEB ============================== */
@@ -219,7 +287,7 @@ function doGet(e) {
   if (p.action === "verify") return json_(verify_(p.code || "", p.hash || ""));
   if (p.action === "settings") return json_(readSettings_());
   if (p.type === "ping") return json_({ ok: true });
-  return json_({ ok: true, service: "AKAI Hub", version: 5 });
+  return json_({ ok: true, service: "AKAI Hub", version: 6 });
 }
 
 function doPost(e) {
@@ -238,7 +306,7 @@ function doPost(e) {
     }
     if (!isAdmin_(body.auth, body.token)) return json_({ ok: false, status: "error", message: "Only an admin can do this." });
     if (body.action === "saveSettings") return json_(saveSettings_(body.settings, body.by));
-    if (body.action === "listCodes")    return json_({ ok: true, status: "ok", codes: listCodes_() });
+    if (body.action === "listCodes")    return json_({ ok: true, status: "ok", codes: codes_() });
     if (body.action === "saveCodes")    return json_(saveCodes_(body.codes || []));
     return json_({ ok: false, status: "error", message: "Unknown action" });
   } catch (err) {
@@ -249,7 +317,7 @@ function doPost(e) {
 
 /* ============================== SIGN-IN ============================== */
 
-/* Step 1: phone + code → the person's name */
+/* step 1: phone + code → the person's name */
 function find_(b) {
   var phone = phone_(b.phone), code = clean_(b.code).toUpperCase();
   if (phone.length !== 10) return { ok: false, field: "phone", message: "Type your 10-digit phone number." };
@@ -257,20 +325,21 @@ function find_(b) {
   if (locked_(phone)) return lockedReply_();
   var hit = person_(phone, code);
   if (!hit) {
-    fail_(phone); log_("", phone, "", "Find", "No match");
+    fail_(phone); log_("", phone, "", "Wrong phone or code", "");
     Utilities.sleep(600);
     return { ok: false, message: "This phone number and code don't match our list. Check both, or ask the AKAI office." };
   }
   if (!hit.active) return { ok: false, message: "Your access is switched off. Please contact the AKAI office." };
   clearFails_(phone);
-  var dev = devicesOf_(hit.key, String(b.deviceId || ""));
-  var full = hit.allowed > 0 && !dev.thisOne && dev.count >= hit.allowed;
-  return { ok: true, name: hit.name, work: hit.work, hasPassword: !!hit.password,
-           devices: { used: dev.count, allowed: hit.allowed }, full: full,
-           message: full ? fullMsg_(hit.allowed) : "" };
+  var list = hit.signoutAll ? [] : live_(devList_(hit.key));
+  var here = list.some(function (d) { return d.id === String(b.deviceId || ""); });
+  var full = hit.allowed > 0 && !here && list.length >= hit.allowed;
+  var pwr = pwRow_(hit);
+  return { ok: true, name: hit.name, work: hit.work, hasPassword: !!(pwr && pwr.pw),
+           devices: { used: list.length, allowed: hit.allowed }, full: full, message: full ? fullMsg_(hit.allowed) : "" };
 }
 
-/* Step 2: password (or a new one when the cell is empty) → signed in on this device */
+/* step 2: their password, or a new one when the Passwords cell is empty → signed in on this device */
 function signin_(b) {
   var phone = phone_(b.phone), code = clean_(b.code).toUpperCase(), pw = String(b.password || "");
   var deviceId = clean_(b.deviceId).slice(0, 64), device = clean_(b.device).slice(0, 80) || "Device";
@@ -278,123 +347,109 @@ function signin_(b) {
   var hit = person_(phone, code);
   if (!hit) return { ok: false, message: "This phone number and code don't match our list any more. Ask the AKAI office." };
   if (!hit.active) return { ok: false, message: "Your access is switched off. Please contact the AKAI office." };
-  var key = "pw|" + hit.key;
-  if (locked_(key)) return lockedReply_();
-  var setNew = !hit.password;
-  if (setNew) {
-    var bad = passwordProblem_(pw); if (bad) return { ok: false, field: "password", message: bad };
-  } else if (pw !== hit.password) {
-    fail_(key); log_(hit.name, phone, hit.work, "Sign in", "Wrong password");
-    Utilities.sleep(600);
-    return { ok: false, field: "password", message: "Wrong password. Forgot it? Ask the AKAI office to clear it." };
-  }
+  var fkey = "pw|" + hit.key;
+  if (locked_(fkey)) return lockedReply_();
 
   var lock = getLock_();
   try {
-    var p = sheet_("People");
-    // read the row again inside the lock: someone may have set the password a moment ago
-    var now = hit.row ? p.getRange(hit.row, 1, 1, PEOPLE_HEAD.length).getValues()[0] : null;
-    if (!now || phone_(now[P.phone]) !== phone) return { ok: false, message: "The People list just changed. Please try again." };
-    if (setNew && String(now[P.password])) return { ok: false, field: "password", hasPassword: true, message: "A password was just set for you. Type that password." };
-    var token = newToken_(), h = hash_(token), stamp = new Date();
-    var dv = sheet_("Devices"), drows = values_(dv), mine = [], stale = [];
-    for (var i = 0; i < drows.length; i++) {
-      if (String(drows[i][D.account]) !== hit.key) continue;
-      var seen = drows[i][D.seen] instanceof Date ? drows[i][D.seen].getTime() : 0;
-      if (seen && stamp.getTime() - seen > STALE_DAYS * 864e5) { stale.push(i + 2); continue; }
-      mine.push({ row: i + 2, id: String(drows[i][D.id]) });
+    var pwr = pwRow_(hit, true), setNew = !pwr.pw;
+    if (setNew) {
+      var bad = passwordProblem_(pw); if (bad) return { ok: false, field: "password", message: bad };
+    } else if (pw !== pwr.pw) {
+      fail_(fkey); log_(hit.name, phone, hit.work, "Wrong password", device);
+      return { ok: false, field: "password", message: "Wrong password. Forgot it? Ask the AKAI office to clear it." };
     }
-    var same = deviceId ? mine.filter(function (m) { return m.id === deviceId; })[0] : null;
-    if (!same && hit.allowed > 0 && mine.length >= hit.allowed) {
-      stale.sort(function (x, y) { return y - x; }).forEach(function (r) { dv.deleteRow(r); });
-      log_(hit.name, phone, hit.work, "Sign in", "Device limit (" + hit.allowed + ")");
+    var list = devList_(hit.key);
+    if (hit.signoutAll) { list = []; untick_(hit); }
+    list = live_(list);
+    var same = null;
+    for (var i = 0; i < list.length; i++) if (deviceId && list[i].id === deviceId) { same = list[i]; break; }
+    if (!same && hit.allowed > 0 && list.length >= hit.allowed) {
+      log_(hit.name, phone, hit.work, "Device limit reached", device + " (allowed " + hit.allowed + ")");
       return { ok: false, full: true, message: fullMsg_(hit.allowed) };
     }
-    if (setNew) p.getRange(hit.row, 6).setNumberFormat("@").setValue(pw);
-    p.getRange(hit.row, 10, 1, 2).setValues([[stamp, (Number(now[P.signins]) || 0) + 1]]);
-    if (same) {
-      dv.getRange(same.row, 4, 1, 5).setValues([[device, stamp, stamp, deviceId, h]]);
-    } else {
-      var r = dv.getLastRow() + 1;
-      dv.getRange(r, 3).setNumberFormat("@"); dv.getRange(r, 7, 1, 2).setNumberFormat("@");
-      dv.getRange(r, 1, 1, DEVICES_HEAD.length).setValues([[hit.name, cap_(hit.work), hit.key, device, stamp, stamp, deviceId || ("dev-" + h.slice(0, 8)), h]]);
-    }
-    stale.sort(function (x, y) { return y - x; }).forEach(function (row) { dv.deleteRow(row); });
-    clearFails_(key);
-    log_(hit.name, phone, hit.work, setNew ? "New password + sign in" : "Sign in", "OK");
-    var used = mine.length + (same ? 0 : 1);
-    return { ok: true, token: token, profile: profile_(hit, used) };
+    if (setNew) writePw_(pwr.row, pw, "Person (first sign-in)", false);
+    var token = hit.key + "~" + newToken_(), h = hash_(token), now = Date.now();
+    if (same) { dropLegacy_(same.h); same.h = h; same.d = device; same.at = now; same.seen = now; }
+    else list.push({ id: deviceId || ("dev-" + h.slice(0, 8)), h: h, d: device, at: now, seen: now });
+    devSave_(hit.key, list);
+    var ps = sheet_("People");
+    ps.getRange(hit.row, P.count + 1, 1, 2).setValues([[list.length, new Date()]]);
+    clearFails_(fkey);
+    log_(hit.name, phone, hit.work, setNew ? "New password + signed in" : "Signed in", device);
+    return { ok: true, token: token, profile: profile_(hit, list.length) };
   } finally { lock.releaseLock(); }
 }
 
-/* Each time the app opens online: is this device still allowed? */
+/* each time the app opens online: is this device still allowed? */
 function me_(b) {
-  var token = String(b.token || "");
-  if (token.length < 20) return { ok: false, signedOut: true, message: "Please sign in again." };
-  var h = hash_(token), dv = sheet_("Devices"), drows = values_(dv), at = -1;
-  for (var i = 0; i < drows.length; i++) if (String(drows[i][D.key]) === h) { at = i; break; }
-  if (at === -1) return { ok: false, signedOut: true, message: "This device was signed out. Please sign in again." };
-  var d = drows[at], hit = personByKey_(String(d[D.account]));
+  var token = String(b.token || ""), found = device_(token);
+  if (!found) return { ok: false, signedOut: true, message: "This device was signed out. Please sign in again." };
+  var hit = personByKey_(found.key);
   if (!hit) return { ok: false, signedOut: true, message: "You are no longer on our list. Please contact the AKAI office." };
   if (!hit.active) return { ok: false, signedOut: true, message: "Your access is switched off. Please contact the AKAI office." };
-
-  var mine = drows.filter(function (r) { return String(r[D.account]) === hit.key; });
-  if (hit.allowed > 0 && mine.length > hit.allowed) {
-    // the limit was lowered: the devices opened longest ago are signed out
-    mine.sort(function (x, y) { return t_(y[D.seen]) - t_(x[D.seen]); });
-    var keep = mine.slice(0, hit.allowed).map(function (r) { return String(r[D.key]); });
-    if (keep.indexOf(h) === -1) {
-      removeDevice_(h);
+  if (hit.signoutAll) {
+    var l1 = getLock_();
+    try { devSave_(hit.key, []); untick_(hit); setCount_(hit, 0); } finally { l1.releaseLock(); }
+    log_(hit.name, hit.phone, hit.work, "Signed out by the office", "All devices");
+    return { ok: false, signedOut: true, message: "The AKAI office signed this account out. Please sign in again." };
+  }
+  var list = found.list;
+  if (hit.allowed > 0 && list.length > hit.allowed) {
+    var keep = list.slice().sort(function (x, y) { return y.seen - x.seen; }).slice(0, hit.allowed).map(function (d) { return d.h; });
+    if (keep.indexOf(found.dev.h) === -1) {
+      removeDevice_(hit, found.dev.h);
       log_(hit.name, hit.phone, hit.work, "Signed out", "Device limit lowered to " + hit.allowed);
       return { ok: false, signedOut: true, message: "This account now allows " + hit.allowed + " device" + (hit.allowed === 1 ? "" : "s") + ". Ask the AKAI office if you need this one." };
     }
   }
-  if (Date.now() - t_(d[D.seen]) > SEEN_EVERY_HOURS * 36e5) {
+  if (Date.now() - (found.dev.seen || 0) > SEEN_EVERY_HOURS * 36e5) {
     var lock = LockService.getScriptLock();
     if (lock.tryLock(4000)) {
       try {
-        var again = values_(dv);
-        for (var j = 0; j < again.length; j++) if (String(again[j][D.key]) === h) { dv.getRange(j + 2, 6).setValue(new Date()); break; }
+        var fresh = devList_(hit.key);
+        fresh.forEach(function (d) { if (d.h === found.dev.h) d.seen = Date.now(); });
+        devSave_(hit.key, fresh);
       } finally { lock.releaseLock(); }
     }
   }
-  return { ok: true, profile: profile_(hit, mine.length) };
+  return { ok: true, profile: profile_(hit, list.length) };
 }
 
 function changePassword_(b) {
   var oldPw = String(b.oldPassword || ""), newPw = String(b.newPassword || "");
   var bad = passwordProblem_(newPw); if (bad) return { ok: false, field: "newPassword", message: bad };
   if (newPw === oldPw) return { ok: false, field: "newPassword", message: "The new password is the same as the old one." };
-  var dev = deviceByToken_(b.token);
-  if (!dev) return { ok: false, signedOut: true, message: "Please sign in again first." };
-  var hit = personByKey_(dev.account);
-  if (!hit) return { ok: false, signedOut: true, message: "You are no longer on our list." };
-  var key = "pw|" + hit.key;
-  if (locked_(key)) return lockedReply_();
-  if (hit.password && hit.password !== oldPw) {
-    fail_(key); log_(hit.name, hit.phone, hit.work, "Change password", "Wrong old password");
-    return { ok: false, field: "oldPassword", message: "The old password is not right." };
-  }
+  var found = device_(String(b.token || ""));
+  if (!found) return { ok: false, signedOut: true, message: "Please sign in again first." };
+  var hit = personByKey_(found.key);
+  if (!hit || !hit.active) return { ok: false, signedOut: true, message: "Please sign in again first." };
+  var fkey = "pw|" + hit.key;
+  if (locked_(fkey)) return lockedReply_();
   var lock = getLock_();
-  try { sheet_("People").getRange(hit.row, 6).setNumberFormat("@").setValue(newPw); }
-  finally { lock.releaseLock(); }
-  clearFails_(key);
-  log_(hit.name, hit.phone, hit.work, "Change password", "OK");
+  try {
+    var pwr = pwRow_(hit, true);
+    if (pwr.pw && pwr.pw !== oldPw) {
+      fail_(fkey); log_(hit.name, hit.phone, hit.work, "Wrong old password", "Change password");
+      return { ok: false, field: "oldPassword", message: "The old password is not right." };
+    }
+    writePw_(pwr.row, newPw, "Person (changed)", true);
+  } finally { lock.releaseLock(); }
+  clearFails_(fkey);
+  log_(hit.name, hit.phone, hit.work, "Password changed", found.dev.d || "");
   return { ok: true, message: "Password changed." };
 }
 
 function signout_(b) {
-  var token = String(b.token || "");
-  if (token.length < 20) return { ok: true };
-  var dev = deviceByToken_(token);
-  if (!dev) return { ok: true };
-  removeDevice_(hash_(token));
-  log_(dev.name, dev.account.split("|")[0], dev.account.split("|")[1], "Sign out", "OK");
+  var found = device_(String(b.token || ""));
+  if (!found) return { ok: true };
+  var hit = personByKey_(found.key);
+  removeDevice_(hit || { key: found.key }, found.dev.h);
+  log_(hit ? hit.name : "", found.key.split("|")[0], found.key.split("|")[1], "Signed out", found.dev.d || "");
   return { ok: true };
 }
 
-/* ---------- helpers for sign-in ---------- */
-/* the People row for this phone whose own code (or the common code of their kind) matches */
+/* ---------- people and passwords ---------- */
 function person_(phone, code) {
   var rows = values_(sheet_("People")), common = null;
   for (var i = 0; i < rows.length; i++) {
@@ -409,52 +464,87 @@ function person_(phone, code) {
   return null;
 }
 function personByKey_(key) {
-  var parts = String(key).split("|"), phone = parts[0], work = parts[1], rows = values_(sheet_("People"));
+  var parts = String(key).split("|"), rows = values_(sheet_("People"));
   for (var i = 0; i < rows.length; i++) {
-    if (phone_(rows[i][P.phone]) === phone && lower_(rows[i][P.work]) === work) return personObj_(rows[i], i);
+    if (WORKS.indexOf(parts[1]) === -1) return null;
+    if (phone_(rows[i][P.phone]) === parts[0] && lower_(rows[i][P.work]) === parts[1]) return personObj_(rows[i], i);
   }
   return null;
 }
 function personObj_(r, i) {
   var phone = phone_(r[P.phone]), work = lower_(r[P.work]), allowed = Math.floor(Number(r[P.allowed]) || 0);
+  var so = r[P.signoutAll];
   return { row: i + 2, name: clean_(r[P.name]), phone: phone, work: work, code: clean_(r[P.code]).toUpperCase(),
-           sheetName: clean_(r[P.sheetName]) || clean_(r[P.name]), password: String(r[P.password] == null ? "" : r[P.password]),
-           allowed: allowed > 0 ? allowed : 0, active: isActive_(r[P.active]), key: phone + "|" + work };
+           allowed: allowed > 0 ? allowed : 0, active: isActive_(r[P.active]), signoutAll: so === true || String(so).toUpperCase() === "TRUE",
+           key: phone + "|" + work };
 }
-function commonCodes_() {
-  var out = {};
-  rows_().forEach(function (r) {
-    var c = clean_(r[0]).toUpperCase();
-    if (c && isActive_(r[5])) out[c] = lower_(r[2]);
-  });
-  return out;
+/* the person's Passwords row; with create, a missing row is added (inside the lock) */
+function pwRow_(hit, create) {
+  var w = sheet_("Passwords"), rows = values_(w);
+  for (var i = 0; i < rows.length; i++) {
+    if (phone_(rows[i][W.phone]) === hit.phone && lower_(rows[i][W.work]) === hit.work)
+      return { row: i + 2, pw: String(rows[i][W.pw] == null ? "" : rows[i][W.pw]) };
+  }
+  if (!create) return null;
+  var r = w.getLastRow() + 1;
+  w.getRange(r, 2).setNumberFormat("@"); w.getRange(r, 4).setNumberFormat("@");
+  w.getRange(r, 1, 1, PW_HEAD.length).setValues([[hit.name, hit.phone, cap_(hit.work), "", "", ""]]);
+  return { row: r, pw: "" };
 }
-function devicesOf_(key, deviceId) {
-  var rows = values_(sheet_("Devices")), n = 0, thisOne = false, cut = Date.now() - STALE_DAYS * 864e5;
-  rows.forEach(function (r) {
-    if (String(r[D.account]) !== key) return;
-    if (t_(r[D.seen]) && t_(r[D.seen]) < cut) return;
-    n++;
-    if (deviceId && String(r[D.id]) === deviceId) thisOne = true;
-  });
-  return { count: n, thisOne: thisOne };
+function writePw_(row, pw, by, highlight) {
+  var w = sheet_("Passwords");
+  w.getRange(row, 4).setNumberFormat("@");
+  w.getRange(row, 4, 1, 3).setValues([[pw, by, new Date()]]);
+  w.getRange(row, 1, 1, PW_HEAD.length).setBackground(highlight ? CHANGED_BG : null);
 }
-function deviceByToken_(token) {
-  if (!token || String(token).length < 20) return null;
-  var h = hash_(token), rows = values_(sheet_("Devices"));
-  for (var i = 0; i < rows.length; i++) if (String(rows[i][D.key]) === h) return { name: clean_(rows[i][D.name]), account: String(rows[i][D.account]) };
+function untick_(hit) { sheet_("People").getRange(hit.row, P.signoutAll + 1).setValue(false); }
+function setCount_(hit, n) { if (hit && hit.row) sheet_("People").getRange(hit.row, P.count + 1).setValue(n || ""); }
+function recountAll_() {
+  var p = sheet_("People"), rows = values_(p);
+  if (!rows.length) return;
+  p.getRange(2, P.count + 1, rows.length, 1).setValues(rows.map(function (r) {
+    var n = live_(devList_(phone_(r[P.phone]) + "|" + lower_(r[P.work]))).length;
+    return [n || ""];
+  }));
+}
+
+/* ---------- devices (kept in the script's storage, not in a tab) ---------- */
+function devList_(key) {
+  var v = PropertiesService.getScriptProperties().getProperty("dv|" + key);
+  try { return v ? JSON.parse(v) : []; } catch (e) { return []; }
+}
+function devSave_(key, list) {
+  var props = PropertiesService.getScriptProperties();
+  if (list && list.length) props.setProperty("dv|" + key, JSON.stringify(list.slice(-40)));
+  else props.deleteProperty("dv|" + key);
+}
+function live_(list) {
+  var cut = Date.now() - STALE_DAYS * 864e5;
+  return list.filter(function (d) { return (d.seen || d.at || 0) >= cut; });
+}
+/* token → {key, list, dev}; new tokens carry their account, older ones are looked up */
+function device_(token) {
+  if (!token || token.length < 20) return null;
+  var h = hash_(token), key = token.indexOf("~") > 0 ? token.split("~")[0] : PropertiesService.getScriptProperties().getProperty("tk|" + h);
+  if (!key) return null;
+  var list = devList_(key);
+  for (var i = 0; i < list.length; i++) if (list[i].h === h) return { key: key, list: list, dev: list[i] };
   return null;
 }
-function removeDevice_(h) {
+function removeDevice_(hit, h) {
   var lock = getLock_();
   try {
-    var dv = sheet_("Devices"), rows = values_(dv);
-    for (var i = rows.length - 1; i >= 0; i--) if (String(rows[i][D.key]) === h) dv.deleteRow(i + 2);
+    var list = devList_(hit.key).filter(function (d) { return d.h !== h; });
+    devSave_(hit.key, list);
+    dropLegacy_(h);
+    if (hit.row) setCount_(hit, live_(list).length);
   } finally { lock.releaseLock(); }
 }
+function dropLegacy_(h) { if (h) PropertiesService.getScriptProperties().deleteProperty("tk|" + h); }
+
+/* ---------- small helpers ---------- */
 function profile_(hit, used) {
-  return { name: hit.name, phone: hit.phone, work: hit.work, theirCode: hit.code, sheetName: hit.sheetName,
-           devices: { used: used, allowed: hit.allowed } };
+  return { name: hit.name, phone: hit.phone, work: hit.work, theirCode: hit.code, sheetName: hit.name, devices: { used: used, allowed: hit.allowed } };
 }
 function fullMsg_(n) {
   return "This account is already signed in on " + n + " device" + (n === 1 ? "" : "s") + ", the most allowed. Sign out on one of them, or ask the AKAI office.";
@@ -464,7 +554,6 @@ function getLock_() {
   if (!lock.tryLock(15000)) { var e = new Error("busy"); e.busy = true; throw e; }
   return lock;
 }
-function t_(d) { return d instanceof Date ? d.getTime() : (d ? new Date(d).getTime() || 0 : 0); }
 function newToken_() { return Utilities.getUuid().replace(/-/g, "") + Utilities.getUuid().replace(/-/g, ""); }
 function hash_(token) { return sha256_(TOKEN_SALT + token).slice(0, 32); }
 function passwordProblem_(pw) {
@@ -480,15 +569,13 @@ function fail_(key) {
   c.put(k, String((Number(c.get(k)) || 0) + 1), LOCK_MINUTES * 60);
 }
 function clearFails_(key) { CacheService.getScriptCache().remove("fail|" + key); }
-function log_(name, phone, work, what, result) {
+function log_(name, phone, work, what, details) {
   try {
     var sh = sheet_("Sign-in log");
-    sh.appendRow([new Date(), clean_(name), phone ? "'" + phone : "", cap_(lower_(work)), what, result]);
+    sh.appendRow([new Date(), clean_(name), phone ? "'" + phone : "", cap_(lower_(work)), what, details || ""]);
     if (sh.getLastRow() > LOG_LIMIT + 500) sh.deleteRows(2, 500);
   } catch (e) {}
 }
-
-/* ---------- small helpers ---------- */
 function sheet_(name) {
   var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);
   if (!sh) throw new Error("Missing tab " + name + ". Run setup once.");
@@ -496,90 +583,121 @@ function sheet_(name) {
 }
 function values_(sh) {
   if (sh.getLastRow() < 2) return [];
-  return sh.getRange(2, 1, sh.getLastRow() - 1, sh.getLastColumn()).getValues();
+  return sh.getRange(2, 1, sh.getLastRow() - 1, Math.max(sh.getLastColumn(), 1)).getValues();
 }
+function head_(sh, n, bg) {
+  sh.setFrozenRows(1);
+  sh.getRange(1, 1, 1, n).setFontWeight("bold").setBackground(bg).setFontColor("#ffffff");
+}
+function textCols_(sh, cols, n) {
+  var rows = n || Math.max(sh.getMaxRows() - 1, 1);
+  cols.forEach(function (c) { sh.getRange(2, c, rows, 1).setNumberFormat("@"); });
+}
+function list_(sh, col, values) {
+  sh.getRange(2, col, Math.max(sh.getMaxRows() - 1, 1), 1)
+    .setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(values, true).setAllowInvalid(true).build());
+}
+function notes_(sh, notes) { notes.forEach(function (n, i) { sh.getRange(1, i + 1).setNote(n); }); }
+function t_(d) { return d instanceof Date ? d.getTime() : (d ? new Date(d).getTime() || 0 : 0); }
 function clean_(s) { return String(s == null ? "" : s).replace(/\s+/g, " ").trim(); }
 function lower_(s) { return clean_(s).toLowerCase(); }
 function phone_(s) { var d = String(s == null ? "" : s).replace(/\D/g, ""); return d.length > 10 ? d.slice(-10) : d; }
 function cap_(s) { s = String(s || ""); return s === "abm" ? "ABM" : s.charAt(0).toUpperCase() + s.slice(1); }
-
-/* ============================== ACCESS CODES ============================== */
-function rows_() { return values_(sheet_("Access")); }
 function isActive_(x) { var t = String(x).trim().toUpperCase(); return !(x === false || t === "FALSE" || t === "NO"); }
-function sections_(x) { return String(x || "").split(",").map(function (s) { return s.trim(); }).filter(String); }
+
+/* ---------- larger values in the script's storage (settings, common codes) ---------- */
+function saveBig_(name, text) {
+  var props = PropertiesService.getScriptProperties(), old = Number(props.getProperty(name + "#n") || 0), n = 0;
+  for (var i = 0; i < text.length; i += 8000) props.setProperty(name + "#" + (n++), text.slice(i, i + 8000));
+  for (var j = n; j < old; j++) props.deleteProperty(name + "#" + j);
+  props.setProperty(name + "#n", String(n));
+}
+function readBig_(name) {
+  var props = PropertiesService.getScriptProperties(), n = Number(props.getProperty(name + "#n") || 0), out = "";
+  for (var i = 0; i < n; i++) out += props.getProperty(name + "#" + i) || "";
+  return out;
+}
+function backupFile_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty("backupId");
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var f = SpreadsheetApp.create("AKAI Hub backup (old tabs and app backups)");
+  props.setProperty("backupId", f.getId());
+  return f;
+}
+
+/* ============================== COMMON CODES (optional, edited in the Admin console) ============================== */
+function codes_() { try { return JSON.parse(readBig_("codes") || "[]"); } catch (e) { return []; } }
+function commonCodes_() {
+  var out = {};
+  codes_().forEach(function (c) { var k = clean_(c.code).toUpperCase(); if (k && c.active !== false) out[k] = lower_(c.role); });
+  return out;
+}
 function verify_(code, hash) {
-  var normc = String(code).trim().toUpperCase(), rows = rows_();
-  for (var i = 0; i < rows.length; i++) {
-    var c = String(rows[i][0] || "").trim().toUpperCase();
+  var normc = String(code).trim().toUpperCase(), list = codes_();
+  for (var i = 0; i < list.length; i++) {
+    var c = clean_(list[i].code).toUpperCase();
     if (!c) continue;
     var match = normc ? (c === normc) : (hash && sha256_(SALT + c) === hash);
     if (!match) continue;
-    if (!isActive_(rows[i][5])) return { ok: false, revoked: true, reason: "This code has been switched off" };
-    return { ok: true, name: String(rows[i][1] || "User"), role: String(rows[i][2] || "dealer").trim().toLowerCase(),
-             sections: sections_(rows[i][3]), dealerCode: String(rows[i][4] || "").trim() };
+    if (list[i].active === false) return { ok: false, revoked: true, reason: "This code has been switched off" };
+    return { ok: true, name: list[i].name || "User", role: lower_(list[i].role) || "dealer",
+             sections: String(list[i].sections || "").split(",").map(function (s) { return s.trim(); }).filter(String),
+             dealerCode: clean_(list[i].dealerCode) };
   }
-  Utilities.sleep(700);                       // slows down guessing
+  Utilities.sleep(700);
   return { ok: false, revoked: !normc && !!hash, reason: "Wrong code" };
 }
-/* an admin: an active admin code from Access, or a signed-in device of an active Admin in People */
 function isAdmin_(auth, token) {
   if (token) {
-    var dev = deviceByToken_(token);
-    if (dev) { var hit = personByKey_(dev.account); if (hit && hit.active && hit.work === "admin") return true; }
+    var found = device_(String(token));
+    if (found) { var hit = personByKey_(found.key); if (hit && hit.active && hit.work === "admin") return true; }
   }
   if (!auth) return false;
-  var rows = rows_();
-  for (var i = 0; i < rows.length; i++) {
-    var c = String(rows[i][0] || "").trim().toUpperCase();
-    if (c && String(rows[i][2]).trim().toLowerCase() === "admin" && isActive_(rows[i][5]) && sha256_(SALT + c) === auth) return true;
-  }
-  return false;
-}
-function listCodes_() {
-  return rows_().filter(function (r) { return String(r[0] || "").trim(); }).map(function (r) {
-    return { code: String(r[0]).trim(), name: String(r[1] || ""), role: String(r[2] || "dealer").trim().toLowerCase(),
-             sections: String(r[3] || ""), dealerCode: String(r[4] || ""), active: isActive_(r[5]), notes: String(r[6] || "") };
+  return codes_().some(function (c) {
+    var k = clean_(c.code).toUpperCase();
+    return k && lower_(c.role) === "admin" && c.active !== false && sha256_(SALT + k) === auth;
   });
 }
 function saveCodes_(codes) {
-  var cleanRows = [], seen = {};
+  var out = [], seen = {};
   for (var i = 0; i < codes.length; i++) {
-    var c = codes[i], code = String(c.code || "").trim().toUpperCase();
+    var c = codes[i], code = clean_(c.code).toUpperCase();
     if (!code) continue;
     if (seen[code]) return { ok: false, status: "error", message: "The code " + code + " is used twice." };
     seen[code] = 1;
-    cleanRows.push([code, String(c.name || ""), String(c.role || "dealer").toLowerCase(), String(c.sections || ""), String(c.dealerCode || ""), c.active !== false ? "YES" : "NO", String(c.notes || "")]);
+    out.push({ code: code, name: String(c.name || ""), role: lower_(c.role) || "dealer", sections: String(c.sections || ""),
+               dealerCode: String(c.dealerCode || ""), active: c.active !== false, notes: String(c.notes || "") });
   }
   var lock = getLock_();
-  try {
-    var sh = sheet_("Access"), last = sh.getLastRow();
-    if (last > 1) sh.getRange(2, 1, last - 1, ACCESS_HEAD.length).clearContent();
-    if (cleanRows.length) sh.getRange(2, 1, cleanRows.length, ACCESS_HEAD.length).setValues(cleanRows);
-  } finally { lock.releaseLock(); }
-  return { ok: true, status: "ok", count: cleanRows.length };
+  try { saveBig_("codes", JSON.stringify(out)); } finally { lock.releaseLock(); }
+  return { ok: true, status: "ok", count: out.length };
 }
 
-/* ============================== SETTINGS ============================== */
+/* ============================== SETTINGS (Admin console) ============================== */
 function readSettings_() {
-  var v = sheet_("Settings").getRange("B1:B4").getValues();
-  var settings = {}; try { settings = JSON.parse(v[3][0] || "{}"); } catch (e) {}
-  return { ok: true, rev: String(v[0][0] || ""), by: String(v[1][0] || ""), at: String(v[2][0] || ""), settings: settings };
+  var meta = {}, settings = {};
+  try { meta = JSON.parse(PropertiesService.getScriptProperties().getProperty("settingsMeta") || "{}"); } catch (e) {}
+  try { settings = JSON.parse(readBig_("settings") || "{}"); } catch (e) {}
+  return { ok: true, rev: String(meta.rev || ""), by: String(meta.by || ""), at: String(meta.at || ""), settings: settings };
 }
 function saveSettings_(settings, by) {
   var text = JSON.stringify(settings || {});
-  if (text.length > 45000) return { ok: false, status: "error", message: "Settings are too large to save." };
-  var rev = String(new Date().getTime());
-  var lock = getLock_();
-  try { sheet_("Settings").getRange("B1:B4").setValues([[rev], [by || ""], [new Date()], [text]]); }
-  finally { lock.releaseLock(); }
+  if (text.length > 90000) return { ok: false, status: "error", message: "Settings are too large to save." };
+  var rev = String(new Date().getTime()), lock = getLock_();
+  try {
+    saveBig_("settings", text);
+    PropertiesService.getScriptProperties().setProperty("settingsMeta", JSON.stringify({ rev: rev, by: by || "", at: new Date().toISOString() }));
+  } finally { lock.releaseLock(); }
   return { ok: true, status: "ok", rev: rev };
 }
 
-/* ============================== BACKUP ============================== */
+/* ============================== APP BACKUPS (kept in "AKAI Hub backup", not here) ============================== */
 function backup_(body) {
   var lock = getLock_();
   try {
-    var sh = sheet_("Backup"), last = sh.getLastRow();
+    var f = backupFile_(), sh = f.getSheetByName("App backups");
+    if (!sh) { sh = f.insertSheet("App backups"); sh.appendRow(["Received", "Entry ID", "Saved on device", "User", "Section", "Summary", "Sent offline?", "Data", "Google reply"]); }
+    var last = sh.getLastRow();
     if (last > 1) {
       var n = Math.min(300, last - 1), ids = sh.getRange(last - n + 1, 2, n, 1).getValues();
       for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === String(body.id)) return { ok: true, status: "ok", duplicate: true };

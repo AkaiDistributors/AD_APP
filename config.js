@@ -11,7 +11,7 @@
 self.AKAI_CONFIG = {
 
   APP_NAME: "AKAI DISTRIBUTORS",
-  VERSION:  "5.1.0",
+  VERSION:  "5.2.0",
 
   /* The watch animation on the opening and sign-in screens is icons/watch-loop.mp4 (6-second loop, 720 x 720, 60 frames a second),
      with icons/watch-poster.webp as its still picture. */
@@ -30,7 +30,7 @@ self.AKAI_CONFIG = {
     /* The AKAI Hub sheet (apps-script/AKAI_Hub.gs). Needed for the Admin
        console to save for everyone, for access codes kept in a sheet, and
        for the Backup tab. This one link can only be changed here. */
-    HUB: "https://script.google.com/macros/s/AKfycbx9374maRuHW2lBmP9DVyNqxhrMy0lpK1ruClogTlGyOt2co-PNOb5hYULfABExRPEdkA/exec"
+    HUB: ""
   },
 
   /* When you change links in this file, set this to now. Links saved earlier in the
@@ -76,7 +76,6 @@ self.AKAI_CONFIG = {
     admin:  ["challan-entry","challan-confirm","order","match-spare","match-allocation","match-sdb","service-entry","service-query","service-status","tva","abm","my-target","labels"],
     office: ["challan-entry","challan-confirm","order","match-spare","match-allocation","match-sdb","service-entry","service-query","tva","labels"],
     sales:  ["challan-entry","challan-confirm","order","service-entry","service-query","tva","my-target"],
-    abm:    ["abm"],
     dealer: ["service-status","my-target"]
   },
 

@@ -1,4 +1,4 @@
-# AKAI DISTRIBUTORS app 5.1 (Titan watches)
+# AKAI DISTRIBUTORS app 5.2 (Titan watches)
 
 One installable app for phones and computers, with **13 sections**. Each inner page of your old websites is its own section, with its own link. Who sees what depends on who signs in:
 
@@ -6,11 +6,18 @@ One installable app for phones and computers, with **13 sections**. Each inner p
 |---|---|
 | Dealer | My service status, My target |
 | Salesman | Sales, Confirmation, Product showcase, New service entry, Service query, Target vs achievement, My target |
-| ABM | ABM target |
 | Office | Sales, Confirmation, Product showcase, Spare match, Allocation match, SDB match, New service entry, Service query, Target vs achievement, Address labels |
 | Admin | All 13, plus the Admin console |
 
 The section logic is your original code. All data goes to the **same Google Sheets through the same Apps Scripts**, so your old websites keep working as a fallback.
+
+## What changed in 5.2
+
+* The HUB sheet has **only three tabs**: **People** (what you type), **Passwords** (set by you or by them), **Sign-in log** (sign-ins, sign-outs, password changes).
+* When someone changes their own password, their Passwords row shows *Person (changed)* with the time, turns yellow, and the Sign-in log shows *Password changed*.
+* Typing a password into the Passwords tab sets it for that person (*Set by: Admin*).
+* ABM is removed as a kind of person. The *ABM target* section stays for admins.
+* Signed-in devices, admin settings and common codes are kept inside the sheet's script, not in extra tabs. App backups go to a separate file in your Drive, *AKAI Hub backup*.
 
 ## What changed in 5.1
 
@@ -49,18 +56,15 @@ Everything from 4.0 stays:
 
 ## 1. Set up the HUB Google Sheet (needed for accounts)
 
-The steps are at the top of `apps-script/AKAI_Hub.gs`:
-
 1. Open your *AKAI Hub* Google Sheet → Extensions → Apps Script.
-2. Replace the main file with `AKAI_Hub.gs` and click Save.
-3. Click **+** → Script, name it `AKAI_Lock`, paste `AKAI_Lock.gs`, and click Save.
-4. Run `setup`. Allow access when Google asks.
-   * If you used version 5.0, `setup` moves every account and password into **People** and keeps everyone signed in. The old tabs are renamed *Old Accounts* and *Old Admins*; you can delete them later.
-   * Your admin row is moved too, but it has no phone or code yet. **Type your phone number and a code into your row** before you next sign in.
+2. Replace the main file with `apps-script/AKAI_Hub.gs`. Keep (or add) a second file `AKAI_Lock` with `AKAI_Lock.gs`. Save.
+3. Run `setup` and allow access when Google asks. The first time it:
+   * moves every person, password and signed-in device into the new layout (nobody is signed out),
+   * copies every old tab into a new file in your Drive, *AKAI Hub backup*, then removes the old tabs,
+   * leaves only **People**, **Passwords** and **Sign-in log**.
+4. **Your own admin row:** if it has no phone number or code, type them into People.
 5. Deploy → Manage deployments → pencil → Version: *New version* → Deploy. The `/exec` link stays the same.
-   (First time ever: Deploy → New deployment → Web app, *Execute as: Me*, *Who has access: Anyone*, then paste the `/exec` link into `HUB: ""` in `config.js`.)
-
-Until the HUB link is set, the app works the old way: an access code alone signs in.
+   (First time ever: Deploy → New deployment → Web app, *Execute as: Me*, *Who has access: Anyone*, and paste the `/exec` link into `HUB: ""` in `config.js`.)
 
 ## 2. Put it online (GitHub Pages)
 
@@ -83,14 +87,17 @@ Until the HUB link is set, the app works the old way: an access code alone signs
 
 ## 4. Managing people (in the HUB sheet)
 
-* **New person:** add a row in **People** with Name, Phone, Work (Dealer, Sales, ABM, Office or Admin) and Their code. Give them their code.
-* **Password:** type one yourself, or leave it empty and they make their own at first sign-in.
-* **Forgot password:** clear their Password cell. They make a new one at their next sign-in.
-* **Devices:** type a number in *Devices allowed* (empty = any number). If you lower it, the devices used longest ago are signed out the next time they open. Devices not opened for 60 days are removed by themselves.
-* **Block someone:** set *Active* to `NO`. The next time their app opens online, it signs them out.
-* **Common codes (optional):** in **Access**, a person can type the common code of their kind instead of their own code.
-* **Sign-in log:** every sign-in, new password, sign-out and wrong try.
-* **Lock:** opening the sheet on a computer locks it and asks for the lock password. Use the *Lock* menu to unlock, lock now or change the password. It relocks itself after 20 minutes.
+**People** (you type these): Name · Phone · Work (Dealer, Sales, Office or Admin) · Their code · Devices allowed · Active · Sign out all devices · Notes. The last two grey columns, *Devices signed in* and *Last sign-in*, fill themselves.
+
+* **New person:** add a row in People. Their row in Passwords appears by itself.
+* **Set a password for someone:** type it in their Passwords row (*Set by* becomes *Admin*). Leave it empty and they make their own at first sign-in.
+* **Forgot password:** clear their password cell. They make a new one at their next sign-in.
+* **Password changed by the person:** their Passwords row turns yellow and shows *Person (changed)* and the time. The Sign-in log shows *Password changed*.
+* **Devices allowed:** 1, 2, 3… or empty for any number.
+* **Sign out all devices:** tick the box. Their devices are signed out the next time they open the app, and the box unticks itself.
+* **Block someone:** Active = NO.
+* **Sign-in log:** signed in (with the device), signed out, new password, password changed, wrong password, wrong phone or code, device limit reached.
+* **Lock:** opening the sheet on a computer locks it and asks for the lock password (AD#2027_MAIN). While locked, a *Locked* cover tab shows instead of the three tabs.
 
 ## 5. Install like an app
 
@@ -107,7 +114,7 @@ Until the HUB link is set, the app works the old way: an access code alone signs
 
 ## 7. Please know
 
-* Passwords are visible in the **People** tab, as you asked. Don't share the HUB sheet, and ask people not to reuse a banking or email password.
+* Passwords are visible in the **Passwords** tab, as you asked. Don't share the HUB sheet, and ask people not to reuse a banking or email password.
 * The sheet lock stops people looking at your screen or phone. Anyone you share the sheet with as an editor can still show hidden tabs or download a copy, so share it with nobody. The Google Sheets phone app runs no scripts, so it shows no password box (the tabs stay hidden while locked).
 * Your Apps Script links are open to anyone who has the link, just as with the old websites. The sign-in protects the app.
 * *My service status* looks up by **SRF number**, so it can't open with the dealer code filled in. If your service sheet script can search by dealer code, that can be added.

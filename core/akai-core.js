@@ -129,7 +129,7 @@
   }
 
   /* ════════ ACCOUNTS (HUB sheet: phone + code → name → password) ════════ */
-  var WORK_ROLE = { admin: "admin", dealer: "dealer", sales: "sales", abm: "abm", office: "office" };
+  var WORK_ROLE = { admin: "admin", dealer: "dealer", sales: "sales", office: "office" };
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   /* POST to the HUB. When many people sign in at once Google can be busy for a moment,
      so a busy reply or a dropped connection is tried again (up to 3 times, spread out). */
@@ -330,18 +330,13 @@
       setTimeout(function () { try { VIEWS[MODULE](SECTION && SECTION.view); } catch (e) {} }, 0);
     });
   }
-  /* Fill in the signed-in ABM's own name where ABM target asks for it (dealers get their code in My target). */
   function fillSearch(inputId, fnName, value) {
     var inp = document.getElementById(inputId);
     if (!inp || !value || typeof window[fnName] !== "function") return;
     inp.value = value; inp.dispatchEvent(new Event("input", { bubbles: true }));
     try { window[fnName](); } catch (e) {}
   }
-  var PREFILL = {
-    office: function (v, s) {
-      if (v === "abm" && s.role === "abm") fillSearch("abmInput", "manualSearchABM", s.sheetName);
-    }
-  };
+  var PREFILL = {};
   if (!blocked && PREFILL[MODULE]) {
     window.addEventListener("load", function () {
       var s = getSession();
