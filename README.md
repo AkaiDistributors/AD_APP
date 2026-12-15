@@ -16,7 +16,7 @@ The section logic is your original code. All data goes to the **same Google Shee
 * The HUB sheet has **only three tabs**: **People** (what you type), **Passwords** (set by you or by them), **Sign-in log** (sign-ins, sign-outs, password changes).
 * When someone changes their own password, their Passwords row shows *Person (changed)* with the time, turns yellow, and the Sign-in log shows *Password changed*.
 * Typing a password into the Passwords tab sets it for that person (*Set by: Admin*).
-* ABM is removed as a kind of person. The *ABM target* section stays for admins.
+* ABM stays a kind of person: ABM staff see ABM target with their own name searched (write their name in People exactly as in the target sheet).
 * Signed-in devices, admin settings and common codes are kept inside the sheet's script, not in extra tabs. App backups go to a separate file in your Drive, *AKAI Hub backup*.
 
 ## What changed in 5.1
@@ -87,7 +87,7 @@ Everything from 4.0 stays:
 
 ## 4. Managing people (in the HUB sheet)
 
-**People** (you type these): Name · Phone · Work (Dealer, Sales, Office or Admin) · Their code · Devices allowed · Active · Sign out all devices · Notes. The last two grey columns, *Devices signed in* and *Last sign-in*, fill themselves.
+**People** (you type these): Name · Phone · Work (Dealer, Sales, ABM, Office or Admin) · Their code · Devices allowed · Active · Sign out all devices · Notes. The last two grey columns, *Devices signed in* and *Last sign-in*, fill themselves.
 
 * **New person:** add a row in People. Their row in Passwords appears by itself.
 * **Set a password for someone:** type it in their Passwords row (*Set by* becomes *Admin*). Leave it empty and they make their own at first sign-in.

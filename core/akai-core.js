@@ -129,7 +129,7 @@
   }
 
   /* ════════ ACCOUNTS (HUB sheet: phone + code → name → password) ════════ */
-  var WORK_ROLE = { admin: "admin", dealer: "dealer", sales: "sales", office: "office" };
+  var WORK_ROLE = { admin: "admin", dealer: "dealer", sales: "sales", abm: "abm", office: "office" };
   function wait(ms) { return new Promise(function (res) { setTimeout(res, ms); }); }
   /* POST to the HUB. When many people sign in at once Google can be busy for a moment,
      so a busy reply or a dropped connection is tried again (up to 3 times, spread out). */
@@ -336,7 +336,12 @@
     inp.value = value; inp.dispatchEvent(new Event("input", { bubbles: true }));
     try { window[fnName](); } catch (e) {}
   }
-  var PREFILL = {};
+  /* ABM target: the signed-in ABM's own name is typed and searched for them */
+  var PREFILL = {
+    office: function (v, s) {
+      if (v === "abm" && s.role === "abm") fillSearch("abmInput", "manualSearchABM", s.sheetName || s.name);
+    }
+  };
   if (!blocked && PREFILL[MODULE]) {
     window.addEventListener("load", function () {
       var s = getSession();

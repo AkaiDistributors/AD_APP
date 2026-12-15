@@ -2,7 +2,7 @@
  * AKAI DISTRIBUTORS — HUB SHEET  (version 6: three tabs only)
  * ======================================================================
  * The sheet has exactly three tabs:
- *   People       — what you type: name, phone, work, code, devices allowed, active…
+ *   People       — what you type: name, phone, work (Dealer, Sales, ABM, Office, Admin), code…
  *   Passwords    — one row per person: the password you set, or the one they made.
  *                  "Set by" and "Last changed" show who set it and when.
  *                  A row turns yellow when the person changes their own password.
@@ -48,8 +48,8 @@ var PW_HEAD     = ["Name", "Phone", "Work", "Password", "Set by", "Last changed"
 var LOG_HEAD    = ["Time", "Name", "Phone", "Work", "What", "Details"];
 var P = { name: 0, phone: 1, work: 2, code: 3, allowed: 4, active: 5, signoutAll: 6, notes: 7, count: 8, last: 9 };
 var W = { name: 0, phone: 1, work: 2, pw: 3, by: 4, at: 5 };
-var WORKS = ["dealer", "sales", "office", "admin"];
-var ROLE_FOR_WORK = { dealer: "dealer", sales: "sales", office: "office", admin: "admin" };
+var WORKS = ["dealer", "sales", "abm", "office", "admin"];
+var ROLE_FOR_WORK = { dealer: "dealer", sales: "sales", abm: "sales", office: "office", admin: "admin" };
 var CHANGED_BG = "#fff3c4";
 
 /* ============================== SETUP ============================== */
@@ -92,7 +92,6 @@ function migrate_(ss) {
     var o = addPerson({ name: name, phone: phone, work: cap_(work), code: clean_(pe.get(r, "their code")),
       allowed: pe.get(r, "devices allowed"), active: clean_(pe.get(r, "active")) || "YES", notes: clean_(pe.get(r, "notes")),
       last: pe.get(r, "last sign-in") });
-    if (work === "abm") o.notes = "ABM is no longer used: change Work to Dealer, Sales, Office or Admin. " + o.notes;
     var p = String(pe.get(r, "password") == null ? "" : pe.get(r, "password"));
     if (p) pw[phone + "|" + work] = { pw: p, by: "Earlier" };
   });
@@ -207,14 +206,15 @@ function format_(ss) {
   var rows = Math.max(p.getMaxRows() - 1, 1);
   head_(p, 8, "#2f6b33"); p.getRange(1, 9, 1, 2).setFontWeight("bold").setBackground("#646a66").setFontColor("#ffffff");
   textCols_(p, [2, 4]);
-  list_(p, 3, ["Dealer", "Sales", "Office", "Admin"]);
+  list_(p, 3, ["Dealer", "Sales", "ABM", "Office", "Admin"]);
+  cleanAbmNotes_(p);
   list_(p, 6, ["YES", "NO"]);
   p.getRange(2, 5, rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireNumberGreaterThanOrEqualTo(1)
     .setAllowInvalid(false).setHelpText("A whole number like 1, 2 or 3. Leave empty for any number of devices.").build());
   p.getRange(2, 7, rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireCheckbox().build());
   [[1, 200], [2, 120], [3, 90], [4, 110], [5, 120], [6, 70], [7, 150], [8, 260], [9, 130], [10, 150]].forEach(function (c) { p.setColumnWidth(c[0], c[1]); });
   notes_(p, ["Person or shop name, shown in the app.", "10-digit mobile number. +91 or spaces are fine.",
-    "Dealer, Sales, Office or Admin.", "Their own code: dealer code, SO code, office code, or any code you choose.",
+    "Dealer, Sales, ABM, Office or Admin. ABM: write the name exactly as in the target sheet.", "Their own code: dealer code, SO code, office code, or any code you choose.",
     "How many phones or computers can be signed in at once. Empty = any number.", "NO blocks this person. Empty or YES = allowed.",
     "Tick to sign out all their devices. It unticks itself once done.", "Anything you want to note.",
     "Filled by the sheet: devices signed in now.", "Filled by the sheet: last sign-in."]);
@@ -232,6 +232,15 @@ function format_(ss) {
 
   [p, w, l].forEach(function (sh, i) {
     try { if (!sh.isSheetHidden()) { ss.setActiveSheet(sh); ss.moveActiveSheet(i + 1); } } catch (e) {}
+  });
+}
+
+/* ABM is a kind of person again: remove the note an earlier update put on ABM rows */
+function cleanAbmNotes_(p) {
+  var rows = values_(p), note = "ABM is no longer used: change Work to Dealer, Sales, Office or Admin. ";
+  rows.forEach(function (r, i) {
+    var n = String(r[P.notes] || "");
+    if (n.indexOf(note) !== -1) p.getRange(i + 2, P.notes + 1).setValue(n.replace(note, "").trim());
   });
 }
 
